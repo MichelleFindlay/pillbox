@@ -1250,7 +1250,7 @@ CREATE TABLE IF NOT EXISTS emergency_contacts (
     sort         SMALLINT     NOT NULL DEFAULT 0,
     PRIMARY KEY (id),
     KEY ix_contacts_user (user_id, sort),
-    CONSTRAINT fk_contacts_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    CONSTRAINT fk_emergency_contacts_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Deleted rows kept for a short while so "Undo" can put them back (undo.php); cleared after a day.
