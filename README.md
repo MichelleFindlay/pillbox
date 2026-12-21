@@ -33,7 +33,10 @@ A medication and health tracker built with PHP and MySQL. It works in mobile and
 - **Care** (the **Care** tab): dental care, eye care, sleep, physical activity & rehab, respiratory, allergies, private
   health care, diabetes, blood tests, prescriptions and payments, foot health, periods and contraception, menopause,
   pregnancy, blood pressure, migraine, thyroid, ADHD and autism, gender-affirming care, hearing, skin and wound care,
-  mobility and supports, emergency and first aid, sharps and disposal, screening and vaccinations. Choose which appear
+  mobility and supports, emergency and first aid, sharps and disposal, screening and vaccinations, and long-term
+  conditions: epilepsy, GLP-1 weight-loss injections, adrenal insufficiency and steroids, heart failure, AF and blood
+  thinners, stopping smoking and alcohol, kidneys, cancer treatment, bowel conditions and stomas, bones, sexual health,
+  and later life. Choose which appear
   under **Account → Health profile**, along with your date of birth and sex (for screening). Each category can have:
   - **Routines** ticked off on the Today page: one-tap presets (brushing, screen breaks, physio exercises with reps,
     stretching, foot checks, monthly mole checks, CPAP cleaning...) or your own, at set times on chosen days or every
@@ -67,6 +70,17 @@ A medication and health tracker built with PHP and MySQL. It works in mobile and
     **Call 999** button; adrenaline pens with expiry and trainer-pen checks; an **allergy card** and a card for restaurant
     staff; a medical ID line; and pollen counts for your town (Open-Meteo, Europe only). Allergies head the Meds page
     and the doctor's report.
+  - **Long-term conditions** (see docs/long-term-conditions.md), each with urgent-help advice, warnings worked out from
+    your medicines and diary, a diary and settings: a **seizure diary** with DVLA driving dates, valproate and
+    contraception warnings, rescue medicine and a printable **seizure card**; **GLP-1 injections** with site rotation,
+    dose steps, side effects, weight, and the MHRA advice on Mounjaro and the pill, pregnancy and hypos; **adrenal
+    insufficiency** sick-day rules, emergency injection, a **steroid card** and a medical ID line; **heart** daily
+    weights with a fluid warning (2 kg in 3 days), blood thinner missed doses by medicine and bleeding; **quitting**
+    with smoke-free days, money saved, health milestones and an alcohol diary in units; **kidneys** with eGFR, ACR and
+    the CKD stage, and medicine sick-day rules; **cancer treatment** with the cycle and day, the 24-hour line and a
+    temperature warning at 37.5°C; a **bowel diary** with flare and stoma output warnings; **bones** (bisphosphonate
+    timing, 5-year review, denosumab on time); **sexual health** (testing, PrEP reviews, PEP); and **later life**
+    (falls, medicines that make falls more likely, memory, ReSPECT and lasting power of attorney).
   - **Private health care**: insurance, cash plans, dental plans or self-pay, with membership number, claims phone,
     cost, excess, renewal (as a Care check), what's covered and yearly limits used and left; treatment and claims; and
     what it all costs. **Fill in from a policy document** reads a PDF, Word document or pasted text on the server (it

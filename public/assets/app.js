@@ -491,6 +491,8 @@
     document.getElementById('med-strength').value = item.strength;
     setSelect('med-form', item.form);
     setSelect('med-unit', item.dose_unit);
+    var controlled = document.getElementById('controlled');
+    if (controlled && item.controlled) { controlled.checked = true; }
     codeField.value = item.code;
     pickedName = item.name;
     var linked = document.getElementById('dmd-linked');
@@ -686,4 +688,112 @@
     status.textContent = 'Uploading…';
     next();
   });
+})();
+
+// Long guidance boxes (section.card.guidance) can be folded away once read; remembered on this device.
+// The red "get help" boxes and warnings are never marked as guidance, so they always show.
+(function () {
+  document.querySelectorAll('section.card.guidance[id]').forEach(function (box) {
+    var heading = box.querySelector('h2');
+    if (!heading) { return; }
+    var key = 'pillbox-fold-' + box.id;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-link small fold-toggle';
+    function set(folded, remember) {
+      box.classList.toggle('is-folded', folded);
+      btn.textContent = folded ? 'Show' : 'Hide';
+      btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      if (remember) {
+        try { if (folded) { localStorage.setItem(key, '1'); } else { localStorage.removeItem(key); } } catch (e) { /* private browsing */ }
+      }
+    }
+    btn.addEventListener('click', function () { set(!box.classList.contains('is-folded'), true); });
+    heading.appendChild(btn);
+    var folded = false;
+    try { folded = localStorage.getItem(key) === '1'; } catch (e) { /* private browsing */ }
+    set(folded, false);
+  });
+})();
+
+// Offline logging: doses, Today's quick log, readings from Care and routine ticks made with no signal are kept
+// on this phone and sent in order when the connection is back, with the time they were logged (offline_at, UTC).
+// Only while a Pillbox page is already open: pages themselves are never stored on the phone.
+(function () {
+  var KEY = 'pillbox-offline-queue';
+  var MAX_AGE = 3 * 86400 * 1000; // the server only trusts offline times from the last 3 days
+  var ACTIONS = /^(take|skip|prn|take_block|toggle|\w+_event|\w+_event_repeat|hf_weight|onc_temp|glp_weight)$/;
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function save(queue) {
+    try {
+      if (queue.length) { localStorage.setItem(KEY, JSON.stringify(queue)); } else { localStorage.removeItem(KEY); }
+      return true;
+    } catch (e) { return false; }
+  }
+  function note(text) {
+    var el = document.getElementById('offline-queue');
+    if (!text) { if (el) { el.remove(); } return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'offline-queue';
+      el.className = 'flash flash-info';
+      el.setAttribute('role', 'status');
+      var main = document.querySelector('main') || document.body;
+      main.insertBefore(el, main.firstChild);
+    }
+    el.textContent = text;
+  }
+  function status() {
+    var n = load().length;
+    note(n ? n + (n === 1 ? ' thing' : ' things') + ' logged with no signal ' + (navigator.onLine === false
+      ? (n === 1 ? 'is' : 'are') + ' saved on this phone, and will be sent when you are back online.' : 'being sent…') : '');
+  }
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (e.defaultPrevented || navigator.onLine !== false || (form.getAttribute('method') || '').toLowerCase() !== 'post') { return; }
+    var action = form.querySelector('[name=action]');
+    if (!action || !ACTIONS.test(action.value)) { return; }
+    e.preventDefault();
+    var fields = [];
+    new FormData(form).forEach(function (value, key) { if (typeof value === 'string') { fields.push([key, value]); } });
+    fields.push(['offline_at', new Date().toISOString().slice(0, 19).replace('T', ' ')]);
+    var queue = load();
+    queue.push({ url: form.action, fields: fields, at: Date.now() });
+    if (!save(queue)) { note('No signal, and this phone could not save it. Please log it again when you are back online.'); return; }
+    var button = form.querySelector('button[type=submit], button:not([type])');
+    if (button) { button.disabled = true; button.textContent = 'Saved on phone'; }
+    status();
+  });
+
+  var sending = false;
+  var dropped = 0;
+  function flush() {
+    if (sending || navigator.onLine === false) { status(); return; }
+    var queue = load();
+    if (!queue.length) { return; }
+    var item = queue[0];
+    if (Date.now() - item.at > MAX_AGE) { // too old to log at the right time: drop it, and say so
+      queue.shift(); save(queue); dropped++; flush(); return;
+    }
+    sending = true;
+    status();
+    var body = new FormData();
+    item.fields.forEach(function (f) { body.append(f[0], f[1]); });
+    fetch(item.url, { method: 'POST', body: body, credentials: 'same-origin' }).then(function (response) {
+      sending = false;
+      if (/\/login(\.php)?(\?|$)/.test(response.url)) { note('Sign in to send what you logged with no signal.'); return; }
+      var rest = load();
+      rest.shift();
+      save(rest);
+      if (!response.ok) { dropped++; }
+      if (rest.length) { flush(); return; }
+      if (dropped) { note(dropped + (dropped === 1 ? ' thing' : ' things') + ' logged with no signal couldn\'t be sent. Please check and log again if needed.'); dropped = 0; return; }
+      note('');
+      if (document.body.classList.contains('signed-in')) { location.reload(); } // show what was logged
+    }).catch(function () { sending = false; status(); });
+  }
+  window.addEventListener('online', flush);
+  window.addEventListener('offline', status);
+  flush();
 })();

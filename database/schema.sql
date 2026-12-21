@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS users (
     calendar_include_notes TINYINT(1) NOT NULL DEFAULT 0,
     health_sync_token CHAR(40)    NULL,     -- secret for the Apple Health sync URL
     care_prompt_hidden TINYINT(1) NOT NULL DEFAULT 0,  -- "Not now" on the Today page's care routines invite
-    care_areas       VARCHAR(255)  NULL,     -- Care categories switched on (comma list); NULL = the defaults
+    nation           VARCHAR(3)    NULL,                -- eng | sco | wal | ni: prescription charges, screening and services differ
+    care_areas       VARCHAR(600)  NULL,     -- Care categories switched on (comma list); NULL = the defaults
     date_of_birth    DATE          NULL,     -- for screening recall dates
     sex              VARCHAR(10)   NULL,     -- female | male | other: which screening programmes apply
     screening_programmes VARCHAR(100) NULL,  -- with sex 'other': the programmes ticked (comma list)
@@ -219,6 +220,7 @@ CREATE TABLE IF NOT EXISTS dose_logs (
     status         ENUM('taken','skipped') NOT NULL,
     amount         DECIMAL(8,2)  NOT NULL DEFAULT 0,
     site           VARCHAR(10)   NULL,     -- injection site (for rotation)
+    strength       VARCHAR(60)   NULL,     -- the medicine's strength when it was taken (doses change, e.g. weight-loss injections)
     taken_at       DATETIME      NOT NULL,      -- UTC time the action was recorded for
     notes          VARCHAR(255)  NULL,
     created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -406,6 +408,7 @@ CREATE TABLE IF NOT EXISTS health_checks (
     notes          VARCHAR(500)  NULL,
     remind         TINYINT(1)    NOT NULL DEFAULT 1,      -- show in the calendar feed on the due date
     hidden         TINYINT(1)    NOT NULL DEFAULT 0,      -- a screening programme marked "doesn't apply to me"
+    snoozed_until  DATE          NULL,                    -- "remind me later": left off Today and push until then (the due date is unchanged)
     created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY ix_checks_user (user_id, area),
@@ -1190,4 +1193,75 @@ CREATE TABLE IF NOT EXISTS bp_profiles (
     session_start  DATE          NULL,               -- the current or last home monitoring week
     PRIMARY KEY (user_id),
     CONSTRAINT fk_bp_profile_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Long-term conditions in Care (conditions.php): one row of settings per person and area, as JSON
+-- (a quit date, a 24-hour line, a rescue medicine plan), and diary entries (seizures, falls, drinks,
+-- sick days, injections). details: JSON of the entry's fields; amount: its main number (minutes,
+-- units, stools) so it can be added up.
+CREATE TABLE IF NOT EXISTS care_profiles (
+    user_id  INT UNSIGNED NOT NULL,
+    area     VARCHAR(20)   NOT NULL,
+    data     TEXT          NOT NULL,
+    PRIMARY KEY (user_id, area),
+    CONSTRAINT fk_care_profile_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS care_events (
+    id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id      INT UNSIGNED NOT NULL,
+    area         VARCHAR(20)   NOT NULL,
+    kind         VARCHAR(20)   NOT NULL,
+    happened_at  DATETIME      NOT NULL,   -- UTC
+    amount       DECIMAL(8,2)  NULL,
+    details      TEXT          NULL,
+    notes        VARCHAR(1000) NULL,
+    created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY ix_care_events_user (user_id, area, kind, happened_at),
+    CONSTRAINT fk_care_event_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Handover notes on Today: "today I...", so whoever is caring next (the person, or someone they share
+-- with) knows what has already been done. author_name is kept as written (author_id may later go).
+CREATE TABLE IF NOT EXISTS handover_notes (
+    id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id      INT UNSIGNED NOT NULL,                -- whose Pillbox it is in
+    author_id    INT UNSIGNED NULL,                    -- who wrote it (the owner, or someone it is shared with)
+    author_name  VARCHAR(100) NOT NULL,
+    body         VARCHAR(1000) NOT NULL,
+    created_at   DATETIME     NOT NULL,                -- UTC
+    PRIMARY KEY (id),
+    KEY ix_handover_user (user_id, created_at),
+    CONSTRAINT fk_handover_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Emergency contacts, named once and used on the seizure, steroid and allergy cards and in Later life.
+-- roles: comma list of ice (call in an emergency), attorney (power of attorney), carer.
+CREATE TABLE IF NOT EXISTS emergency_contacts (
+    id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id      INT UNSIGNED NOT NULL,
+    name         VARCHAR(100) NOT NULL,
+    relationship VARCHAR(60)  NULL,
+    phone        VARCHAR(40)  NULL,
+    phone2       VARCHAR(40)  NULL,
+    roles        VARCHAR(60)  NULL,
+    notes        VARCHAR(255) NULL,
+    sort         SMALLINT     NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
+    KEY ix_contacts_user (user_id, sort),
+    CONSTRAINT fk_contacts_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Deleted rows kept for a short while so "Undo" can put them back (undo.php); cleared after a day.
+-- payload: JSON {rows: [[table, row], ...] in restore order, stock: [[medication_id, amount], ...]}.
+CREATE TABLE IF NOT EXISTS undo_items (
+    id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id      INT UNSIGNED NOT NULL,
+    label        VARCHAR(150) NOT NULL,
+    payload      MEDIUMTEXT   NOT NULL,
+    created_at   DATETIME     NOT NULL,                -- UTC
+    PRIMARY KEY (id),
+    KEY ix_undo_user (user_id, created_at),
+    CONSTRAINT fk_undo_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -26,7 +26,21 @@ Things due now and then, each tracked the way that suits it:
 
 ![Checks in Emergency and first aid: expiry dates and a first aid kit](images/care-checks.png)
 
-**Done** records it and works out the next date. Anything due soon shows under **Coming up** on Today, and as a calendar event.
+**Done** records it and works out the next date. Anything due soon shows under **Coming up** on Today, and as a calendar event. **Remind me later** snoozes a check that's due for a few days without changing when it's due.
+
+## Year planner
+
+**Year planner** (on the Care page) lists every check, screening date, certificate renewal, medicine review, appointment and medicine expiry for the next 12 months on one page, month by month, with anything overdue first. Repeating checks appear each time they fall due. Print it for the fridge or a carer's folder.
+
+## Emergency contacts
+
+**Emergency contacts** keeps the people to call in one place: name, relationship, phone numbers, and what they are: an **emergency contact (ICE)**, someone with **power of attorney**, or a **carer**. Put them in the order to ring them. They then appear on the seizure card, steroid emergency card and allergy card, and attorneys appear in Later life planning, so you only type them once.
+
+## Suggestions, and categories you've switched off
+
+If one of your medicines goes with a category you haven't switched on, the Care page suggests it under **Suggested from your medicines**. For example, lamotrigine suggests Epilepsy, apixaban Heart, and levothyroxine Thyroid. Switching a category on adds its usual checks.
+
+Switching a category off deletes nothing. If it has a diary, settings, checks or routines, it's listed under **Switched off, kept**, with **Switch back on**.
 
 ## Screening and vaccinations
 
@@ -34,7 +48,7 @@ NHS screening (cervical, breast, bowel, AAA) is worked out from your date of bir
 
 ## Prescriptions and payments
 
-Prepayment and exemption certificates (PPC, HRT PPC, MedEx, MatEx, HC2) with renewal reminders, a cost log, and a calculator showing whether a PPC would save you money. Private and bought medicines are kept out of the PPC sums.
+Prepayment and exemption certificates (PPC, HRT PPC, MedEx, MatEx, HC2) with renewal reminders, a cost log, and a calculator showing whether a PPC would save you money. Private and bought medicines are kept out of the PPC sums. If your health profile says you get NHS care in Scotland, Wales or Northern Ireland, where prescriptions are free, the PPC calculator is left out.
 
 ## Care summary
 

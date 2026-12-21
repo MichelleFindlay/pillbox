@@ -461,5 +461,8 @@ function hormone_preset(string $key): ?array
     if (isset(PMDD_PRESETS[$key])) {
         return PMDD_PRESETS[$key] + ['reason' => 'Premenstrual symptoms (PMDD)', 'private' => 0];
     }
+    if (isset(GLP1_PRESETS[$key])) { // weekly, on today's weekday
+        return ['days' => 1 << ((int) local_today()->format('N') - 1)] + GLP1_PRESETS[$key] + ['reason' => 'Weight management', 'private' => 0];
+    }
     return isset(GENDER_PRESETS[$key]) ? GENDER_PRESETS[$key] + ['reason' => 'Gender-affirming hormones', 'private' => 1] : null;
 }

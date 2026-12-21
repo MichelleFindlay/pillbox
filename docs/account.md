@@ -9,10 +9,18 @@ Your name, email, username, time zone, **pronouns** (shown on reports) and, opti
 ## Health profile
 
 - **Date of birth**: for screening and age-based guidance
+- **Where you get NHS care**: England, Scotland, Wales or Northern Ireland. It changes:
+  - prescription charges (free outside England)
+  - the stop smoking and alcohol services suggested
+  - gluten-free food on prescription
+  - powers of attorney
+  - a note on Screening that ages can differ from England's
+
+  Not set counts as England.
 - **Sex on your GP record** (optional): NHS screening invitations are sent by this
 - **Screening for people at higher risk** (optional): lung cancer screening if you're 55 to 74 and smoke or used to smoke, and prostate screening if you have a BRCA2 gene change and a family history of cancer
 - **Body inventory**: see below
-- **Care categories** to switch on, and whether to show **Mind**
+- **Care categories** to switch on, and whether to show **Mind**. Switching one off keeps everything in it (see [Care](care.md)).
 
 **Measurements to track** (further down the Account page) chooses which readings appear in Readings, and **Your own measurements** adds new ones with your own name and unit.
 

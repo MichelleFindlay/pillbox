@@ -395,3 +395,18 @@ function not_found(): never
     render_footer();
     exit;
 }
+
+/**
+ * When something logged without a signal was really done: app.js keeps the form on the phone and sends it
+ * when the connection is back, with offline_at (UTC, from the phone). Trusted only within the last 3 days
+ * and not in the future; otherwise null (use now).
+ */
+function offline_time(): ?string
+{
+    $at = post('offline_at');
+    if (!preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $at)) {
+        return null;
+    }
+    $ts = strtotime($at . ' UTC');
+    return $ts !== false && $ts <= time() + 300 && $ts >= time() - 3 * 86400 ? gmdate('Y-m-d H:i:s', min($ts, time())) : null;
+}

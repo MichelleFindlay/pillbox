@@ -13,6 +13,7 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 - [Care](care.md): routines, checks and renewals, screening and the Care categories
 - [Mind](mind.md): mood check-ins, the safety plan, Help now and more
 - [History and reports](reports.md): what you took, and summaries to print for your GP
+- **Search** (in the menu): one search across medicines, dose notes, Care diaries and settings, checks, blood tests, allergies, contacts, appointments, questions, readings and handover notes
 
 ## Care categories
 
@@ -29,6 +30,7 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 - [Private health care](private-health.md)
 - [ADHD and autism](adhd-autism.md)
 - [Gender-affirming care](gender-affirming-care.md)
+- [Long-term conditions](long-term-conditions.md): epilepsy, GLP-1 weight-loss injections, adrenal insufficiency and steroids, heart failure, AF and blood thinners, stopping smoking and alcohol, kidneys, cancer treatment, bowel conditions and stomas, bones, sexual health, and later life
 
 ## You and your account
 

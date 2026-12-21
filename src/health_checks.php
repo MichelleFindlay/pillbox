@@ -369,6 +369,9 @@ function checks_coming_up(array $user, array $areas, DateTimeImmutable $today): 
         if (!in_array($c['area'], $areas, true)) {
             continue;
         }
+        if (($c['snoozed_until'] ?? null) !== null && $c['snoozed_until'] > $today->format('Y-m-d')) {
+            continue; // "remind me later"
+        }
         [$due] = check_next_due($c, $user, $today);
         $status = check_status($due, $today);
         if ($status === 'overdue' || $status === 'soon') {
@@ -492,4 +495,20 @@ function checks_ics_events(array $user, array $checks, string $host): string
             . ics_line('END:VEVENT');
     }
     return $ics;
+}
+
+/** "Remind me later" for a check (posted to care.php): off Today and push for a while, without changing when it is due. */
+function check_snooze_form(array $c, string $return, DateTimeImmutable $today): void
+{
+    $until = $c['snoozed_until'] ?? null;
+    ?>
+    <form method="post" action="<?= h(url('care.php')) ?>" class="inline-form snooze-form"><?= csrf_field() ?><input type="hidden" name="action" value="check_snooze"><input type="hidden" name="check_id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="return" value="<?= h($return) ?>">
+    <?php if ($until !== null && $until > $today->format('Y-m-d')): ?>
+        <span class="muted small">Snoozed until <?= h((new DateTimeImmutable($until))->format('D j M')) ?></span><input type="hidden" name="days" value="0"><button class="btn-link small" type="submit">Cancel</button>
+    <?php else: ?>
+        <select name="days" aria-label="Remind me again"><option value="1">Tomorrow</option><option value="3">In 3 days</option><option value="7">In a week</option><option value="14">In 2 weeks</option></select>
+        <button class="btn btn-small" type="submit">Remind me later</button>
+    <?php endif; ?>
+    </form>
+    <?php
 }

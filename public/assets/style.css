@@ -1538,3 +1538,13 @@ h1 .help-q { width: 1.5rem; height: 1.5rem; font-size: .9rem; }
 
 /* Single sign-on buttons are small forms (with the CSRF token). */
 .sso-form { margin: 0 0 .5rem; }
+
+/* Guidance boxes that can be folded away (app.js), and Today's quick log. */
+.guidance.is-folded > :not(h2) { display: none; }
+.fold-toggle { margin-left: .5rem; font-size: .8rem; font-weight: normal; }
+.quick-log-item { padding: .35rem 0; border-top: 1px solid var(--border); }
+.quick-log-item:first-of-type { border-top: 0; }
+.quick-log-item .inline-form { margin-top: .25rem; }
+.snooze-form { margin-top: .25rem; }
+.planner-month { break-inside: avoid; }
+.undo-row form { margin: 0; }

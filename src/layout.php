@@ -50,6 +50,7 @@ function icon(string $name): string
 {
     $paths = [
         'today'    => '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/>',
+        'search'   => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
         'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.5h2"/>',
         'meds'     => '<rect x="1.5" y="8.5" width="21" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M8.3 8.3l7.4 7.4"/>',
         'readings' => '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
@@ -143,6 +144,7 @@ function render_header(string $title, string $active = ''): void
         <?php if (mind_enabled($user)): ?>
         <a class="iconlink help-link" href="<?= h(url('help.php')) ?>" title="Get help now"<?= $active === 'help' ? ' aria-current="page"' : '' ?>><?= icon('help') ?><span class="help-label">Help</span></a>
         <?php endif; ?>
+        <a class="iconlink" href="<?= h(url('search.php')) ?>" title="Search"<?= $active === 'search' ? ' aria-current="page"' : '' ?>><?= icon('search') ?><span class="sr">Search</span></a>
         <?php if (share_can('appointments', 'view', $user)): ?>
         <a class="iconlink" href="<?= h(url('appointments.php')) ?>" title="Appointments"<?= $active === 'appointments' ? ' aria-current="page"' : '' ?>><?= icon('calendar') ?><span class="sr">Appointments</span></a>
         <?php endif; ?>
@@ -176,6 +178,7 @@ function render_header(string $title, string $active = ''): void
 <?php foreach ($flashes as $f): ?>
     <div class="flash flash-<?= h($f['type']) ?>" role="status"><?= h($f['message']) ?></div>
 <?php endforeach;
+    echo undo_offer_html(); // "Undo" after deleting something
     // A dose refused as too soon (dose_action.php): the same request again, only if they say so.
     if ($pending = $_SESSION['dose_override'] ?? null):
         unset($_SESSION['dose_override']);

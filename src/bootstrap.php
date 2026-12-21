@@ -57,6 +57,15 @@ require APP_ROOT . '/src/allergies.php';
 require APP_ROOT . '/src/privatehealth.php';
 require APP_ROOT . '/src/policyscan.php';
 require APP_ROOT . '/src/bp.php';
+require APP_ROOT . '/src/epilepsy.php';
+require APP_ROOT . '/src/glp1.php';
+require APP_ROOT . '/src/adrenal.php';
+require APP_ROOT . '/src/heart.php';
+require APP_ROOT . '/src/quit.php';
+require APP_ROOT . '/src/longterm.php';
+require APP_ROOT . '/src/conditions.php'; // after the files above: it gathers their settings and diaries
+require APP_ROOT . '/src/condition_tools.php';
+require APP_ROOT . '/src/undo.php'; // suggestions, usual checks, alerts, sick-day mode, quick log
 require APP_ROOT . '/src/docs.php';
 require APP_ROOT . '/src/mind.php';
 require APP_ROOT . '/src/mailer.php';

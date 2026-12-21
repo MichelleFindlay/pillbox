@@ -24,7 +24,7 @@ Doses are grouped into **Morning** (before 12:00), **Afternoon** (12:00 to 17:00
 - **Take** logs it now. **Skip** logs that you didn't take it (that's fine: it's just a record).
 - **At…** logs it with the time you actually took it, if you're logging it later ("I took it at 9").
 - **Take all morning** logs every dose in that part of the day in one go.
-- **Undo** removes a log if you pressed the wrong thing.
+- **Undo** removes a log if you pressed the wrong thing. If that was a mistake too, **Undo** in the message at the top puts it back.
 - Injections ask which **site** you used, and suggest the next one in your rotation.
 
 Doses that weren't logged show as **Not logged**. Yesterday's are listed separately so you can catch up: log them with the time you took them, or skip them.
@@ -39,7 +39,34 @@ You may see notices for:
 - **Expiring** medicines
 - **Coming up**: checks, screening, renewals and cycle notes due soon
 - **Appointments** in the next two weeks
-- **Sick-day rules** (Diabetes), an **ongoing headache** (Migraine), or sign-ups waiting (admins)
+- **Sick-day rules**, an **ongoing headache** (Migraine), or sign-ups waiting (admins)
+- **Needs attention**: alerts worked out from your Care diaries and readings, such as a fast weight gain with heart failure or a high temperature during cancer treatment (see [Long-term conditions](long-term-conditions.md)). Someone you share your Pillbox with sees this card first, headed "at a glance", with any overdue checks too.
+
+**Remind me later** next to a check under Coming up takes it off Today, and out of notifications, for a day, 3 days, a week or 2 weeks. Its due date doesn't change, and marking it done clears the snooze.
+
+## Sick-day rules
+
+**I'm unwell: show my sick-day rules** turns on one card with every rule that applies to you, from your Care categories and medicines. That includes diabetes, steroid doses, medicines to pause when you are dehydrated (if your team has said so), weight-loss injections, the pill, epilepsy, blood thinners and cancer treatment. It stays on Today until you press **I'm better**. It is the same switch as the one on the Diabetes page. The button only appears if at least one rule applies to you.
+
+## Quick log
+
+If you use Epilepsy, Weight-loss injections, Heart, Cancer treatment, Adrenal insufficiency, Stopping smoking and alcohol, Bowel or Later life, **Quick log** lets you log the usual entry straight from Today, without opening the category. **Same again** logs another entry like your last one.
+
+## Handover
+
+If you share your Pillbox, a **Handover** card holds short notes between you and the people helping you, such as "gave the evening doses, changed the dressing". See [Sharing](sharing.md#handover-notes).
+
+## Putting things back
+
+Removing a dose log, a diary entry or a check doesn't ask "are you sure?". Instead, a message at the top says what was removed, with **Undo** to put it back. Undo works for 15 minutes, from the same sign-in.
+
+## No signal
+
+If your phone loses signal while Pillbox is open, you can still press **Take**, **Skip**, log an as-needed dose, or add a diary entry or reading. Pillbox keeps it on the phone, with the time you pressed it, and sends it when the signal comes back (the page then reloads). Things to know:
+
+- It only works on a page that was already open. Pillbox doesn't keep your health pages stored on the phone.
+- Anything not sent within 3 days is dropped, as is anything from a sign-in that has since ended: sign in again and log it by hand.
+- Changing medicines, settings and other details still needs a signal.
 
 ## Care routines
 

@@ -182,7 +182,7 @@ render_header('History', 'history');
         <li class="logline">
             <span><?= med_dot($log['colour']) ?> <?= h(local_time($log['taken_at'], 'H:i')) ?> · <?= h($log['name']) ?> · <?= h(dose_label($log['amount'], $log['dose_unit'])) ?>
                 <?= $log['notes'] ? '<span class="muted small">— ' . h($log['notes']) . '</span>' : '' ?></span>
-            <form method="post" action="<?= h(url('dose_action.php')) ?>" data-confirm="Remove this dose record?">
+            <form method="post" action="<?= h(url('dose_action.php')) ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="undo">
                 <input type="hidden" name="log_id" value="<?= (int) $log['id'] ?>">

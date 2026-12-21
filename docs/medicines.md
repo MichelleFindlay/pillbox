@@ -6,7 +6,7 @@ The **Meds** tab lists your current medicines, then **Supplements**, then stoppe
 
 ## Adding a medicine
 
-Press **+ Add medication** (or **+ Add supplement**). If your Pillbox has the NHS medicines dictionary switched on, start typing to find the exact product: it fills in the name, strength and form. Otherwise type them in.
+Press **+ Add medication** (or **+ Add supplement**). If your Pillbox has the NHS medicines dictionary switched on, start typing to find the exact product: it fills in the name, strength and form (including pens, lozenges, pessaries and the like). For a controlled drug, such as a stimulant, a strong painkiller or a benzodiazepine, it also ticks **Controlled drug**, so you're reminded that the prescription runs out after 28 days. Check it and untick it if it's wrong. Otherwise type them in.
 
 - **Dose measured in**: tablets, capsules, ml, puffs, pumps, patches and so on
 - **Brand or manufacturer**: optional; some people notice a difference when it changes

@@ -119,6 +119,11 @@ function dmd_search(string $term): array
  *   "Salbutamol 100micrograms/dose inhaler"    -> Salbutamol / 100micrograms/dose / inhaler / puff
  *   "Amoxicillin 250mg/5ml oral suspension"    -> Amoxicillin / 250mg/5ml / liquid / ml
  */
+// Schedule 2, 3 and 4 (part 1) controlled drugs commonly prescribed in the UK, by generic name.
+const CONTROLLED_DRUG_PATTERN = '/\b(methylphenidate|lisdexamfetamine|dexamfetamine|morphine|oxycodone|fentanyl|buprenorphine|methadone|diamorphine|hydromorphone|tapentadol|tramadol|pethidine|alfentanil|'
+    . 'ketamine|pregabalin|gabapentin|midazolam|diazepam|lorazepam|temazepam|nitrazepam|clonazepam|chlordiazepoxide|clobazam|oxazepam|alprazolam|'
+    . 'zopiclone|zolpidem|phenobarbital|nabilone|sativex|testosterone)\b/i';
+
 function dmd_parse(string $display): array
 {
     $unit = '(?:mg|micrograms?|nanograms?|g|grams?|ml|litres?|mmol|units?|million units|%)';
@@ -133,18 +138,31 @@ function dmd_parse(string $display): array
 
     // First matching keyword wins, so more specific forms come first.
     $forms = [
+        'nebuliser'     => ['liquid', 'ml'],
         'inhal'         => ['inhaler', 'puff'],
+        'pre-filled pen' => ['injection', 'injection'],
+        'pre-filled syringe' => ['injection', 'injection'],
         'injection'     => ['injection', 'injection'],
         'infusion'      => ['injection', 'injection'],
         'eye drop'      => ['drops', 'drop'],
         'ear drop'      => ['drops', 'drop'],
         'drops'         => ['drops', 'drop'],
         'patch'         => ['patch', 'patch'],
+        'transdermal'   => ['patch', 'patch'],
         'suppositor'    => ['suppository', 'suppository'],
+        'pessar'        => ['suppository', 'suppository'],
         'spray'         => ['spray', 'spray'],
         'cream'         => ['cream', 'application'],
         'ointment'      => ['cream', 'application'],
-        'gel'           => ['cream', 'application'],
+        'foam'          => ['cream', 'application'],
+        'shampoo'       => ['cream', 'application'],
+        'gel'           => ['gel', 'application'],
+        'lozenge'       => ['other', 'lozenge'],
+        'pastille'      => ['other', 'lozenge'],
+        'chewing gum'   => ['other', 'unit'],
+        'oromucosal solution' => ['liquid', 'ml'],
+        'mouthwash'     => ['liquid', 'ml'],
+        'oral lyophilisate' => ['tablet', 'tablet'],
         'capsule'       => ['capsule', 'capsule'],
         'tablet'        => ['tablet', 'tablet'],
         'oral solution' => ['liquid', 'ml'],
@@ -169,5 +187,7 @@ function dmd_parse(string $display): array
         'strength'  => mb_substr(str_replace(' ', '', $strength), 0, 60),
         'form'      => $form,
         'dose_unit' => $doseUnit,
+        // Controlled drugs (Schedules 2 to 4, where a prescription is valid for 28 days), by name: a hint to tick the box, not a legal check.
+        'controlled' => (bool) preg_match(CONTROLLED_DRUG_PATTERN, $name),
     ];
 }

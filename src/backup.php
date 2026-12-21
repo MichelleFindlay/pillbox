@@ -14,7 +14,7 @@ const BACKUP_MAX_UPLOAD = 50 * 1024 * 1024; // 50 MB: generous for one account's
 
 // Settings (columns of users) that are backed up and restored.
 const BACKUP_SETTINGS = ['timezone', 'enabled_metrics', 'theme', 'color_mode', 'care_areas', 'date_of_birth', 'sex', 'screening_programmes',
-    'mind_enabled', 'mind_lock_plan', 'mind_reminder', 'mind_selfcare', 'meds_show_changes', 'pmdd_mode', 'pmdd_headsup', 'text_size', 'wide_spacing', 'easy_font', 'reduce_motion', 'hide_streaks', 'dose_followup', 'pronouns', 'gender_identity', 'body_inventory', 'privacy_blur', 'disguise', 'email_digest', 'email_digest_hour', 'email_appointments'];
+    'mind_enabled', 'mind_lock_plan', 'mind_reminder', 'mind_selfcare', 'meds_show_changes', 'pmdd_mode', 'pmdd_headsup', 'text_size', 'wide_spacing', 'easy_font', 'reduce_motion', 'hide_streaks', 'dose_followup', 'pronouns', 'gender_identity', 'body_inventory', 'privacy_blur', 'disguise', 'email_digest', 'email_digest_hour', 'email_appointments', 'nation'];
 
 /*
  * Tables in restore order (parents before children). 'owner': how rows belong to the user
@@ -73,11 +73,15 @@ const BACKUP_TABLES = [
     'mind_toolkit'          => ['owner' => 'user_id', 'links' => []],
     'mind_plan'             => ['owner' => 'user_id', 'links' => [], 'keyed' => false],
     'mind_contacts'         => ['owner' => 'user_id', 'links' => []],
+    'handover_notes'        => ['owner' => 'user_id', 'links' => []],
+    'emergency_contacts'    => ['owner' => 'user_id', 'links' => []],
     'mind_questionnaires'   => ['owner' => 'user_id', 'links' => []],
     'mind_journal'          => ['owner' => 'user_id', 'links' => []],
     'mind_notes'            => ['owner' => 'user_id', 'links' => ['appointment_id' => 'appointments']],
     'mind_selfcare'         => ['owner' => 'user_id', 'links' => [], 'keyed' => false],
     'mind_activities'       => ['owner' => 'user_id', 'links' => []],
+    'care_profiles'         => ['owner' => 'user_id', 'links' => [], 'keyed' => false],
+    'care_events'           => ['owner' => 'user_id', 'links' => []],
 ];
 
 /** The backup: settings plus every row of every table, without user ids. */

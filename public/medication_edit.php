@@ -23,7 +23,7 @@ $rows = $med
     : [editor_row(['dose_time' => '08:00', 'dose_amount' => 1, 'days_mask' => EVERY_DAY, 'valid_from' => null, 'valid_to' => null], [], 'same', [])];
 // One-tap hormone set-ups (Menopause, Gender-affirming care): the form filled in, to adjust to the prescription before saving.
 if (!$med && ($preset = hormone_preset(get('preset')))) {
-    $form = array_merge($form, ['name' => $preset['name'], 'form' => $preset['form'], 'dose_unit' => $preset['unit'],
+    $form = array_merge($form, ['name' => $preset['name'], 'strength' => $preset['strength'] ?? '', 'form' => $preset['form'], 'dose_unit' => $preset['unit'],
         'reason' => $preset['reason'], 'instructions' => $preset['instructions'] ?? '', 'is_private' => $preset['private'] ?? 0]);
     $rows = [editor_row(['dose_time' => $preset['time'], 'dose_amount' => $preset['amount'] ?? 1, 'days_mask' => $preset['days'] ?? EVERY_DAY,
         'every_days' => $preset['every'] ?? null, 'anchor_date' => isset($preset['every']) ? $todayYmd : null, 'cycle_phase' => $preset['phase'] ?? null,
@@ -347,6 +347,10 @@ if (is_post()) {
         $thyroidNote = (!$med || $changes) && preg_match('/oestr|estrad|estrogen|HRT|combined/i', $form['name'] . ' ' . $form['reason']) && thyroid_meds(user_medications($uid))
             ? ' Oestrogen can change how much thyroid medicine you need: ask your GP whether to check your TSH in 6 to 8 weeks.' : '';
         flash('success', $form['name'] . ($med ? ' updated.' : ' added.') . ($changes ? ' Change recorded: ' . lcfirst($changes[0][1]) . '.' : '') . $thyroidNote);
+        // A Care page that goes with this medicine (lamotrigine: Epilepsy), if it isn't switched on.
+        if (!$med && ($suggest = array_keys(array_filter(care_area_suggestions($user), fn ($names) => str_contains($names, $form['name']))))) {
+            flash('info', 'Pillbox has a Care page for ' . mb_strtolower(CARE_AREAS[$suggest[0]]['title']) . ', with a diary, checks and guidance. You can switch it on from Care (Suggested from your medicines).');
+        }
         foreach (allergy_conflicts(user_allergies($uid, true), [['id' => 0, 'name' => $form['name'], 'brand' => $form['brand']]])[0] ?? [] as $a) {
             flash('error', allergy_conflict_text(['name' => $form['name']], $a));
         }

@@ -671,17 +671,19 @@ function record_dose(int $userId, array $schedule, string $slotUtc, string $stat
 {
     $amount = $status === 'taken' ? (float) $schedule['dose_amount'] : 0.0;
     $site = $status === 'taken' && $site !== null && isset(INJECTION_SITES[$site]) ? $site : null;
-    transaction(function () use ($userId, $schedule, $slotUtc, $status, $amount, $takenAt, $site) {
+    // The strength at the time, so the history stays right when a dose changes (weight-loss injections go up in steps).
+    $strength = $status === 'taken' ? (q('SELECT strength FROM medications WHERE id = ?', [$schedule['med_id']])->fetchColumn() ?: null) : null;
+    transaction(function () use ($userId, $schedule, $slotUtc, $status, $amount, $takenAt, $site, $strength) {
         $existing = q('SELECT * FROM dose_logs WHERE schedule_id = ? AND scheduled_for = ? FOR UPDATE', [$schedule['id'], $slotUtc])->fetch();
         if ($existing) {
             if ($existing['status'] === 'taken') {
                 adjust_stock((int) $schedule['med_id'], (float) $existing['amount']);
             }
-            q('UPDATE dose_logs SET status = ?, amount = ?, taken_at = ?, site = ? WHERE id = ?', [$status, $amount, $takenAt, $site, $existing['id']]);
+            q('UPDATE dose_logs SET status = ?, amount = ?, taken_at = ?, site = ?, strength = ? WHERE id = ?', [$status, $amount, $takenAt, $site, $strength, $existing['id']]);
         } else {
             q(
-                'INSERT INTO dose_logs (user_id, medication_id, schedule_id, scheduled_for, status, amount, taken_at, site) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                [$userId, $schedule['med_id'], $schedule['id'], $slotUtc, $status, $amount, $takenAt, $site]
+                'INSERT INTO dose_logs (user_id, medication_id, schedule_id, scheduled_for, status, amount, taken_at, site, strength) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$userId, $schedule['med_id'], $schedule['id'], $slotUtc, $status, $amount, $takenAt, $site, $strength]
             );
         }
         if ($status === 'taken') {

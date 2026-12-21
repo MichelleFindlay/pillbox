@@ -74,8 +74,13 @@ if (is_post()) {
             }
             $inventoryJson = $inventory === null ? null : json_encode($inventory);
             if (!$errors) {
-                q('UPDATE users SET date_of_birth = ?, sex = ?, screening_programmes = ?, care_areas = ?, mind_enabled = ?, body_inventory = ? WHERE id = ?',
-                    [$dob?->format('Y-m-d'), $sex, $programmes, implode(',', $areas), post('mind_enabled') === '1' ? 1 : 0, $inventoryJson, $uid]);
+                q('UPDATE users SET date_of_birth = ?, sex = ?, screening_programmes = ?, care_areas = ?, mind_enabled = ?, body_inventory = ?, nation = ? WHERE id = ?',
+                    [$dob?->format('Y-m-d'), $sex, $programmes, implode(',', $areas), post('mind_enabled') === '1' ? 1 : 0, $inventoryJson, isset(UK_NATIONS[post('nation')]) ? post('nation') : null, $uid]);
+                // Categories switched off keep everything in them: say so, so nobody worries their diary has gone.
+                $kept = array_intersect(array_diff(user_care_areas($user), $areas), care_areas_with_data($uid));
+                if ($kept) {
+                    flash('info', 'Switched off: ' . implode(', ', array_map(fn ($k) => CARE_AREAS[$k]['title'], $kept)) . '. Nothing in ' . (count($kept) === 1 ? 'it' : 'them') . ' has been deleted: switch ' . (count($kept) === 1 ? 'it' : 'them') . ' back on from Care any time.');
+                }
                 if (($sex || $inventory !== null || $programmes || $user['screening_programmes']) && ($sex !== $user['sex'] || $programmes !== $user['screening_programmes'] || $inventoryJson !== $user['body_inventory'])) {
                     apply_screening_profile(['sex' => $sex, 'screening_programmes' => $programmes, 'body_inventory' => $inventoryJson] + $user);
                 }
@@ -449,6 +454,8 @@ render_header('Account', 'account');
         <div class="grid-2">
             <label><span>Date of birth <span class="muted small">(for screening dates)</span></span>
                 <input type="date" name="date_of_birth" max="<?= h(local_today()->format('Y-m-d')) ?>" value="<?= h($user['date_of_birth'] ?? '') ?>"></label>
+            <label><span>Where you get NHS care <span class="muted small">(prescription charges and some services differ)</span></span>
+                <select name="nation"><option value="">Not set (England)</option><?php foreach (UK_NATIONS as $k => $label): ?><option value="<?= h($k) ?>"<?= selected(($user['nation'] ?? null) === $k) ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
         </div>
         <fieldset>
             <legend>Sex on your GP record <span class="muted small">(optional: NHS screening invitations are sent by this)</span></legend>

@@ -13,8 +13,13 @@ const DOCS_DIR = APP_ROOT . '/docs';
 
 // Care categories and the documentation page for each.
 const CARE_DOC_PAGES = ['pregnancy' => 'pregnancy', 'pathway' => 'pregnancy-options', 'womens' => 'periods', 'menopause' => 'menopause', 'thyroid' => 'thyroid',
-    'diabetes' => 'diabetes', 'bp' => 'blood-pressure', 'migraine' => 'migraine', 'neuro' => 'adhd-autism', 'gender' => 'gender-affirming-care', 'bloods' => 'blood-tests', 'allergies' => 'allergies', 'privatehealth' => 'private-health'];
-// Everything else is a section of care-categories.md, headed with the category's title.
+    'diabetes' => 'diabetes', 'bp' => 'blood-pressure', 'migraine' => 'migraine', 'neuro' => 'adhd-autism', 'gender' => 'gender-affirming-care', 'bloods' => 'blood-tests', 'allergies' => 'allergies', 'privatehealth' => 'private-health',
+    'epilepsy' => 'long-term-conditions', 'glp1' => 'long-term-conditions', 'adrenal' => 'long-term-conditions', 'heart' => 'long-term-conditions', 'quit' => 'long-term-conditions',
+    'kidney' => 'long-term-conditions', 'cancer' => 'long-term-conditions', 'bowel' => 'long-term-conditions', 'bone' => 'long-term-conditions',
+    'sexual_health' => 'long-term-conditions', 'later_life' => 'long-term-conditions'];
+// Pages with a section per category, headed with the category's title.
+const CARE_DOC_SECTIONED = ['care-categories', 'long-term-conditions'];
+// Everything else is a section of care-categories.md.
 
 /** The "?" link to a documentation page (and section). */
 function help_link(string $page, string $section = '', string $about = ''): string

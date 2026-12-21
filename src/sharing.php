@@ -29,7 +29,7 @@ const SHARE_PRESETS = [
  * change (or [action => level, '*' => level])]. null = always (their own or harmless pages).
  */
 const SHARE_PAGES = [
-    'index.php' => null, 'docs.php' => null, 'timer.php' => null, 'terms.php' => null, 'privacy.php' => null, 'sharing.php' => null, 'logout.php' => null, 'help.php' => null, 'breathe.php' => null,
+    'index.php' => null, 'undo.php' => null, 'handover.php' => null, 'docs.php' => null, 'timer.php' => null, 'terms.php' => null, 'privacy.php' => null, 'sharing.php' => null, 'logout.php' => null, 'help.php' => null, 'breathe.php' => null,
     'medications.php'        => ['doses', 'view', ['restock' => 'log', 'ordered' => 'log', 'unorder' => 'log', 'rx_written' => 'log', 'supply_note' => 'log', '*' => 'edit']],
     'medication_edit.php'    => ['doses', 'edit', 'edit'],
     'medication_history.php' => ['doses', 'view', 'edit'],
@@ -49,6 +49,12 @@ const SHARE_PAGES = [
     'pmdd_summary.php'       => ['care', 'view', 'view'],
     'passport.php'           => ['care', 'view', 'view'],
     'allergy_card.php'       => ['care', 'view', 'view'],
+    'emergency_card.php'     => ['care', 'view', 'view'],
+    'condition_summary.php'  => ['care', 'view', 'view'],
+    'contacts.php'           => ['care', 'view', 'edit'],
+    'planner.php'            => ['care', 'view', 'view'],
+    'search.php'             => null, // searches only the sections shared (checked per section inside)
+    'condition_export.php'   => ['care', 'view', 'edit'],
     'thyroid_summary.php'    => ['care', 'view', 'view'],
     'diabetes_summary.php'   => ['care', 'view', 'view'],
     'migraine_summary.php'   => ['care', 'view', 'view'],
@@ -69,7 +75,8 @@ const SHARE_ACTIVITY_LABELS = [
     'dose_action.php:prn' => 'Logged an as-needed dose', 'medications.php:restock' => 'Updated medicine stock', 'medications.php:ordered' => 'Marked a repeat as ordered', 'medications.php:unorder' => 'Undid a repeat order', 'medications.php:archive' => 'Stopped a medicine',
     'medications.php:restore' => 'Restarted a medicine', 'medication_edit.php' => 'Added or changed a medicine', 'readings.php' => 'Added or changed a reading',
     'appointment_edit.php' => 'Added or changed an appointment', 'appointment.php' => 'Updated an appointment', 'appointments.php' => 'Changed an appointment',
-    'care.php:toggle' => 'Ticked off a Care task', 'care.php:check_done' => 'Marked a Care check as done', 'care.php' => 'Changed Care',
+    'care.php:toggle' => 'Ticked off a Care task', 'care.php:check_done' => 'Marked a Care check as done', 'care.php:check_snooze' => 'Snoozed a Care check', 'care.php:sick_on' => 'Turned on sick-day rules',
+    'condition_export.php' => 'Imported a Care diary', 'handover.php:add' => 'Left a handover note', 'undo.php' => 'Undid a deletion', 'contacts.php' => 'Changed emergency contacts', 'care.php' => 'Changed Care',
     'travel.php' => 'Changed travel plans', 'mind.php:checkin' => 'Added a Mind check-in', 'mind_journal.php' => 'Wrote in the journal',
 ];
 

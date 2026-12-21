@@ -83,6 +83,7 @@ $pct = $total ? (int) round(100 * $done / $total) : 0;
 
 // Shared access: only the parts that have been shared.
 $canDoses = share_can('doses');
+$canCare = share_can('care', 'edit');
 if (!$canDoses) {
     $slots = $missedYesterday = $prnMeds = $prnToday = $lowStock = $expiring = [];
     $total = $taken = $done = $pct = 0;
@@ -130,12 +131,15 @@ render_header('Today', 'today');
 </div>
 <?php endif; ?>
 
-<?php if (!isset($user['_acting']) && ($dmProfile = diabetes_profile($uid)) && $dmProfile['sick_since']): ?>
-<div class="flash flash-warning notice-row" role="status">
-    <span><strong>Sick-day rules are on.</strong> Check your glucose every 2 to 4 hours<?= $dmProfile['type'] === '1' ? ', and ketones too if over 13' : '' ?>, and keep sipping fluids.</span>
-    <a class="btn btn-small" href="<?= h(url('care.php?area=diabetes#dm-sick')) ?>">Sick-day rules</a>
-</div>
-<?php endif; ?>
+<?php
+// Today's risks (alerts from the diaries; for someone it's shared with, overdue checks too), and sick-day mode: the rules for
+// this person's areas and medicines (diabetes, steroids, kidneys...) until they say they are better.
+todays_risks_card($user, $today);
+handover_card($user); // notes between the person and the people helping them
+if (share_can('care', 'view')) {
+    sick_mode_card($user);
+}
+?>
 
 <?php if (in_array('migraine', $careAreas, true) && ($ongoingHeadache = q('SELECT * FROM headache_episodes WHERE user_id = ? AND ended_at IS NULL AND started_at > ? ORDER BY started_at DESC LIMIT 1', [$uid, gmdate('Y-m-d H:i:s', time() - 3 * 86400)])->fetch())): ?>
 <div class="flash flash-info notice-row" role="status">
@@ -403,11 +407,15 @@ render_header('Today', 'today');
                 <button class="btn btn-small" type="submit" aria-label="<?= h($chk['label']) ?>: done today"><?= $chk['track'] === 'kit' ? 'Checked today' : 'Done today' ?></button>
             </form>
             <?php endif; ?>
+            <?php if ($canCare) { check_snooze_form($chk, 'index.php#coming-up', $today); } ?>
         </li>
         <?php endforeach; ?>
     </ul>
 </section>
 <?php endif; ?>
+
+<?php condition_quick_log_card($user, $careAreas); ?>
+<?php if ($canCare) { sick_mode_switch($user); } ?>
 
 <?php foreach ($careToday as $key => $c): $area = CARE_AREAS[$key]; [$careDone, $careDue] = $c['progress']; ?>
 <section class="card" id="care-<?= h($key) ?>">

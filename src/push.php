@@ -248,6 +248,13 @@ function send_push_notifications(DateTimeImmutable $now): array
                 $sent += push_user($user, ['title' => count($coming) . ' thing' . (count($coming) === 1 ? '' : 's') . ' coming up',
                     'body' => implode(', ', array_map(fn ($c) => $c['check']['label'], array_slice($coming, 0, 3))) . (count($coming) > 3 ? '...' : ''), 'url' => url('index.php#coming-up'), 'tag' => 'coming-up']);
             }
+            // Warnings from the condition diaries and readings (a 2 kg gain in 3 days, 37.5°C during chemotherapy, a PrEP review overdue...): once each.
+            foreach (condition_alerts($user, $today) as $alert) {
+                if (push_once($uid, 'alert|' . mb_substr($alert['ref'], 0, 90))) {
+                    $sent += push_user($user, $alert['private'] ? ['title' => 'Pillbox', 'body' => 'Something in Care needs your attention.', 'url' => url('index.php#risks'), 'tag' => 'alert']
+                        : ['title' => $alert['title'], 'body' => $alert['text'], 'url' => url($alert['url']), 'tag' => 'alert-' . strtok($alert['ref'], '|')]);
+                }
+            }
         }
         if ($user['push_appointments']) {
             foreach (appointments_between($uid, $now->format('Y-m-d H:i:s'), $now->modify('+8 days')->format('Y-m-d H:i:s')) as $a) {

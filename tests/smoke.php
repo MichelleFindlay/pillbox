@@ -182,6 +182,147 @@ expect_redirect(http('POST', '/care.php?area=vaccinations', ['csrf' => csrf($vac
     'care.php?area=vaccinations', 'a Care check can be added');
 check(str_contains(http('GET', '/care.php?area=vaccinations', null, $jar)['body'], 'Shingles vaccine'), 'and it is listed');
 
+// The long-term condition areas: every settings form and diary, then the page again with the data in it.
+$ago = fn (int $days) => date('Y-m-d', time() - $days * 86400);
+$conditionForms = [
+    'epilepsy' => [['action' => 'ep_profile', 'licence' => '1', 'rescue_med' => 'Buccolam 10 mg', 'first_seizure' => '1', 'looks_like' => "Stares, then jerks.\nAbout 2 minutes."],
+        ['action' => 'ep_event', 'kind' => 'seizure', 'type' => 'focal_aware', 'minutes' => '1.5', 'asleep' => '1', 'triggers' => ['sleep', 'stress']]],
+    'glp1' => [['action' => 'glp_profile', 'medicine' => 'mounjaro', 'start_weight' => '98', 'goal_weight' => '80', 'started_on' => $ago(60)],
+        ['action' => 'glp_event', 'kind' => 'injection', 'dose' => '5', 'site' => 'thigh_l'], ['action' => 'glp_event', 'kind' => 'side_effect', 'severity' => '3', 'effects' => ['nausea']],
+        ['action' => 'glp_weight', 'kg' => '95.5']],
+    'adrenal' => [['action' => 'ai_profile', 'condition' => 'primary', 'card' => '1', 'sick_dose' => '20 mg, then 10 mg and 10 mg'],
+        ['action' => 'ai_event', 'kind' => 'sick_day', 'reason' => 'fever', 'temp' => '38.2'], ['action' => 'ai_event', 'kind' => 'injection', 'who' => 'me', 'ambulance' => '1']],
+    'heart' => [['action' => 'hf_profile', 'conditions' => ['hf', 'af'], 'dry_weight' => '62', 'rehab' => 'waiting'], ['action' => 'hf_weight', 'kg' => '66.5'],
+        ['action' => 'hf_event', 'kind' => 'symptoms', 'symptoms' => ['swelling', 'flat']], ['action' => 'hf_event', 'kind' => 'bleed', 'where' => 'nose', 'minutes' => '12']],
+    'quit' => [['action' => 'quit_profile', 'quit_date' => $ago(10), 'per_day' => '15', 'pack_price' => '16.50', 'helping' => ['patch', 'vape'], 'alcohol_goal' => '14'],
+        ['action' => 'quit_event', 'kind' => 'drink', 'drink' => 'wine_large', 'count' => '3'], ['action' => 'quit_event', 'kind' => 'slip', 'count' => '2', 'triggers' => ['stress']]],
+    'kidney' => [['action' => 'ckd_profile', 'dialysis' => 'unit', 'access' => 'fistula', 'sick_day' => '1'],
+        ['action' => 'ckd_event', 'kind' => 'session', 'before' => '72.4', 'after' => '70.1', 'hours' => '4']],
+    'cancer' => [['action' => 'onc_profile', 'line_phone' => '0800 000 0000', 'cycle1' => $ago(30), 'cycle_length' => '21', 'cycles' => '6', 'line' => 'picc', 'treatment' => ['chemo']],
+        ['action' => 'onc_temp', 'temp' => '37.8'], ['action' => 'onc_event', 'kind' => 'symptom', 'severity' => '2', 'symptoms' => ['shivery', 'tired']]],
+    'bowel' => [['action' => 'bowel_profile', 'conditions' => ['uc', 'coeliac'], 'stoma' => 'ileostomy', 'helpline' => '0118 000 0000'],
+        ['action' => 'bowel_event', 'kind' => 'day', 'stools' => '8', 'pain' => '2', 'flags' => ['blood', 'high_output', 'fever']],
+        ['action' => 'bowel_event', 'kind' => 'day', 'date' => $ago(1), 'stools' => '7', 'pain' => '1', 'flags' => ['blood', 'high_output']]],
+    'bone' => [['action' => 'bone_profile', 'started' => $ago(2000), 't_score' => '-2.7', 'dentist' => '1', 'fractures' => 'Wrist, 2019']],
+    'sexual_health' => [['action' => 'sh_profile', 'prep' => 'event', 'vaccines' => ['hep_b', 'mpox']]],
+    'later_life' => [['action' => 'll_profile', 'respect' => 'have', 'lpa_health' => 'registered', 'alarm' => '1'],
+        ['action' => 'll_event', 'kind' => 'fall', 'where' => 'stairs', 'injured' => '1', 'cause' => ['trip']], ['action' => 'll_event', 'kind' => 'memory', 'what' => ['recent', 'noticed']]],
+];
+foreach ($conditionForms as $area => $forms) {
+    $page = http('GET', "/care.php?area=$area", null, $jar);
+    foreach ($forms as $form) {
+        $label = $form['action'] . (isset($form['kind']) ? " ({$form['kind']})" : '');
+        expect_redirect(http('POST', "/care.php?area=$area", ['csrf' => csrf($page)] + $form, $jar), "care.php?area=$area", "$area: $label saves");
+    }
+    $page = http('GET', "/care.php?area=$area", null, $jar);
+    expect_page($page, "the $area page, with data");
+    if (preg_match('/name="action" value="(\w+_event_delete)"><input type="hidden" name="kind" value="(\w+)"><input type="hidden" name="event_id" value="(\d+)"/', $page['body'], $m)) {
+        expect_redirect(http('POST', "/care.php?area=$area", ['csrf' => csrf($page), 'action' => $m[1], 'kind' => $m[2], 'event_id' => $m[3]], $jar), "care.php?area=$area", "$area: a diary entry can be deleted");
+    }
+}
+check(str_contains(http('GET', '/care.php?area=epilepsy', null, $jar)['body'], 'Buccolam 10 mg'), 'condition settings are saved and shown');
+foreach (['/emergency_card.php?kind=seizure', '/emergency_card.php?kind=steroid', '/care_summary.php?area=epilepsy', '/account_export.php'] as $path) {
+    expect_page(http('GET', $path, null, $jar), "$path, with data");
+}
+
+// Diary entries: change one, "Same again", the clinician summary and the CSV download, for every area.
+foreach (array_keys($conditionForms) as $area) {
+    $page = http('GET', "/care.php?area=$area", null, $jar);
+    if (preg_match('/name="action" value="(\w+_event_update)"><input type="hidden" name="event_id" value="(\d+)">/', $page['body'], $m)) {
+        expect_redirect(http('POST', "/care.php?area=$area", ['csrf' => csrf($page), 'action' => $m[1], 'event_id' => $m[2], 'date' => $ago(2), 'time' => '08:15', 'notes' => 'Changed'], $jar),
+            "care.php?area=$area", "$area: a diary entry can be changed");
+    }
+    if (preg_match('/name="action" value="(\w+_event_repeat)"><input type="hidden" name="event_id" value="(\d+)">/', $page['body'], $m)) {
+        expect_redirect(http('POST', "/care.php?area=$area", ['csrf' => csrf($page), 'action' => $m[1], 'event_id' => $m[2]], $jar), "care.php?area=$area", "$area: same again");
+    }
+    foreach ([3, 24] as $months) {
+        expect_page(http('GET', "/condition_summary.php?area=$area&months=$months", null, $jar), "$area: clinician summary ($months months)");
+    }
+    if ($area !== 'bone' && $area !== 'sexual_health') {
+        $csv = http('GET', "/condition_export.php?area=$area", null, $jar);
+        check($csv['status'] === 200 && str_starts_with($csv['type'], 'text/csv') && page_problem($csv) === null && str_contains($csv['body'], 'Date,Time,Entry'), "$area: diary CSV", snippet($csv['body']));
+    }
+}
+check(str_contains(http('GET', '/care.php?area=epilepsy', null, $jar)['body'], 'Changed'), 'a changed diary entry shows its new note');
+
+// Importing a seizure diary from another app (its own column names and older seizure type names).
+$csvFile = "$tmp/seizures.csv";
+file_put_contents($csvFile, "Date,Time,Seizure Type,Duration,Triggers,Comments\n" . $ago(40) . ",07:30,Complex partial,1:30,Not enough sleep,After a late night\n"
+    . date('d/m/Y', time() - 50 * 86400) . ",22:10,Grand mal,95 seconds,,\nnot a date,,,,,\n");
+$page = http('GET', '/care.php?area=epilepsy', null, $jar);
+expect_redirect(http('POST', '/condition_export.php?area=epilepsy', ['csrf' => csrf($page), 'file' => new CURLFile($csvFile, 'text/csv', 'seizures.csv')], $jar),
+    'care.php?area=epilepsy', 'a seizure diary CSV imports');
+$page = http('GET', '/care.php?area=epilepsy', null, $jar);
+check(str_contains($page['body'], 'After a late night') && str_contains($page['body'], 'focal, impaired awareness'), 'imported seizures are in the diary, with their types matched');
+expect_redirect(http('POST', '/condition_export.php?area=epilepsy', ['csrf' => csrf($page), 'file' => new CURLFile($csvFile, 'text/csv', 'seizures.csv')], $jar),
+    'care.php?area=epilepsy', 'importing the same file again');
+check(substr_count(http('GET', '/care.php?area=epilepsy', null, $jar)['body'], 'After a late night') === 1, 'skips entries already in the diary');
+
+// Today: the quick log (an entry logged from Today goes back to Today), sick-day mode, snoozing a check, and switching a category on.
+$page = http('GET', '/index.php', null, $jar);
+expect_page($page, 'Today, with the quick log and alerts');
+check(str_contains($page['body'], 'id="quick-log"'), 'Today has the quick log');
+check(str_contains($page['body'], 'id="risks"'), 'Today shows the alerts (a temperature of 37.8°C during chemotherapy)');
+expect_redirect(http('POST', '/care.php?area=quit', ['csrf' => csrf($page), 'action' => 'quit_event', 'kind' => 'drink', 'drink' => 'pint', 'count' => '1', 'return' => 'index.php#quick-log'], $jar),
+    'index.php', 'logging from Today goes back to Today');
+expect_redirect(http('POST', '/care.php?area=heart', ['csrf' => csrf($page), 'action' => 'hf_weight', 'kg' => '66.9', 'return' => 'index.php#quick-log'], $jar), 'index.php', 'a morning weight from Today');
+expect_redirect(http('POST', '/care.php', ['csrf' => csrf($page), 'action' => 'sick_on', 'return' => 'index.php#sick-day'], $jar), 'index.php', 'sick-day mode on');
+$page = http('GET', '/index.php', null, $jar);
+expect_page($page, 'Today, in sick-day mode');
+check(str_contains($page['body'], 'id="sick-day"'), 'Today shows the sick-day rules');
+expect_redirect(http('POST', '/care.php', ['csrf' => csrf($page), 'action' => 'sick_off', 'return' => 'index.php'], $jar), 'index.php', 'sick-day mode off');
+if (preg_match('/name="action" value="check_snooze"><input type="hidden" name="check_id" value="(\d+)">/', $page['body'], $m)) {
+    expect_redirect(http('POST', '/care.php', ['csrf' => csrf($page), 'action' => 'check_snooze', 'check_id' => $m[1], 'days' => '3', 'return' => 'index.php#coming-up'], $jar), 'index.php', 'a check can be snoozed');
+    check(!str_contains(http('GET', '/index.php', null, $jar)['body'], 'name="check_id" value="' . $m[1] . '"><input type="hidden" name="return" value="index.php#coming-up">'), 'and is off Today until then');
+}
+expect_redirect(http('POST', '/care.php', ['csrf' => csrf($page), 'action' => 'area_on', 'area' => 'epilepsy'], $jar), 'care.php?area=epilepsy', 'a category can be switched on from Care');
+expect_page(http('GET', '/care.php', null, $jar), 'the Care overview, with suggestions');
+expect_page(http('GET', '/care.php?area=prescriptions', null, $jar), 'Prescriptions');
+expect_page(http('GET', '/medication_edit.php?preset=glp_mounjaro', null, $jar), 'adding Mounjaro as a weekly medicine');
+
+// Undo instead of "are you sure?": delete a diary entry, then put it back.
+$page = http('GET', '/care.php?area=later_life', null, $jar);
+if (preg_match('/name="action" value="(ll_event_delete)"><input type="hidden" name="kind" value="(\w+)"><input type="hidden" name="event_id" value="(\d+)"/', $page['body'], $m)) {
+    $before = substr_count($page['body'], '_event_delete"');
+    expect_redirect(http('POST', '/care.php?area=later_life', ['csrf' => csrf($page), 'action' => $m[1], 'kind' => $m[2], 'event_id' => $m[3]], $jar), 'care.php?area=later_life', 'a diary entry is deleted without asking');
+    $page = http('GET', '/care.php?area=later_life', null, $jar);
+    check(preg_match('/undo-row.*?name="id" value="(\d+)"/s', $page['body'], $u) === 1, 'the next page offers Undo');
+    if (isset($u[1])) {
+        expect_redirect(http('POST', '/undo.php', ['csrf' => csrf($page), 'id' => $u[1], 'return' => 'care.php?area=later_life'], $jar), 'care.php?area=later_life', 'Undo');
+        check(substr_count(http('GET', '/care.php?area=later_life', null, $jar)['body'], '_event_delete"') === $before, 'the entry is back');
+    }
+}
+
+// Handover notes, emergency contacts, search and the year planner.
+$page = http('GET', '/index.php', null, $jar);
+expect_redirect(http('POST', '/handover.php', ['csrf' => csrf($page), 'action' => 'add', 'body' => 'Gave the 2pm tablets; dressing changed.'], $jar), 'index.php', 'a handover note');
+$page = http('GET', '/index.php', null, $jar);
+check(str_contains($page['body'], 'Gave the 2pm tablets'), 'the handover note is on Today');
+if (preg_match('/name="action" value="delete"><input type="hidden" name="id" value="(\d+)">/', $page['body'], $m)) {
+    expect_redirect(http('POST', '/handover.php', ['csrf' => csrf($page), 'action' => 'delete', 'id' => $m[1]], $jar), 'index.php', 'a handover note can be deleted');
+}
+$page = http('GET', '/contacts.php', null, $jar);
+expect_page($page, 'Emergency contacts');
+expect_redirect(http('POST', '/contacts.php', ['csrf' => csrf($page), 'action' => 'save', 'name' => 'Rosa Whitcombe', 'relationship' => 'daughter', 'phone' => '07700 900123', 'roles' => ['ice', 'attorney']], $jar),
+    'contacts.php', 'an emergency contact');
+expect_redirect(http('POST', '/contacts.php', ['csrf' => csrf($page), 'action' => 'save', 'name' => 'Sam Okafor', 'phone' => '07700 900456', 'roles' => ['carer']], $jar), 'contacts.php', 'a second contact');
+$page = http('GET', '/contacts.php', null, $jar);
+if (preg_match_all('/name="action" value="up"><input type="hidden" name="id" value="(\d+)">/', $page['body'], $m) && $m[1]) {
+    expect_redirect(http('POST', '/contacts.php', ['csrf' => csrf($page), 'action' => 'up', 'id' => end($m[1])], $jar), 'contacts.php', 'contacts can be reordered');
+}
+foreach (['/emergency_card.php?kind=seizure', '/emergency_card.php?kind=steroid', '/allergy_card.php'] as $path) {
+    $r = http('GET', $path, null, $jar);
+    expect_page($r, "$path, with emergency contacts");
+    check(str_contains($r['body'], 'Rosa Whitcombe'), "$path shows the emergency contact");
+}
+check(str_contains(http('GET', '/care.php?area=later_life', null, $jar)['body'], 'Rosa Whitcombe'), 'Later life lists the attorney');
+foreach (['Buccolam', 'Rosa', 'a', 'zzzz-nothing', '%_'] as $q) {
+    expect_page(http('GET', '/search.php?q=' . urlencode($q), null, $jar), "search for \"$q\"");
+}
+check(str_contains(http('GET', '/search.php?q=Buccolam', null, $jar)['body'], 'Buccolam'), 'search finds a Care setting or medicine');
+expect_page(http('GET', '/planner.php', null, $jar), 'the year planner');
+expect_page(http('GET', '/sharing.php', null, $jar), 'Sharing, with the quick lengths');
+
 $page = http('GET', '/index.php', null, $jar);
 expect_page($page, 'Today');
 expect_redirect(http('POST', '/logout.php', ['csrf' => csrf($page)], $jar), 'login.php', 'signing out');
@@ -264,8 +405,9 @@ function http(string $method, string $path, ?array $post, string $jar): array
     $ch = curl_init($base . $path);
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 60,
         CURLOPT_COOKIEJAR => $jar, CURLOPT_COOKIEFILE => $jar, CURLOPT_CUSTOMREQUEST => $method]);
-    if ($post !== null) {
-        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post));
+    if ($post !== null) { // with a file (CURLFile): sent as multipart, flat fields only
+        $upload = (bool) array_filter($post, fn ($v) => $v instanceof CURLFile);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $upload ? $post : http_build_query($post));
     }
     $raw = curl_exec($ch);
     if ($raw === false) {

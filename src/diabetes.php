@@ -195,6 +195,7 @@ function diabetes_handle_post(array $user, DateTimeImmutable $today): never
             redirect($back . '#dm-about');
         case 'dm_sick':
             q('INSERT INTO diabetes_profiles (user_id, sick_since) VALUES (?, ?) ON DUPLICATE KEY UPDATE sick_since = VALUES(sick_since)', [$uid, post('on') === '1' ? utc_now() : null]);
+            care_prefs_set($uid, ['sick_since' => post('on') === '1' ? utc_now() : null]); // Today's sick-day mode, across Care areas
             redirect($back . '#dm-sick');
         case 'dm_insulin':
             $at = local_to_utc((parse_date(post('date')) ?: $today)->format('Y-m-d') . ' ' . (preg_match('/^\d\d:\d\d$/', post('time')) ? post('time') : local_time(utc_now(), 'H:i')));

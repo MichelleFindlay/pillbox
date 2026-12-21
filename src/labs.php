@@ -33,6 +33,7 @@ const LAB_TESTS = [
     'egfr'          => ['eGFR', 'mL/min/1.73m²', 'Liver and kidneys'],
     'potassium'     => ['Potassium', 'mmol/L', 'Liver and kidneys'],
     'sodium'        => ['Sodium', 'mmol/L', 'Liver and kidneys'],
+    'acr'           => ['Urine ACR (albumin:creatinine)', 'mg/mmol', 'Liver and kidneys'],
     'cholesterol'   => ['Total cholesterol', 'mmol/L', 'Heart and metabolism'],
     'ldl'           => ['LDL cholesterol', 'mmol/L', 'Heart and metabolism'],
     'hdl'           => ['HDL cholesterol', 'mmol/L', 'Heart and metabolism'],
@@ -42,6 +43,7 @@ const LAB_TESTS = [
     'b12'           => ['Vitamin B12', 'ng/L', 'Other'],
     'psa'           => ['PSA', 'µg/L', 'Other'],
     'crp'           => ['CRP', 'mg/L', 'Other'],
+    'calprotectin'  => ['Faecal calprotectin', 'µg/g', 'Other'],
     'lithium'       => ['Lithium', 'mmol/L', 'Other'],
     'inr'           => ['INR', '', 'Other'],
 ];
