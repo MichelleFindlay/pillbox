@@ -254,9 +254,10 @@ expect_redirect(http('POST', '/condition_export.php?area=epilepsy', ['csrf' => c
     'care.php?area=epilepsy', 'a seizure diary CSV imports');
 $page = http('GET', '/care.php?area=epilepsy', null, $jar);
 check(str_contains($page['body'], 'After a late night') && str_contains($page['body'], 'focal, impaired awareness'), 'imported seizures are in the diary, with their types matched');
+$seen = substr_count($page['body'], 'After a late night'); // the entry, and its "Change details" form
 expect_redirect(http('POST', '/condition_export.php?area=epilepsy', ['csrf' => csrf($page), 'file' => new CURLFile($csvFile, 'text/csv', 'seizures.csv')], $jar),
     'care.php?area=epilepsy', 'importing the same file again');
-check(substr_count(http('GET', '/care.php?area=epilepsy', null, $jar)['body'], 'After a late night') === 1, 'skips entries already in the diary');
+check(substr_count(http('GET', '/care.php?area=epilepsy', null, $jar)['body'], 'After a late night') === $seen, 'skips entries already in the diary');
 
 // Today: the quick log (an entry logged from Today goes back to Today), sick-day mode, snoozing a check, and switching a category on.
 $page = http('GET', '/index.php', null, $jar);
