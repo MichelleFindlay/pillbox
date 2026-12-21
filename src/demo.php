@@ -36,7 +36,7 @@ function create_demo_account(): array
     return transaction(function () {
         q("INSERT INTO users (username, display_name, password_hash, auth_provider, timezone, is_demo, date_of_birth, sex, care_areas, enabled_metrics, onboarded_at)
            VALUES (?, 'Nell Whitcombe', NULL, 'local', 'Europe/London', 1, '1979-03-14', 'female', ?, ?, UTC_TIMESTAMP())",
-            ['demo-' . bin2hex(random_bytes(6)), 'dental,eyes,sleep,activity,diabetes,bloods,prescriptions,womens,menopause,thyroid,migraine,bp,neuro,allergies,privatehealth,emergency,screening,vaccinations',
+            ['demo-' . bin2hex(random_bytes(6)), 'dental,eyes,sleep,activity,diabetes,bloods,prescriptions,womens,menopause,thyroid,migraine,epilepsy,bp,neuro,allergies,privatehealth,emergency,screening,vaccinations',
                 'blood_glucose,blood_ketones,blood_pressure,weight,sleep,mood,symptom']);
         $uid = (int) db()->lastInsertId();
         seed_demo_data($uid);
@@ -299,6 +299,21 @@ function seed_demo_conditions(int $uid, DateTimeImmutable $today, callable $at, 
         q('INSERT INTO episode_meds (episode_id, medication_id, name, taken_at, helped) VALUES (?, ?, ?, ?, ?)',
             [$ep, $migraine ? $suma : null, $migraine ? 'Sumatriptan 50mg' : 'Paracetamol 500mg', gmdate('Y-m-d H:i:s', strtotime($start . ' UTC') + 3600), $migraine ? 2 : 1]);
     }
+
+    // Epilepsy: two breakthrough seizures before the lamotrigine increase, a rescue plan, and she drives.
+    q('INSERT INTO care_profiles (user_id, area, data) VALUES (?, ?, ?)', [$uid, 'epilepsy', json_encode([
+        'seizure_kind' => 'Tonic-clonic, sometimes with a warning (a rising feeling in my stomach)',
+        'looks_like' => "I may go quiet and stare first. Then I go stiff, fall, and my arms and legs jerk for 1 to 3 minutes.",
+        'after' => 'I am confused and very tired for about an hour. Let me sleep, and tell me what happened.',
+        'rescue_med' => 'Buccolam (buccal midazolam) 10 mg', 'rescue_when' => 'if a seizure lasts 5 minutes', 'rescue_where' => 'Blue pouch in my handbag',
+        'contact_name' => 'Tom Whitcombe', 'contact_phone' => '07700 900123', 'team_phone' => '0118 496 0000', 'licence' => '1',
+    ])]);
+    foreach ([[-410, '23:40', 2, true, ['sleep']], [-58, '07:10', 3, false, ['sleep', 'period']], [-47, '16:20', 2.5, false, ['missed_dose']]] as [$d, $time, $mins, $asleep, $triggers]) {
+        q("INSERT INTO care_events (user_id, area, kind, happened_at, amount, details) VALUES (?, 'epilepsy', 'seizure', ?, ?, ?)",
+            [$uid, $utc($d, $time), $mins, json_encode(array_filter(['type' => 'tonic_clonic', 'minutes' => $mins, 'asleep' => $asleep, 'triggers' => $triggers]))]);
+    }
+    q("INSERT INTO health_checks (user_id, area, kind, label, track, due_date, tip) VALUES (?, 'epilepsy', 'rescue_expiry', 'Rescue medicine expiry', 'expiry', ?, ?)",
+        [$uid, $ymd(130), CARE_AREAS['epilepsy']['checks']['rescue_expiry']['tip']]);
 
     // Blood pressure: a home monitoring week under way.
     q('INSERT INTO bp_profiles (user_id, monitor, cuff, validated, session_start) VALUES (?, ?, ?, 1, ?)', [$uid, 'Omron M3', 'standard', $ymd(-4)]);

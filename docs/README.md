@@ -12,7 +12,8 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 - [Appointments](appointments.md): appointments, questions to ask, and your calendar
 - [Care](care.md): routines, checks and renewals, screening and the Care categories
 - [Mind](mind.md): mood check-ins, the safety plan, Help now and more
-- [History and reports](reports.md): what you took, and summaries to print for your GP
+- [History and reports](reports.md): what you took, the weekly review, and summaries to print for your GP
+- **Search** (in the menu): one search across medicines, dose notes, Care diaries and settings, checks, blood tests, allergies, contacts, appointments, questions, readings and handover notes
 
 ## Care categories
 
@@ -29,10 +30,12 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 - [Private health care](private-health.md)
 - [ADHD and autism](adhd-autism.md)
 - [Gender-affirming care](gender-affirming-care.md)
+- [Long-term conditions](long-term-conditions.md): epilepsy, GLP-1 weight-loss injections, adrenal insufficiency and steroids, heart failure, AF and blood thinners, stopping smoking and alcohol, kidneys, cancer treatment, bowel conditions and stomas, bones, sexual health, and later life
+- [More conditions and times of life](more-conditions.md): Parkinson's, transplants, inflammatory arthritis, HIV, sickle cell, MS, stroke recovery, dementia, ME/CFS and long COVID, chronic pain, gout, endometriosis and PCOS, fertility treatment, prostate, liver, bladder, lymphoedema, surgery, travel health, and caring for a child
 
 ## You and your account
 
-- [Your account and health profile](account.md): profile, pronouns, body inventory, notifications and email
+- [Your account and health profile](account.md): profile, pronouns, body inventory, notifications, quiet hours and email
 - [Sharing with a carer or partner](sharing.md)
 - [Privacy and security](privacy.md): private pages and medicines, PINs, disguised icon, your data
 - [Display and accessibility](accessibility.md): text size, spacing, easy-read font, reminders that help
@@ -40,5 +43,7 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 ## Running Pillbox (admins)
 
 - [Administration](admin.md): users, sign-ups, site settings, connected services, scheduled tasks, updates, terms and privacy
+
+After an update, **What's new** pops up over Today once, with links to each new feature. Close it with the × in the top right (or Escape). To see it again, choose **What's new** at the bottom of any page.
 
 Questions? See [Frequently asked questions](faq.md).

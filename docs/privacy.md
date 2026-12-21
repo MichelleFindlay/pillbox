@@ -27,6 +27,8 @@ Download everything, import it elsewhere, or delete your account at any time fro
 
 ![Account → Your data: download, import or delete](images/your-data.png)
 
+If you log a dose or diary entry with no signal, it waits on your phone (in the browser's own storage) until it can be sent, then is removed from the phone. Anything waiting is dropped after 3 days. Something you delete can be put back for 15 minutes with **Undo**; after a day, the copy kept for that is gone.
+
 ## Keeping your account safe
 
 Use a strong password (or single sign-on), and add **two-factor sign-in** (an authenticator app or a security key) under **Account → Password & security**. Check **Active sessions** there for devices you don't recognise, and **Sign out everywhere else** if you've signed in on a device you no longer use. Only tick **Remember this device** on your own phone or computer, and forget any you no longer use under **Remembered devices**. See [Your account](account.md#sign-in-and-security).

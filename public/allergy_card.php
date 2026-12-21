@@ -21,6 +21,7 @@ render_header($food ? 'Food allergy card' : 'Allergy card', 'care');
 <div class="filters no-print card">
     <button class="btn btn-primary" type="button" data-print>Print / save as PDF</button>
     <a class="btn" href="<?= h(url('care.php?area=allergies#al-list')) ?>">&larr; Back</a>
+    <a class="btn" href="<?= h(url('contacts.php')) ?>">Emergency contacts</a>
 </div>
 <?php if ($food): ?>
 <article class="passport">
@@ -59,6 +60,7 @@ render_header($food ? 'Food allergy card' : 'Allergy card', 'care');
             <li>If I'm no better after 5 minutes, use the second one.</li>
         </ol></section>
     <?php endif; ?>
+<?php contacts_card_section($uid); ?>
 </article>
 <?php endif; ?>
 <?php render_footer();

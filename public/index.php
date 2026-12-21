@@ -83,6 +83,7 @@ $pct = $total ? (int) round(100 * $done / $total) : 0;
 
 // Shared access: only the parts that have been shared.
 $canDoses = share_can('doses');
+$canCare = share_can('care', 'edit');
 if (!$canDoses) {
     $slots = $missedYesterday = $prnMeds = $prnToday = $lowStock = $expiring = [];
     $total = $taken = $done = $pct = 0;
@@ -130,12 +131,19 @@ render_header('Today', 'today');
 </div>
 <?php endif; ?>
 
-<?php if (!isset($user['_acting']) && ($dmProfile = diabetes_profile($uid)) && $dmProfile['sick_since']): ?>
-<div class="flash flash-warning notice-row" role="status">
-    <span><strong>Sick-day rules are on.</strong> Check your glucose every 2 to 4 hours<?= $dmProfile['type'] === '1' ? ', and ketones too if over 13' : '' ?>, and keep sipping fluids.</span>
-    <a class="btn btn-small" href="<?= h(url('care.php?area=diabetes#dm-sick')) ?>">Sick-day rules</a>
-</div>
-<?php endif; ?>
+<?php whats_new_notice($user); ?>
+<section class="card say-card no-print"><?php say_box(); ?></section>
+
+<?php
+// Today's risks (alerts from the diaries; for someone it's shared with, overdue checks too), and sick-day mode: the rules for
+// this person's areas and medicines (diabetes, steroids, kidneys...) until they say they are better.
+todays_risks_card($user, $today);
+handover_card($user); // notes between the person and the people helping them
+weekly_review_card($user, $today); // Sundays and Mondays
+if (share_can('care', 'view')) {
+    sick_mode_card($user);
+}
+?>
 
 <?php if (in_array('migraine', $careAreas, true) && ($ongoingHeadache = q('SELECT * FROM headache_episodes WHERE user_id = ? AND ended_at IS NULL AND started_at > ? ORDER BY started_at DESC LIMIT 1', [$uid, gmdate('Y-m-d H:i:s', time() - 3 * 86400)])->fetch())): ?>
 <div class="flash flash-info notice-row" role="status">
@@ -251,16 +259,45 @@ render_header('Today', 'today');
     </div>
     <?= render_day_timeline($slots, $nowLocal) ?>
     <?php
-    // Grouped by part of the day, each with one button for every dose in it not yet recorded.
+    // Running late: today's doses more than an hour past their time and not logged, at the top.
+    $lateAfter = (int) config('doses.late_after_minutes', 60);
+    // Time-critical medicines (Parkinson's and those ticked) are late after 30 minutes.
+    $late = array_values(array_filter($slots, fn ($s) => !$s['log'] && in_array($s['status'], ['due', 'missed'], true)
+        && $nowLocal->getTimestamp() - $s['local']->getTimestamp() > (med_time_critical($user, $s['schedule']) ? min(30, $lateAfter) : $lateAfter) * 60));
+    $lateKeys = array_flip(array_map(fn ($s) => $s['schedule']['id'] . '|' . $s['utc'], $late));
+    if ($late): ?>
+    <div class="dose-block dose-block-late" id="block-late">
+        <div class="dose-block-head"><h3>Running late</h3></div>
+        <ul class="dose-list"><?php foreach ($late as $slot): ?>
+            <li class="dose-time"><?= h($slot['local']->format('H:i')) ?> <span class="muted small">(<?= h(late_by_text($nowLocal->getTimestamp() - $slot['local']->getTimestamp())) ?> ago)</span></li>
+            <?php render_dose_item($slot, 'index.php#block-late', true); ?>
+        <?php endforeach; ?></ul>
+    </div>
+    <?php endif;
+    // Grouped by part of the day, each with one button for every dose in it not yet recorded. Running-late doses are listed above instead.
     $blocks = [];
+    $blockSize = [];
     foreach ($slots as $slot) {
-        $blocks[dose_block($slot['local']->format('H:i'))][] = $slot;
+        $key = dose_block($slot['local']->format('H:i'));
+        $blockSize[$key] = ($blockSize[$key] ?? 0) + 1;
+        if (!isset($lateKeys[$slot['schedule']['id'] . '|' . $slot['utc']])) {
+            $blocks[$key][] = $slot;
+        }
     }
     foreach (DOSE_BLOCKS as $blockKey => $block):
         if (empty($blocks[$blockKey])) {
             continue;
         }
-        $open = array_filter($blocks[$blockKey], fn ($s) => $s['log'] === null); ?>
+        $open = array_filter($blocks[$blockKey], fn ($s) => $s['log'] === null);
+        // Every dose in this part of the day logged: one line, which opens to show them (and Undo).
+        if (!$open && ($blockSize[$blockKey] ?? 0) === count($blocks[$blockKey])):
+            $taken = count(array_filter($blocks[$blockKey], fn ($s) => $s['status'] === 'taken')); ?>
+    <details class="dose-block dose-block-done" id="block-<?= h($blockKey) ?>">
+        <summary><span class="dose-block-done-label"><strong><?= h($block['label']) ?></strong> &#10003; all logged</span>
+            <span class="muted small"><?= $taken ?> taken<?= count($blocks[$blockKey]) > $taken ? ', ' . (count($blocks[$blockKey]) - $taken) . ' skipped' : '' ?></span></summary>
+        <ul class="dose-list"><?php foreach ($blocks[$blockKey] as $slot) { render_dose_item($slot, 'index.php#block-' . $blockKey); } ?></ul>
+    </details>
+        <?php continue; endif; ?>
     <div class="dose-block" id="block-<?= h($blockKey) ?>">
         <div class="dose-block-head">
             <h3><?= h($block['label']) ?></h3>
@@ -403,11 +440,15 @@ render_header('Today', 'today');
                 <button class="btn btn-small" type="submit" aria-label="<?= h($chk['label']) ?>: done today"><?= $chk['track'] === 'kit' ? 'Checked today' : 'Done today' ?></button>
             </form>
             <?php endif; ?>
+            <?php if ($canCare) { check_snooze_form($chk, 'index.php#coming-up', $today); } ?>
         </li>
         <?php endforeach; ?>
     </ul>
 </section>
 <?php endif; ?>
+
+<?php condition_quick_log_card($user, $careAreas); ?>
+<?php if ($canCare) { sick_mode_switch($user); } ?>
 
 <?php foreach ($careToday as $key => $c): $area = CARE_AREAS[$key]; [$careDone, $careDue] = $c['progress']; ?>
 <section class="card" id="care-<?= h($key) ?>">

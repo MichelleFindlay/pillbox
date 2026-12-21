@@ -2,166 +2,232 @@
 
 <img src="public/assets/logo.svg" alt="Pillbox logo" width="96" align="right">
 
-A medication and health tracker built with PHP and MySQL. It works in mobile and desktop browsers.
+A medication and health tracker built with PHP and MySQL. It works in mobile and desktop browsers, and installs on
+phones as an app.
 
-**How to use it:** see the [documentation](docs/README.md), also in the app under **Docs** in the footer (and the **?** next to headings).
+**How to use it:** see the [documentation](docs/README.md), also in the app under **Docs** in the footer (and the
+**?** next to headings).
 
-- **Medications**: search the NHS medicines dictionary (dm+d) or type them in; add, edit, stop (history is kept) or permanently delete. Each medicine can have several
-  dose times with **different amounts**, on **chosen weekdays**, and between set dates (useful for reducing
-  doses). "As needed" medicines can have a daily maximum, and any medicine an optional **expiry date**
-  (set when you add it or collect a new supply), flagged on Today when it's within 30 days or past.
-  **Dose changes only apply from now on**: past days keep the dose they had, and if any of today's doses
-  are already logged the change starts tomorrow (or on a later "takes effect from" date). The latest
-  change under each medicine is hidden unless you tick **Show dose changes**. Doses can also repeat every few
-  days or weeks, only on some days of a repeating cycle (e.g. sequential HRT) or of each calendar month, and a
-  **minimum time between doses** refuses a dose logged too soon (with "log anyway" if it really was taken).
-- **Today view**: tick off doses (Take, Skip or Undo), see missed doses, get low-stock warnings and log
-  as-needed doses.
-- **Health readings**: blood pressure, heart rate, blood glucose, ketones, weight, temperature, SpO₂,
-  breathing rate, peak flow, INR, cholesterol, pain, mood, sleep, fluid intake, steps, and symptoms or side
-  effects. Each user picks the ones their doctor wants, and can **add their own** custom measurements.
-  Every measurement has trend charts and averages.
-- **Apple Health import**: upload the Health app's export, or sync automatically every day from an iPhone
-  using Shortcuts or the Health Auto Export app.
-- **History and adherence**: each day's doses, plus the percentage of doses taken for each medicine, and each
-  day's Care routines, Mind habits and self-care checklist, which can be ticked off afterwards (up to a year back).
-- **Dose change history**: changes to strength, amount or timing are recorded automatically, e.g.
-  "Increased from 10mg to 20mg a day", with the date and reason. Each medicine has a timeline, and you can
-  add earlier changes by hand.
-- **Travel mode**: plan trips across time zones and choose to switch to local time, stay on home time, or
-  shift gradually by 1–4 hours a day, with a day-by-day preview of dose times.
-- **Care** (the **Care** tab): dental care, eye care, sleep, physical activity & rehab, respiratory, allergies, private
-  health care, diabetes, blood tests, prescriptions and payments, foot health, periods and contraception, menopause,
-  pregnancy, blood pressure, migraine, thyroid, ADHD and autism, gender-affirming care, hearing, skin and wound care,
-  mobility and supports, emergency and first aid, sharps and disposal, screening and vaccinations. Choose which appear
-  under **Account → Health profile**, along with your date of birth and sex (for screening). Each category can have:
-  - **Routines** ticked off on the Today page: one-tap presets (brushing, screen breaks, physio exercises with reps,
-    stretching, foot checks, monthly mole checks, CPAP cleaning...) or your own, at set times on chosen days or every
-    few days or weeks, with a streak and a 7-day view for catching up on missed ticks.
-  - **Blood tests** that medicines need (lithium, methotrexate, INR, thyroid, kidney...), linked to the medicine,
-    with a results log; and **Prescriptions and payments**: PPC and HRT PPC (start date and length), MedEx,
-    MatEx and HC2 certificates with renewal reminders, a cost log, and a calculator showing whether a PPC would
-    save money (prices in `config/config.php`). Medicines can be marked as a private prescription or bought
-    without one, with their price: these are logged when a new supply is recorded and kept out of the PPC sums.
-  - **Blood pressure**: guided home monitoring the NICE way (2 readings a minute apart with a 1-minute timer, morning
-    and evening for up to 7 days, day 1 left out of the average) against the home target (under 135/85, or 145/85 from
-    80, or what your clinician sets); pulse and irregular heartbeat flags; a 90-day chart with blood pressure medicine
-    changes marked, and morning and evening averages; medicines recognised by type (ACE inhibitors, ARBs, calcium
-    channel blockers, diuretics, beta blockers) with one-tap side effects; sick-day rules only if your clinician gave
-    them; advice for readings of 180/120 or more and low readings (also in Readings); blood tests after starting an ACE
-    inhibitor or ARB; a monitor CSV import (such as Omron); prompts for pregnancy and combined contraception; and a
-    clinician summary.
-  - **Migraine and headaches**: a diary (start and end or ongoing, severity, where, migraine, aura, symptoms, triggers,
-    and medicines taken with how well they helped, optionally logged as a dose); headache, migraine and acute-medicine
-    days each month (including as-needed doses logged on Today); medication overuse warnings at the NHS thresholds
-    (15+ days of simple painkillers, 10+ of triptans, opioids, combination painkillers or a mix) with an early nudge
-    from 8 days; common triggers; menstrual migraine (days -2 to +3); **weather** for your town (Open-Meteo: pressure
-    falls, low pressure, temperature changes, heat and humidity compared with headache days, and a heads-up when a big
-    pressure fall is forecast); preventive treatment with a before-and-after review; the evidence NICE uses for CGRP
-    medicines; warnings for topiramate (pregnancy prevention) and for combined hormonal contraception with migraine with
-    aura (also on Meds); red flags; and a clinician summary. Admins can switch weather off with `'weather' => false` in
-    the `app` section (or under Site settings).
-  - **Allergies**: allergies, intolerances and side effects (medicines, the 14 food allergens, stings, latex, pollen...),
-    with severity and who confirmed them, or "no known allergies"; medicines checked by name and, if ticked, by group
-    (penicillins, cephalosporins, NSAIDs, opioids...) on Meds and when saving a medicine; anaphylaxis steps with a
-    **Call 999** button; adrenaline pens with expiry and trainer-pen checks; an **allergy card** and a card for restaurant
-    staff; a medical ID line; and pollen counts for your town (Open-Meteo, Europe only). Allergies head the Meds page
-    and the doctor's report.
-  - **Private health care**: insurance, cash plans, dental plans or self-pay, with membership number, claims phone,
-    cost, excess, renewal (as a Care check), what's covered and yearly limits used and left; treatment and claims; and
-    what it all costs. **Fill in from a policy document** reads a PDF, Word document or pasted text on the server (it
-    isn't kept) and fills in the form for the person to check. Appointments can be marked **private**, with the plan,
-    pre-authorisation number and cost, and recorded as a claim afterwards.
-  - **Diabetes** (type 1, type 2 and others): glucose time in range (very low, low, in range, high, very high) with a
-    chart, patterns by time of day and before a period; CGM readings, insulin and carbs from **Nightscout**; HbA1c from
-    Blood tests; ketone guidance when you log one (under 0.6, 0.6 to 1.4, 1.5 to 2.9, 3 or more); an insulin and
-    carbs log with daily totals; pens, glucagon and hypo kits as checks; "can cause hypos" and SGLT2 sick-day notes on
-    medicines; a one-tap **hypo guide** with a 15-minute timer (opened automatically when a reading is under 4);
-    **sick-day mode** (on Today too); the DVLA **"five to drive"** check; the annual care checks as a done / due list
-    with eye screening; pregnancy planning and the gestational diabetes test; a medical ID text; and a clinician
-    summary. Nightscout addresses on private networks are blocked unless `'nightscout' => ['allow_private' => true]`.
-  - **Thyroid** (underactive thyroid): levothyroxine set-ups (morning on an empty stomach, or bedtime) and liothyronine,
-    missed-dose guidance, the brand recorded with each collection (changes go in the medicine's history), and an
-    automatic check across all medicines for calcium, iron, antacids or minerals taken within 4 hours (also warned on
-    Meds); TSH, free T4, free T3 and antibodies in Blood tests with dose changes marked on the chart; when the next TSH
-    test is due (about 3 months after a dose change until settled, then yearly, as NICE advises); a biotin reminder
-    before blood tests; a weekly check of under- and overtreatment symptoms charted against dose changes; MedEx
-    renewal; prompts when pregnant or starting oestrogen; a medical ID line; and a one-page clinician summary.
-  - **Premenstrual symptoms (PMS, PMDD, PME)**, in Periods and contraception for anyone with ovaries: daily ratings with
-    the DRSP (24 items, 1 to 6) or a quick check-in, cycle phases from logged bleeds or "day 1" markers when there's no
-    bleed, a chart of severity by cycle day with cycles stacked and the luteal phase shaded, the week before each bleed
-    compared with days 4 to 10 (telling a premenstrual pattern apart from premenstrual worsening of something ongoing),
-    predicted harder days with an optional heads-up, medicines that run **only in the 2 weeks before a period**, one-tap
-    treatments (SSRIs, continuous pill, GnRH with add-back HRT) compared before and after starting, lifestyle patterns,
-    gentle links to the safety plan and Samaritans on very hard days, and a printable GP summary.
-  - **Menopause**: stage (and whether it followed surgery or treatment), months since the last period (from the
-    period log), a daily symptom diary (hot flush count, 12 symptoms, triggers, with patterns such as "more flushes on
-    caffeine days"), the Greene Climacteric Scale over time, one-tap HRT set-ups in Meds (patch, gel, spray, tablets,
-    progestogen, vaginal oestrogen, testosterone), notes on contraception, early or premature menopause and bleeding
-    that needs a GP, HRT review, blood pressure, DEXA and Mirena checks, bone-health routines, work notes, and a
-    printable one-page GP summary.
-  - **Pregnancy** has its own page: the due date (from the last period, then the dating scan) and a weeks + days
-    counter; the NHS antenatal timeline (booking, scans, midwife checks, extra checks for first babies, whooping
-    cough, RSV and flu vaccines, MatEx, MATB1, maternity leave notice, birth plan, hospital bag) with Book and Done
-    buttons and space for screening results; a log of each check-up (blood pressure, urine, bump measurement,
-    heartbeat, position, questions for next time); folic acid and vitamin D added to Meds in one tap; and a
-    "Something not right?" panel with the maternity unit's number. It never interprets results: a blood pressure of
-    140/90 or more, or a change in movements, points to the midwife or maternity unit.
-  - **Pregnancy options and aftercare** is a private page for deciding about a pregnancy, abortion care, or aftercare
-    after a miscarriage or pregnancy loss. It sets out continuing the pregnancy, adoption and abortion without
-    recommending any of them, and what's usually available at each stage. You can track steps (referral, consultation,
-    counselling, treatment, follow-up test), medicine times, bleeding and symptoms, with red-flag advice and the
-    provider's aftercare number. Everything is in one encrypted record (key in `storage/app.key`) with an optional
-    PIN. It's never shared, and never appears on Today, in the calendar, emails, reports, backups or data downloads.
-    Reminders only say "You have a reminder", and **Delete everything** removes it completely.
-  - **Checks and renewals**, each tracked the way that suits it:
-    - *due every so often*: eye and hearing tests, night guard checks, spacer and CPAP part replacements, pill reviews,
-      flu (every autumn), tetanus, smoke alarm tests...
-    - *expiry dates*: adrenaline auto-injectors, test strips ("Replaced" asks for the new date), or a time after
-      opening: eye drops (28 days), sunscreen (12 months) ("Opened a new one");
-    - *stock*: test strips, lancets, CGM sensors, dressings, with "restock by" worked out from how many you use a week;
-    - *fill level*: the sharps bin, flagged for collection at three-quarters full;
-    - *kits*: first aid kit and emergency meds bag, with contents and an expiry date per item.
-    Anything overdue, expiring, low or due within 30 days is listed under **Coming up** on Today. Respiratory shows your
-    inhalers' doses left and expiry from Meds; Sharps lists stopped or expired medicines to take back to a pharmacy.
-  - **NHS screening**: cervical, breast, bowel and AAA, on NHS England intervals, worked out from your date of birth
-    and when you were last screened, plus monthly breast and testicular self-check routines (based on CoppaFeel and
-    Movember).
-  - **Cycle tracking** (Periods and contraception): log periods, see your average cycle and when the next is expected.
-  - **Sleep log**: bedtime, wake time, time awake and how you slept, saved as a Sleep reading alongside Apple Health
-    nights, with the last 14 nights as a chart.
-  Tasks marked **Remind me**, and checks on their due dates, are added to your private calendar feed with an alert,
-  so your phone's calendar reminds you.
-- **Care summary**: a printable page (Care → **Summary**) for any period and one or all categories: how often each
-  routine task was done, every check, screening and vaccination with last done and next due, sleep and cycle figures.
-- **Mind** (its own tab; switch it off under Account → Health profile):
-  - **Check-ins**: mood (1 to 5), energy, motivation, anxiety (0 to 10), words that fit, triggers and a note, with
-    30 and 90-day charts and patterns such as "mood is lower after under 6 hours of sleep". No streaks.
-  - **Help now** (the lifebuoy in the header, on every page): UK crisis lines (999, NHS 111 option 2, Samaritans,
-    Shout), editable for other countries, your own people and professionals, and your **safety plan** in the
-    NHS / Stanley-Brown format. A check-in saying you're having thoughts of harming yourself, or any answer above
-    "Not at all" to PHQ-9 question 9, goes straight here.
-  - **Coping toolkit** of what helps you, shown after a low check-in, plus box breathing and 5-4-3-2-1 grounding timers.
-  - **PHQ-9** and **GAD-7** with scores over time; **journal** with prompts, and CBT **thought records**.
-  - **Therapy and care**: therapy and psychiatrist appointments (suggested topics include your mood since last time,
-    PHQ-9/GAD-7 changes, medication notes and your running list of questions), actions agreed, care team contacts.
-  - **Mental health medication**: mark medicines as such, and keep side-effect and "how I've felt since the change" notes.
-  - **Today** on the Mind page: a self-care checklist (eaten, water, outside...), planned activities, and reminders
-    to get in touch with people you've chosen. After a few low days, your own early-warning steps are shown.
-  - **Symptoms** of your own, rated in each check-in; **activity scheduling** with enjoyment and achievement ratings;
-    **habits and routines** (morning, evening, screen-time limits) on Today; a **wins and gratitude** log shown on hard days.
-  - **Staying well plan** (relapse prevention: well, early warning signs, crisis) and a printable **advance statement**.
-  - **Summary**: a printable 4, 8 or 12-week report (notes and journal only if you tick them).
-  - **Privacy**: an optional PIN (locks after 10 minutes; crisis contacts are never locked), and a daily check-in
-    reminder in the calendar feed worded just "Pillbox check-in".
-- **Appointments**: GP, specialist, hospital, dentist, optician, blood tests and more, with a private
-  calendar link per person that Apple Calendar, Google Calendar and Outlook can subscribe to.
-- **Doctor's report** (the **Report** tab): a printable summary (or save as PDF) of allergies, current medicines,
-  changes, adherence, as-needed use, appointments and readings, plus doses and readings as CSV.
-- **Accounts**: local username/password, **Microsoft Entra ID** and other **OpenID Connect** single sign-on, with
-  optional self sign-up and admin approval; **two-factor sign-in** (authenticator apps with backup codes, and security
-  keys); **Remember this device**; **Forgotten your password?** by email; and a list of **active sessions** that can
-  each be signed out. Supports multiple users, each with private data, plus an admin page.
+*Pillbox is a record-keeping aid. It is not medical advice; always follow your prescriber's instructions.*
+
+## Contents
+
+| Using Pillbox | Setting it up | Running it |
+|---|---|---|
+| [At a glance](#at-a-glance) | [Requirements](#requirements) | [Version and updates](#version-and-updates) |
+| [Medicines](#medicines) | [Installing on an Apache server](#installing-on-an-apache-server) | [Updating](#updating) |
+| [Today](#today) | [Installing as an app](#installing-as-an-app-on-iphone-and-android) | [Email and scheduled tasks](#email-and-scheduled-tasks) |
+| [Readings, history and reports](#readings-history-and-reports) | [Microsoft Entra ID](#microsoft-entra-id-single-sign-on) | [Push notifications](#push-notifications) |
+| [Care categories](#care-categories) | [Other single sign-on (OIDC)](#other-single-sign-on-providers-openid-connect) | [Tests](#tests) |
+| [What every Care category can have](#what-every-care-category-can-have) | [Signing in safely](#signing-in-safely) | [Releasing](#releasing) |
+| [Mind](#mind) | [Letting people sign up](#letting-people-sign-up) | [Security notes](#security-notes) |
+| [Appointments](#appointments-and-the-calendar-link) and [Travel mode](#travel-mode) | [NHS medicines dictionary (dm+d)](#nhs-medicines-dictionary-dmd-lookup) | [Project layout](#project-layout) |
+| [Sharing with a carer](#sharing-with-a-carer-or-partner) | [Demo mode](#demo-mode) | [License](#license) |
+| [Inclusive care and privacy](#inclusive-care-and-privacy) | [Tidy addresses](#tidy-addresses) | |
+| [Accessibility](#accessibility) | [Terms and privacy](#terms-and-privacy) | |
+| [Apple Health](#apple-health) and [other apps](#connecting-apps-and-devices) | | |
+| [Moving your data](#moving-your-data) | | |
+
+## At a glance
+
+| Area | What it's for |
+|---|---|
+| **Today** | Every dose due today to tick off, what's running late, routines, checks coming up, appointments, and quick logging. |
+| **Meds** | Your medicines, their dose times and amounts, supplies, repeats, dose changes and travel. |
+| **Care** | 56 categories, from dental care to dementia, each switched on only if you want it (see [Care categories](#care-categories)). |
+| **Mind** | Mood check-ins, the safety plan and crisis lines, questionnaires, journal and therapy notes. |
+| **Readings** | Blood pressure, glucose, weight and more, typed in or brought in from Apple Health and other apps. |
+| **History** | Each day's doses and routines, adherence by medicine, and a weekly review. |
+| **Report** | A printable doctor's report, plus CSV downloads. |
+| **Appointments** | Appointments with questions to ask, and a private calendar link for your phone. |
+| **Sharing** | Let a carer or partner see, or help with, chosen parts of your Pillbox. |
+| **Account** | Health profile, Care categories, notifications, quiet hours, display, sign-in and your data. |
+
+## Medicines
+
+| Feature | What it does |
+|---|---|
+| **Adding medicines** | Search the NHS medicines dictionary (dm+d) or type them in; add, edit, stop (history is kept), restart, or permanently delete. |
+| **Dose times** | Several dose times a day with **different amounts**, on **chosen weekdays**, between set dates, every few days or weeks, on some days of a repeating cycle (e.g. sequential HRT) or of each calendar month. |
+| **As needed** | A daily maximum, and a **minimum time between doses** that refuses a dose logged too soon (with "log anyway" if it really was taken). |
+| **Dose changes** | Apply from now on: past days keep their dose, and if today's doses are already logged the change starts tomorrow (or a later "takes effect from" date). |
+| **Dose change history** | Changes to strength, amount or timing recorded automatically ("Increased from 10mg to 20mg a day"), with the date and reason, as a timeline; earlier changes can be added by hand. |
+| **Dose change planner** | Type a titration or taper ("up 25 mg every 2 weeks to 200 mg", "down 5 mg every week to 0"), check the dated steps and whole or half tablets per dose time, and save it as the schedule. A taper to 0 stops the medicine. |
+| **Combinations checked before saving** | As you type, a medicine is checked against your other medicines, allergies and Care details (e.g. anti-inflammatories with blood thinners, lamotrigine with the combined pill, valproate in pregnancy, methotrexate with trimethoprim, opioids with gabapentinoids), and you **Save anyway** once you've seen them. A prompt to ask a pharmacist, not a full checker. |
+| **Time-critical medicines** | Tick it on any medicine (Parkinson's medicines are treated this way automatically): late after 30 minutes, and a second reminder even in quiet hours. |
+| **Supplies and expiry** | Low-stock warnings, an optional **expiry date** flagged within 30 days, and the brand recorded with each collection. |
+| **Repeat prescription calendar** | When each repeat runs out and when to ask for it, a plan to line them all up on one order day (4, 8 or 12 weeks) with the one-off amounts to ask for, several marked as ordered at once, and one notification for every repeat due. |
+| **Controlled drugs** | Prescriptions are often 30 days and expire 28 days after writing, so Meds shows when to ask for the next one and a "collect by" date, with a pharmacy and shortage log. |
+| **How it's working** | When each dose was taken, kicked in and wore off (and any crash), a rating and side effects, compared across doses and through the cycle. |
+| **Travel mode** | Plan trips across time zones: switch to local time, stay on home time, or shift by 1–4 hours a day, with a day-by-day preview (see [Travel mode](#travel-mode)). |
+| **Private medicines** | Reminders and emails just say "Reminder", and they're hidden from anyone you share with. |
+
+## Today
+
+| Feature | What it does |
+|---|---|
+| **Doses** | Take, Skip or Undo each dose (with the time taken, "At…"), log as-needed doses, see missed or "not logged" doses. |
+| **Running late** | Doses over an hour late (30 minutes if time-critical) move to the top, with **Take now** and **Took it earlier**. |
+| **Finished parts of the day** | Morning, afternoon or evening with every dose logged folds into one line. |
+| **Now / Next** | A view of what's due now and next, with a timeline of the day. |
+| **Say it** | Short typed or dictated phrases ("weight 84.2", "bp 132 over 84", "took lamotrigine", "paracetamol 2 at 9"), showing what it worked out before saving. |
+| **Quick log and sick-day mode** | Log the usual diary entry in one tap, and one card with every sick-day rule that applies to you. |
+| **Coming up** | Checks, renewals, screening and supplies overdue, expiring, low or due within 30 days. |
+| **What's new** | After an update, a popup over Today lists the new features once; close it with the × in the top right. Open it again from **What's new** in the footer. |
+| **Undo** | Deleting a dose log, diary entry or check offers Undo for 15 minutes instead of an "are you sure?" box. |
+| **Offline** | With no signal, doses and diary entries on an open page are kept on the phone (with the time pressed) and sent when it reconnects; anything not sent in 3 days is dropped. |
+| **Handover** | While a share is active, short "today I…" notes between you and your carers. |
+
+## Readings, history and reports
+
+| Feature | What it does |
+|---|---|
+| **Health readings** | Blood pressure, heart rate, glucose, ketones, weight, temperature, SpO₂, breathing rate, peak flow, INR, cholesterol, pain, mood, sleep, fluid intake, steps, symptoms or side effects, and **your own** measurements, each with trend charts and averages. Each person picks the ones their doctor wants. |
+| **Apple Health and other apps** | Import the Health export, sync every day from an iPhone, or connect Health Connect, WHOOP, Fitbit, Withings and Oura (see [Connecting apps and devices](#connecting-apps-and-devices)). |
+| **History and adherence** | Each day's doses, the percentage taken per medicine, and each day's Care routines, Mind habits and self-care checklist, which can be ticked off afterwards (up to a year back). |
+| **Weekly review** | The last 7 days' doses, diary entries against the week before and when they happened, alerts, checks coming up and anything snoozed: a card on Today on Sundays and Mondays, a Sunday evening notification and an optional email. Nothing from Mind. |
+| **Search** | One search across medicines, dose notes, Care diaries and settings, checks, blood tests, allergies, emergency contacts, appointments, readings and handover notes (only what the viewer may see). |
+| **Doctor's report** | The **Report** tab: a printable summary (or PDF) of allergies, current medicines, changes, adherence, as-needed use, appointments and readings, plus doses and readings as CSV. |
+| **Care summary** | Care → **Summary**: any period and one or all categories, with routines, checks, screening and vaccinations, sleep and cycle figures. |
+| **Year planner** | Every check, screening date, certificate renewal, review, appointment and medicine expiry for the next 12 months, month by month, on one printable page. |
+| **Emergency contacts** | Named once (emergency contact, attorney, carer, in calling order) and reused on the seizure, steroid and allergy cards and in later life planning. |
+
+## Care categories
+
+Choose which appear under **Account → Health profile**, in folding sections that each ask one question (first-time
+setup asks them too). The sections below match the app. Detailed guides are in [docs/long-term-conditions.md](docs/long-term-conditions.md)
+and [docs/more-conditions.md](docs/more-conditions.md).
+
+### Everyday health
+
+| Category | Highlights |
+|---|---|
+| Dental care | Brushing and flossing routines, night guard checks, dentist appointments. |
+| Eye care | Eye tests, screen breaks, eye drops with an opened-on date (28 days). |
+| Hearing | Hearing tests, hearing aid batteries and checks. |
+| Sleep | A sleep log (bedtime, wake time, time awake, how you slept) as a Sleep reading, the last 14 nights as a chart, and CPAP cleaning and parts. |
+| Physical activity & rehab | Physio exercises with reps, stretching and activity routines. |
+| Foot health | Daily foot checks and podiatry. |
+| Skin and wound care | Monthly mole checks, sunscreen (12 months after opening), dressings in stock. |
+| Mobility and supports | Equipment checks and services. |
+
+### Check-ups and practical things
+
+| Category | Highlights |
+|---|---|
+| Screening | Cervical, breast, bowel and AAA on NHS England intervals from your date of birth and body, plus breast and testicular self-check routines. |
+| Vaccinations | Flu every autumn, tetanus and others, with due dates. |
+| Blood tests | Tests that medicines need (lithium, methotrexate, INR, thyroid, kidney...), linked to the medicine, with results in UK units, trend charts, lab and target ranges, and timing (e.g. trough). |
+| Prescriptions and payments | PPC and HRT PPC, MedEx, MatEx and HC2 with renewal reminders, a cost log, and whether a PPC would save money; private and bought medicines kept out of the sums. |
+| Private health care | Insurance, cash and dental plans or self-pay, cover and yearly limits, claims and costs; **Fill in from a policy document** reads a PDF, Word file or pasted text (not kept). |
+| Emergency and first aid | First aid kit and emergency bag contents with expiry dates. |
+| Sharps and disposal | The sharps bin flagged at three-quarters full, and stopped or expired medicines to take back to a pharmacy. |
+| Travel health | A checklist for each trip in Travel mode, with malaria tablet dates. |
+
+### Sexual and reproductive health
+
+| Category | Highlights |
+|---|---|
+| Periods and contraception | Cycle tracking, average cycle and next expected; **premenstrual symptoms** (PMS, PMDD, PME) with the DRSP or a quick check-in, charts by cycle day, and medicines only in the 2 weeks before a period. |
+| Menopause | Stage, symptom diary with patterns, Greene Climacteric Scale, one-tap HRT set-ups, reviews and a GP summary. |
+| Pregnancy | Due date and weeks counter, the NHS antenatal timeline, check-up log and a "Something not right?" panel. Never interprets results. |
+| Pregnancy options and aftercare | A private, encrypted page with an optional PIN, never shared or shown elsewhere (see [Inclusive care and privacy](#inclusive-care-and-privacy)). |
+| Endometriosis and PCOS | Symptoms by cycle day. |
+| Fertility treatment (IVF and IUI) | Cycle calendar, injection sites, scans and the two-week wait. Private by default when sharing. |
+| Sexual health | Testing, PrEP reviews and PEP. |
+| Prostate and men's health | PSA trend and the IPSS symptom score. |
+| Gender-affirming care | A private, encrypted page: GIC waiting list, prescriber, shared care, fertility preservation, changes journal and photos. |
+
+### Heart, blood and hormones
+
+| Category | Highlights |
+|---|---|
+| Blood pressure | Guided NICE home monitoring with a timer, targets by age, a 90-day chart with medicine changes marked, medicine types with side effects, monitor CSV import (e.g. Omron) and a clinician summary. |
+| Heart failure, AF and blood thinners | Daily weights with a fluid warning (2 kg in 3 days), blood thinner missed doses and bleeding. |
+| Diabetes and monitoring | Time in range, CGM data from **Nightscout**, HbA1c, ketone guidance, insulin and carbs log, a **hypo guide** with a 15-minute timer, sick-day mode, "five to drive" and the annual care checks. |
+| Thyroid | Levothyroxine and liothyronine set-ups, the 4-hour gap from calcium and iron, TSH due dates, symptom checks against dose changes. |
+| Adrenal insufficiency and steroids | Sick-day rules, emergency injection, a **steroid card** and medical ID line. |
+| Weight-loss injections (GLP-1) | Site rotation, dose steps, side effects, weight, and the MHRA advice on the pill, pregnancy and hypos. |
+| Sickle cell | Pain diary and crisis plan. |
+
+### Brain, nerves and energy
+
+| Category | Highlights |
+|---|---|
+| ADHD and autism | No diagnosis needed: waiting lists, assessment prep, a **communication passport**, energy and sensory load, burnout signs. |
+| Migraine and headaches | A diary, monthly headache and medicine days with overuse warnings, menstrual migraine, **weather** (Open-Meteo), preventive treatment reviews and red flags. |
+| Epilepsy and seizures | A **seizure diary** with DVLA driving dates, valproate and contraception warnings, rescue medicine and a **seizure card**. |
+| Parkinson's | Time-critical medicines, an on/off and dyskinesia diary, and dopamine-blocker warnings. |
+| Multiple sclerosis | Relapses and treatment monitoring. |
+| Stroke recovery | Prevention targets and rehab goals. |
+| Dementia (for the person and their carers) | An "about me" sheet, behaviour and sleep diary, and delirium signs. |
+| ME/CFS and long COVID | Energy diary, crashes and heart rate limits. |
+
+### Lungs, bones, joints and pain
+
+| Category | Highlights |
+|---|---|
+| Respiratory | Inhalers' doses left and expiry from Meds, spacer replacements, peak flow. |
+| Allergies | Allergies and intolerances with severity, medicines checked by name and group, anaphylaxis steps with **Call 999**, adrenaline pens, an **allergy card** and pollen counts. |
+| Bone health | Bisphosphonate timing, the 5-year review, denosumab on time. |
+| Rheumatoid and inflammatory arthritis | Once-weekly methotrexate checks, DMARD bloods and a 28-joint diary. |
+| Gout | Urate against target and allopurinol steps. |
+| Chronic pain and fibromyalgia | A diary by site, pain plans, and opioid and gabapentinoid reviews. |
+
+### Kidneys, liver, gut and bladder
+
+| Category | Highlights |
+|---|---|
+| Kidney health (CKD) | eGFR, ACR and the CKD stage, and medicine sick-day rules. |
+| Liver disease and hepatitis | Liver tests, fibroscan, alcohol and paracetamol limits. |
+| Bowel conditions and stoma care | A bowel diary with flare and stoma output warnings. |
+| Bladder and continence | A bladder diary. |
+
+### Treatment and recovery
+
+| Category | Highlights |
+|---|---|
+| Cancer treatment | Cycle and day, the 24-hour line, and a temperature warning at 37.5°C. |
+| Transplant and anti-rejection medicines | Drug levels, staying on the same brand, rejection and infection signs. |
+| HIV | Adherence, viral load and CD4, U=U and interactions. Private by default when sharing. |
+| Lymphoedema | Limb measurements, garments and cellulitis. |
+| Surgery and recovery | Pre-op medicine advice, wound checks and recovery. |
+| Stopping smoking and alcohol | Smoke-free days, money saved, health milestones and an alcohol diary in units. |
+
+### Life stages and caring
+
+| Category | Highlights |
+|---|---|
+| Caring for a child | Each child's NHS immunisations, growth, and paracetamol and ibuprofen doses counted. |
+| Later life and planning ahead | Falls, medicines that make falls more likely, memory, ReSPECT and lasting power of attorney. |
+
+## What every Care category can have
+
+| Part | What it does |
+|---|---|
+| **Routines** | One-tap presets or your own, ticked off on Today, at set times on chosen days or every few days or weeks, with a streak and a 7-day view for catching up. |
+| **Checks and renewals** | *Due every so often* (eye tests, pill reviews, smoke alarms); *expiry dates* (adrenaline pens, test strips, or a time after opening); *stock* with a "restock by" date; *fill level* (the sharps bin); *kits* with an expiry date per item. |
+| **Diary and settings** | For conditions: a diary, your settings, urgent-help advice, and warnings worked out from your medicines and diary. |
+| **Clinician summary** | A printable one-page summary for appointments, where it helps. |
+| **Calendar reminders** | Tasks marked **Remind me**, and checks on their due dates, go into your private calendar feed with an alert. |
+
+## Mind
+
+Its own tab; switch it off under Account → Health profile.
+
+| Feature | What it does |
+|---|---|
+| **Check-ins** | Mood (1 to 5), energy, motivation, anxiety (0 to 10), words, triggers and a note, with 30 and 90-day charts and patterns. No streaks. |
+| **Help now** | The lifebuoy on every page: UK crisis lines (999, NHS 111 option 2, Samaritans, Shout), your own people, and your **safety plan**. Thoughts of self-harm in a check-in, or PHQ-9 question 9, go straight here. |
+| **Coping toolkit** | What helps you, shown after a low check-in, plus box breathing and 5-4-3-2-1 grounding timers. |
+| **Questionnaires and writing** | PHQ-9 and GAD-7 over time, a journal with prompts, and CBT thought records. |
+| **Therapy and care** | Appointments with suggested topics, actions agreed and care team contacts. |
+| **Mental health medication** | Side effects and "how I've felt since the change" notes. |
+| **Today on Mind** | A self-care checklist, planned activities, reminders to get in touch with people, and early-warning steps after a few low days. |
+| **More tools** | Your own symptoms, activity scheduling, habits and routines, a wins and gratitude log. |
+| **Plans** | A staying well plan and a printable advance statement. |
+| **Summary** | A printable 4, 8 or 12-week report (notes and journal only if ticked). |
+| **Privacy** | An optional PIN or passkey (crisis contacts are never locked), and a check-in reminder worded just "Pillbox check-in". |
 
 ## Appointments and the calendar link
 
@@ -206,6 +272,60 @@ While you're away, all times in Pillbox are shown in local time, and each dose a
 If any medicines are time-critical (insulin, contraceptive pills, epilepsy, Parkinson's or HIV medicines),
 check with a doctor or pharmacist before travelling.
 
+## Sharing with a carer or partner
+
+Under **Sharing** (the people icon), you can give someone with an account on the same Pillbox access to parts of yours.
+
+| Part | Choices |
+|---|---|
+| Medicines and doses | No access, see, **log doses** (take, skip, collected prescriptions) or **change medicines** |
+| Readings, appointments, reports | No access, see, or change |
+| Care | No access, see, or change; chosen categories can be kept private (e.g. Periods and contraception). HIV and fertility treatment are private unless you untick them. |
+| Mind | No access or see, with the journal included or left out |
+| How long | No end, an end date, or a length (a day, 3 days, a week, 2 weeks, a month), after which access ends by itself; **Extend a week** adds more |
+
+Quick choices: "See everything except Mind", "Help with medicines", "Full help (not Mind)". While a share is active,
+Today has a **Handover** card for short "today I…" notes between the person and their carers.
+
+| Rule | |
+|---|---|
+| Permissions apply everywhere | Someone without Readings doesn't see readings in Care, on Today or in the report; someone without Medicines doesn't see medicines anywhere (including the headache diary). |
+| Never shared | Private medicines, the private pages, account settings, sign-in details, sync and calendar links, data export and the Mind PIN. |
+| Never allowed | Permanently deleting medicines, or sharing your Pillbox further. |
+| Visible to you | Every change they make is listed under their name (**Recent activity**), and you can stop sharing at any time. |
+
+They open it from their own Sharing page, with a banner showing whose Pillbox it is and **Back to mine**; only the
+tabs and parts they've been given appear. Pages are checked centrally, and anything not shared is refused.
+
+## Inclusive care and privacy
+
+Everything clinical follows a person's body and medicines, never a gender field.
+
+| Feature | What it does |
+|---|---|
+| **Profile** | Pronouns (shown on reports) and an optional gender identity in your own words. |
+| **Body inventory** | Account → Health profile, optional: cervix, uterus, ovaries, breasts or chest tissue, prostate and testes, each "have", "removed (surgery)" with a date, or "don't have". Screening follows it (cervical: a cervix; breast: breast or chest tissue; AAA: a prostate or testes, now or before surgery; bowel: everyone), and Pregnancy pages only appear with a uterus. NHS invitations follow the sex on the GP record, so the Screening page points out any that may not arrive automatically. |
+| **Hormones** | Ordinary medicines with one-tap set-ups (Menopause and Gender-affirming care): testosterone gel and injections, oestradiol patches, gel, spray, tablets and injections, progesterone, blockers and anti-androgens, at any dose (including micro-dosing), repeating **every N days or weeks**, with injection **site rotation**. |
+| **Blood test ranges** | Results in UK units with the lab's range and a target range set by you or your clinic (lab ranges follow the sex on your record, which often doesn't fit on hormones), with timing such as "trough" and the time since your last dose. |
+| **Gender-affirming care** | A private page: GIC waiting-list tracker, prescriber, shared care agreement with a renewal reminder, fertility preservation, a changes journal with your own fields, and progress photos, all encrypted (photos as encrypted files in `storage/private/`), with its own PIN, never shared, and deleted in one go. |
+| **Pregnancy options and aftercare** | A private page for deciding about a pregnancy, abortion care, or aftercare after a miscarriage or loss. It sets out continuing the pregnancy, adoption and abortion without recommending any, and tracks steps, medicine times, bleeding and symptoms with red-flag advice. One encrypted record (key in `storage/app.key`) with an optional PIN; never shared, and never on Today, in the calendar, emails, reports, backups or downloads. Reminders only say "You have a reminder", and **Delete everything** removes it completely. |
+| **Privacy** | **Private** medicines (reminders just say "Reminder", hidden from anyone you share with); **hide the screen** when switching apps; a **disguised name and icon** ("Planner" or "Notes") for the home screen and browser tab. |
+
+## Accessibility
+
+Under Account → Display and reminders, for everyone:
+
+| Setting | What it does |
+|---|---|
+| **Reading** | Larger text, more spacing and an easy-read font. |
+| **Calmer screens** | No animations, and streaks hidden. |
+| **Follow-ups** | An optional "did you take it?" notification. |
+| **Timing help** | Log doses with the time they were taken ("At…"), the **Now / Next** view with a timeline, and a visual **timer**. |
+| **Kinder wording** | Running-low notices show the steps (order, collect, log stock), and unlogged doses say "Not logged" rather than "Missed". |
+
+ADHD and autism support (a Care category, no diagnosis needed) and controlled-drug prescriptions are described under
+[Care categories](#care-categories) and [Medicines](#medicines).
+
 ## Apple Health
 
 Apple doesn't let websites read Apple Health directly, so **Readings → Import from Apple Health** offers two ways:
@@ -216,10 +336,10 @@ Apple doesn't let websites read Apple Health directly, so **Readings → Import 
 2. **Sync automatically.** Create a private sync link, then use the **Health Auto Export** app (REST API
    automation, JSON) or an Apple **Shortcuts** automation to post new readings to it every day.
 
-What's imported:
-
-- **Each reading:** blood pressure, weight, blood glucose, body temperature, peak flow.
-- **One value per day:** resting heart rate, oxygen saturation, breathing rate, steps, and sleep (time asleep).
+| Imported | Measurements |
+|---|---|
+| Each reading | Blood pressure, weight, blood glucose, body temperature, peak flow |
+| One value per day | Resting heart rate, oxygen saturation, breathing rate, steps, and sleep (time asleep) |
 
 Units are converted to Pillbox's (kg, mmol/L, °C, %). Steps and sleep recorded by both an iPhone and a Watch
 are only counted once. Measurements that receive data are switched on automatically. Imported readings are
@@ -229,13 +349,36 @@ you typed in yourself.
 The server needs PHP's `xmlreader` extension (standard) and, to read `export.zip` directly, `zip`. Without
 `zip`, unzip the export and upload `export.xml` instead.
 
+## Connecting apps and devices
+
+**Readings → Connect apps and devices** brings readings in from other places, labelled with where they came from
+and never duplicated.
+
+| Source | How it connects | What comes in |
+|---|---|---|
+| **Apple Health** | Export file, or automatic sync from an iPhone app (see [Apple Health](#apple-health)) | Blood pressure, weight, glucose, temperature, peak flow, resting heart rate, SpO₂, breathing rate, steps, sleep |
+| **Android Health Connect** (Samsung Health, Google Fit, Fitbit and most Android apps) | Health Connect only works on the phone, so an Android app that can send its data to a web address posts it to your private sync link, in the same format as the iPhone sync | Whatever the app sends |
+| **WHOOP, Fitbit, Withings, Oura** | Direct connections: an admin registers a free app with each (developer.whoop.com, dev.fitbit.com, developer.withings.com, cloud.ouraring.com) using the return address on the Admin page (`.../connect.php`), and enters its client ID and secret under **Admin → Site settings → Connected services**. Each person presses **Connect**; readings sync about hourly, and tokens are stored encrypted. | Resting heart rate, HRV, oxygen, sleep, breathing rate, steps, weight, and (Withings) blood pressure and temperature |
+| **Nightscout** | Diabetes settings in Care | CGM readings, insulin and carbs |
+| **MyFitnessPal** | No public API: import its **Export data** file, or let it write to Apple Health or Health Connect | Weight, calories eaten per day |
+| **Google Fit** | Being retired: import **Daily activity metrics.csv** (or the whole zip) from Google Takeout | Daily activity |
+| **Garmin** | Only shares data with approved businesses, so connect it through Apple Health or Health Connect | |
+| **Blood pressure monitors** | CSV import (such as Omron) in Care → Blood pressure | Blood pressure and pulse |
+
+## Moving your data
+
+**Account → Your data → Download all my data** gives one file with everything (readable sections, plus a
+complete backup). **Import data** restores that backup into an account, replacing what's there: useful for
+moving to another Pillbox. Sign-in details, sharing, passkeys and sync links aren't included.
+
 ## Requirements
 
-- Apache 2.4 with `mod_rewrite` (normally enabled) and ideally `mod_headers`
-- PHP 8.1+ with `pdo_mysql`, `curl`, `openssl`, `mbstring`; `zip`, `xmlreader` and `zlib` for imports,
-  policy documents and self-updates (all standard)
-- MySQL 8.0+ or MariaDB 10.5+
-- HTTPS (required for Entra ID sign-in and strongly recommended anyway)
+| Needs | Version and notes |
+|---|---|
+| Web server | Apache 2.4 with `mod_rewrite` (normally enabled) and ideally `mod_headers` |
+| PHP | 8.1 or later with `pdo_mysql`, `curl`, `openssl`, `mbstring`; `zip`, `xmlreader` and `zlib` for imports, policy documents and self-updates (all standard); `sodium` for updates |
+| Database | MySQL 8.0+ or MariaDB 10.5+ |
+| HTTPS | Required for single sign-on, installing as an app, push notifications and passkeys; strongly recommended anyway |
 
 ## Installing on an Apache server
 
@@ -307,8 +450,10 @@ Pillbox is a Progressive Web App (PWA). Once it's on your HTTPS site, people can
 screen. It then opens full screen with its own icon, like a normal app; no App Store or Google Play
 listing is needed. **Account → Install Pillbox on your phone** explains how:
 
-- **iPhone / iPad:** open the site in Safari → Share → **Add to Home Screen**.
-- **Android:** open the site in Chrome → ⋮ menu → **Install app** (or tap **Install the app** on the Account page).
+| Device | How |
+|---|---|
+| iPhone / iPad | Open the site in Safari → Share → **Add to Home Screen** |
+| Android | Open the site in Chrome → ⋮ menu → **Install app** (or tap **Install the app** on the Account page) |
 
 Notes:
 
@@ -379,14 +524,12 @@ For each provider:
 | Keycloak  | `https://HOST/realms/REALM` |
 | Authentik | `https://HOST/application/o/SLUG/` |
 
-Options per provider:
-
-- `auto_provision`: create an account on first sign-in. **With Google, always combine this with
-  `allowed_email_domains`**, or anyone with a Google account can sign up.
-- `allowed_email_domains`: only accept verified email addresses at these domains, e.g. `['example.com']`.
-- `admin_claim` / `admin_values`: make people admins from a claim in the ID token, e.g.
-  `'groups'` / `['pillbox-admins']`. This only applies to accounts that sign in only with that provider.
-- `single_logout`: also sign out of the provider when signing out of Pillbox.
+| Option per provider | What it does |
+|---|---|
+| `auto_provision` | Create an account on first sign-in. **With Google, always combine this with `allowed_email_domains`**, or anyone with a Google account can sign up. |
+| `allowed_email_domains` | Only accept verified email addresses at these domains, e.g. `['example.com']`. |
+| `admin_claim` / `admin_values` | Make people admins from a claim in the ID token, e.g. `'groups'` / `['pillbox-admins']`. Only for accounts that sign in only with that provider. |
+| `single_logout` | Also sign out of the provider when signing out of Pillbox. |
 
 How accounts work:
 
@@ -403,75 +546,13 @@ Microsoft or any OIDC provider is enabled.
 
 ## Signing in safely
 
-- **Two-factor sign-in** (Account → Password & security): authenticator apps (TOTP, with a QR code and backup
-  codes) and security keys (WebAuthn, e.g. a YubiKey), as many of each as people like. It's asked for after every
-  kind of sign-in, single sign-on included. Adding one needs the password again, or a fresh Microsoft or other
-  single sign-on. Authenticator secrets are stored encrypted (`storage/app.key`).
-- **Remember this device** keeps a device signed in for `remember_days` (90 by default; `0` turns it off) after
-  it was last used. Only a hash of its token is stored. Signing out, changing the password and **Sign out everywhere
-  else** forget remembered devices.
-- **Forgotten your password?** emails a single-use link that works for an hour, without saying whether an account
-  exists, at most 3 an hour. It needs email and a known site address (see Site settings); otherwise people are told
-  to ask an admin, who can reset it from **Admin → Manage**.
-- **Active sessions** lists every device signed in now, with its IP address, and signs out any of them at once.
-  With `'geoip_lookup' => true` (in the `app` section; off by default) it also shows an approximate city and
-  country, by sending the IP address to ipapi.co at sign-in. The privacy policy then says so.
-- Wrong passwords are limited to 8 per username and 24 per address in 15 minutes; two-factor codes, PINs and setup
-  codes have their own limits.
-
-## Inclusive care and privacy
-
-Everything clinical follows a person's body and medicines, never a gender field:
-
-- **Profile**: pronouns (shown on reports) and an optional gender identity in your own words.
-- **Body inventory** (Account → Health profile, optional): cervix, uterus, ovaries, breasts or chest tissue, prostate
-  and testes, each "have", "removed (surgery)" with a date, or "don't have". When it's filled in, screening follows
-  it (cervical: a cervix; breast: breast or chest tissue; AAA: a prostate or testes, now or before surgery; bowel:
-  everyone), and Pregnancy and Pregnancy options only appear with a uterus. NHS invitations follow the sex on the GP
-  record, so the Screening page points out any that may not arrive automatically, and suggests asking the GP practice.
-  "Women's health" is now **Periods and contraception**, and can be switched off.
-- **Hormones** are ordinary medicines with one-tap set-ups (Menopause and Gender-affirming care): testosterone gel,
-  short- and long-acting injections, oestradiol patches, gel, spray, tablets and injections, progesterone, blockers and
-  anti-androgens, with any dose (including micro-dosing). Doses can repeat **every N days or weeks** (e.g. every 3 or
-  12 weeks), and injections get a **site rotation**: Take suggests the next site, and the medicine shows when each was
-  last used.
-- **Blood tests → Results and trends**: results in UK units with trend charts, the lab's range from the report, and a
-  target range set by you or your clinic (lab ranges follow the sex on your record, which often doesn't fit on
-  hormones). Each result can note its timing (e.g. trough, just before an injection) and works out the time since your
-  last dose.
-- **Gender-affirming care** (a private page, like Pregnancy options): GIC waiting-list tracker, prescriber, shared care
-  agreement with a renewal reminder, fertility preservation, a changes journal with your own fields, and progress
-  photos, all encrypted (photos as encrypted files in `storage/private/`), with its own PIN, never shared, and
-  deleted in one go.
-- **Privacy**: tick **Private** on a medicine so reminders and emails just say "Reminder" and it's hidden from anyone
-  you share Pillbox with; **hide the screen** when switching apps; and a **disguised name and icon** ("Planner" or
-  "Notes") for the home screen and browser tab.
-
-## ADHD, autism and accessibility
-
-- **ADHD and autism** (Care, no diagnosis needed): self-identified, waiting or diagnosed per condition; waiting lists
-  for assessments (NHS, Right to Choose, private) with time waited; assessment prep notes by topic (printable); a
-  **communication passport** shown full screen or printed, added to appointment sheets, and as text to copy into an
-  ICE / medical ID; a Reasonable Adjustment Flag reminder; optional energy (spoons), sensory load, meltdowns or
-  shutdowns, sleep and burnout signs, with a gentle note when a week looks hard and a cycle link; and checks for
-  blood pressure and pulse, weight, the yearly medication review and shared care.
-- **Controlled drugs** (any medicine): prescriptions are often 30 days and expire 28 days after writing, so Meds shows
-  when to ask for the next one and a "collect by" date, with notifications, and a pharmacy and shortage log.
-- **How it's working** (any medicine): when each dose was taken, kicked in and wore off (and any crash), a rating and
-  side effects; a timeline, each dose compared (titration), and, with cycle tracking, how it works before a period.
-- **For everyone** (Account → Display and reminders): larger text, more spacing, an easy-read font, no animations,
-  hidden streaks, and an optional "did you take it?" follow-up notification. Doses can be logged with the time they
-  were taken ("At…"), Today has a **Now / Next** view with a timeline of the day, there's a visual **timer**, running-low
-  notices show the steps (order, collect, log stock), and unlogged doses say "Not logged" rather than "Missed".
-
-## Terms and privacy
-
-**Terms** and **Privacy** pages are linked in every page's footer, and people agree to them when they sign up (the
-date is saved with the account). The text is generated from what Pillbox actually does: what it stores, encryption,
-sharing, the optional services you've switched on (email, push, connected apps, dm+d, single sign-on, weather,
-IP location), its cookies, and people's rights under UK GDPR. Fill in who runs it, a contact and the governing law under **Admin → Site
-settings → Terms and privacy** (or `'legal'` in `config/config.php`), or replace either text with your own. It's a
-starting point, not legal advice.
+| Feature | How it works |
+|---|---|
+| **Two-factor sign-in** | Account → Password & security: authenticator apps (TOTP, with a QR code and backup codes) and security keys (WebAuthn, e.g. a YubiKey), as many of each as people like. Asked for after every kind of sign-in, single sign-on included. Adding one needs the password again, or a fresh single sign-on. Authenticator secrets are stored encrypted (`storage/app.key`). |
+| **Remember this device** | Keeps a device signed in for `remember_days` (90 by default; `0` turns it off) after it was last used. Only a hash of its token is stored. Signing out, changing the password and **Sign out everywhere else** forget remembered devices. |
+| **Forgotten your password?** | Emails a single-use link that works for an hour, without saying whether an account exists, at most 3 an hour. Needs email and a known site address; otherwise people are told to ask an admin, who can reset it from **Admin → Manage**. |
+| **Active sessions** | Every device signed in now, with its IP address, and signs out any of them at once. With `'geoip_lookup' => true` (in the `app` section; off by default) it also shows an approximate city and country, by sending the IP address to ipapi.co at sign-in; the privacy policy then says so. |
+| **Rate limits** | Wrong passwords are limited to 8 per username and 24 per address in 15 minutes; two-factor codes, PINs and setup codes have their own limits. |
 
 ## Letting people sign up
 
@@ -486,20 +567,13 @@ Sign-ups** (or set it in `config/config.php`):
 ],
 ```
 
-- **How people sign up:** the sign-in page gets a **Create an account** link. The sign-up page has a button for
-  Microsoft and each OpenID Connect provider that's switched on ("Sign up with Google", ...), plus a username
-  and password form if password sign-in is allowed. Signing in with a provider for the first time while
-  sign-ups are open also creates an account.
-- **Approval:** with `require_approval`, a new account can't be used until an admin presses **Approve** under
-  **Waiting for approval** on the Admin page (admins also see a notice on Today). **Decline** removes the
-  account. People who gave an email address are emailed when they're approved.
-- **Admin emails:** with `notify_admins` and the `mail` settings filled in, every active admin with an email
-  address is told about each sign-up, with a link to the Admin page.
-- New accounts go through the first-login setup. Sign-ups from one address are limited to 5 an hour.
-- Providers with `'auto_provision' => true` (a trusted Microsoft tenant or company directory) still create
-  accounts on first sign-in whatever these settings say, without approval. With open sign-ups and a public
-  provider such as Google, anyone with an account there can sign up, so keep `require_approval` on or
-  set `allowed_email_domains`.
+| | |
+|---|---|
+| **How people sign up** | The sign-in page gets a **Create an account** link. The sign-up page has a button for Microsoft and each OpenID Connect provider that's switched on ("Sign up with Google", ...), plus a username and password form if password sign-in is allowed. Signing in with a provider for the first time while sign-ups are open also creates an account. |
+| **Approval** | With `require_approval`, a new account can't be used until an admin presses **Approve** under **Waiting for approval** on the Admin page (admins also see a notice on Today). **Decline** removes the account. People who gave an email address are emailed when they're approved. |
+| **Admin emails** | With `notify_admins` and the `mail` settings filled in, every active admin with an email address is told about each sign-up, with a link to the Admin page. |
+| **Limits** | New accounts go through the first-login setup. Sign-ups from one address are limited to 5 an hour. |
+| **Trusted providers** | Providers with `'auto_provision' => true` (a trusted Microsoft tenant or company directory) still create accounts on first sign-in whatever these settings say, without approval. With open sign-ups and a public provider such as Google, anyone with an account there can sign up, so keep `require_approval` on or set `allowed_email_domains`. |
 
 ## NHS medicines dictionary (dm+d) lookup
 
@@ -536,6 +610,31 @@ As of October 2026, NHS England doesn't let new apps read a patient's medication
 If that changes, the stored dm+d codes are the same codes GP records use, so imported medicines could be
 matched to ones already in Pillbox.
 
+## Demo mode
+
+Set `'demo' => ['enabled' => true]` in `config/config.php` to add **Try the demo** to the sign-in page.
+Each visitor gets their own copy of a sample account for Nell Whitcombe, a made-up person (the same one as
+the ICE demo), with a few weeks of doses, readings, appointments, Care and Mind data. Everything they change
+is deleted when they end the demo or sign out, or after `'hours'` if they just leave. Sign-in details,
+email, sharing, Apple Health sync, calendar links and passkeys are switched off in the demo, and
+demo accounts don't appear in the admin's user list.
+
+## Tidy addresses
+
+With Apache's `mod_rewrite`, pages have addresses without ".php" (e.g. `/medications`); `public/.htaccess`
+turns this on and tells Pillbox, which then makes its links that way and redirects old ".php" addresses.
+Calendar feed and Apple Health sync addresses keep working as they are. Without `mod_rewrite` (or with
+`'pretty_urls' => false`), everything uses ".php" as before.
+
+## Terms and privacy
+
+**Terms** and **Privacy** pages are linked in every page's footer, and people agree to them when they sign up (the
+date is saved with the account). The text is generated from what Pillbox actually does: what it stores, encryption,
+sharing, the optional services you've switched on (email, push, connected apps, dm+d, single sign-on, weather,
+IP location), its cookies, and people's rights under UK GDPR. Fill in who runs it, a contact and the governing law under **Admin → Site
+settings → Terms and privacy** (or `'legal'` in `config/config.php`), or replace either text with your own. It's a
+starting point, not legal advice.
+
 ## Version and updates
 
 The installed version is in the `VERSION` file and is shown in the footer, with a link to the GitHub
@@ -551,74 +650,78 @@ ahead of it). Drafts and pre-releases are ignored. The Admin page's **Version** 
   repository and put it in `github_token`. Without it, GitHub hides the repository and the check reports
   that it couldn't look.
 
+## Updating
+
+Admins can update from the Admin page: **Install version X now** downloads the release from GitHub, checks
+its signature (see [Releasing](#releasing)), saves a backup of the current files in `storage/backups/`, then replaces them. `config/config.php` and
+`storage/` are never touched, and the database updates itself on the next page load. Any backup can be put
+back with **Restore**. It needs PHP's zip, curl and sodium extensions and write access to the Pillbox folder; copies
+that are git checkouts should use `git pull`. Uploading the files by hand works too.
+
 ## Email and scheduled tasks
 
 Fill in the `'mail'` settings in `config/config.php`: `'transport' => 'mail'` uses PHP's `mail()` (most shared
 hosting), or `'smtp'` with a host, port, `'secure' => 'tls'` (587) or `'ssl'` (465), username and password.
-Each person chooses under **Account → Email**:
+**Send me a test email** on the Account page checks the settings.
 
-- **Daily summary** at a chosen hour: today's doses, anything not logged yesterday, medicines running low or
-  expiring, Care items coming up, and appointments today and tomorrow. Nothing from Mind is ever included.
-- **Appointment reminders**, at each appointment's reminder time (or the day before), with the questions
-  you want to ask.
+| Email | Who and when |
+|---|---|
+| **Daily summary** | Each person who chooses it (Account → Email), at a chosen hour: today's doses, anything not logged yesterday, medicines running low or expiring, Care items coming up, and appointments today and tomorrow. Nothing from Mind. |
+| **Appointment reminders** | At each appointment's reminder time (or the day before), with the questions you want to ask. |
+| **Weekly review** | Optional, on Sunday evening. |
+| **New version** | Admins, once per release. |
+| **Sign-ups** | Admins, when `notify_admins` is on. |
 
-Admins are emailed once when a new version is released. The scheduled tasks also refresh the update check
-and tidy up (old sign-in attempts, leftover upload files, stale sessions, finished demo accounts). They
-check for updates but never install them. **Send me a test email** on the Account page checks the settings.
+The scheduled tasks (see [installing](#installing-on-an-apache-server), step 6) also send notifications, sync
+connected apps, refresh the update check and tidy up (old sign-in attempts, leftover upload files, stale sessions,
+finished demo accounts). They check for updates but never install them.
 
-## Sharing with a carer or partner
+## Push notifications
 
-Under **Sharing** (the people icon), you can give someone with an account on the same Pillbox access to parts
-of yours. For each part (medicines and doses, readings, appointments, Care, Mind, reports) you choose
-**no access**, **see**, or a level of change: for medicines, **log doses** (take, skip, collected
-prescriptions) or **change medicines**. You can keep chosen Care categories private (e.g. Periods and
-contraception), include or leave out the Mind journal, and set an end date. Quick choices: "See everything
-except Mind", "Help with medicines", "Full help (not Mind)".
+Each person turns them on in each browser or device they use (**Account → Notifications**). They use the standard
+Web Push protocol (VAPID keys are created automatically in `storage/`; messages are encrypted for the device), so no
+third-party service or account is needed. They're sent by the scheduled tasks, so run those every 5 minutes.
 
-Each part's permission applies wherever its information appears, not just on its own page: someone without
-Readings doesn't see readings in Care, on Today or in the report, and someone without Medicines doesn't see
-medicines anywhere (including the headache diary). Private medicines and the private pages are never shared.
+| Notification | Notes |
+|---|---|
+| **Dose reminders** | At dose time if not logged, with **Taken** and **Skip** buttons (where the browser supports them; not iPhone) that log the dose using a token signed for that one dose. Time-critical medicines get a second reminder at 30 minutes. |
+| **Care reminders** and a daily **coming up** | Routines, checks and renewals. |
+| **Appointment reminders** | At the reminder time. |
+| **Repeat prescriptions** | One notification for every repeat due that day. |
+| **Mind check-in** | Worded just "Pillbox check-in". |
+| **Weekly review** | Sunday evening. |
 
-They open it from their own Sharing page, with a banner showing whose Pillbox it is and **Back to mine**;
-only the tabs and parts they've been given appear. Pages are checked centrally, and anything not shared is
-refused. They can never see or change your account settings, sign-in details, sync and calendar links,
-data export or Mind PIN, can't permanently delete medicines, and can't share your Pillbox further. Every
-change they make is listed under their name (**Recent activity**), and you can stop sharing at any time.
+| Setting | What it does |
+|---|---|
+| **Hide details on the lock screen** | Shows just "Pillbox: you have a reminder". |
+| **Quiet hours** (e.g. 22:00 to 07:00) | Only urgent alerts (a temperature during cancer treatment, a 2 kg weight gain in 3 days with heart failure, time-critical second reminders) come through. Appointments, coming up and other notices wait until morning; routine, check-in and (unless allowed) dose reminders are skipped. |
 
-### Tests
-
-Sharing permissions have a regression test. Run it against a **test** database (it works inside a transaction that is rolled back, but don't point it at live data):
-
-```
-php tests/sharing_medicines_test.php
-```
-
-It checks the Migraine page for three viewers: the owner, someone with Medicines shared, and someone without. Only the first two see medicine names, and private medicines are never shown to anyone but the owner.
+On iPhone and iPad, notifications work once Pillbox has been added to the Home Screen (iOS 16.4 or later).
+Notifications are only sent to the browsers' own push services (Google, Mozilla, Apple, Microsoft); to allow
+another, such as a self-hosted UnifiedPush server, list its host in
+`'push' => ['allowed_hosts' => ['push.example.com']]` (a leading dot allows its subdomains too).
 
 ## Tests
 
 GitHub Actions runs these on every push and pull request (`.github/workflows/tests.yml`), on the oldest and newest
 PHP and MySQL/MariaDB that Pillbox supports.
 
-- **Smoke test** (`tests/smoke.php`): installs a fresh Pillbox and uses it end to end. It copies Pillbox to a
-  temporary folder with its own settings and storage, creates an empty database, and runs PHP's built-in web
-  server. Then it does first-time setup through the setup page, loads the demo data with every Care category on,
-  opens every page and follows every link, saves the health profile, adds a Care check,
-  signs out and back in, checks that no signed-in page opens for someone who isn't signed in, and runs the
-  scheduled tasks. Any server error, broken link, error page, or PHP error, warning, notice or deprecation fails
-  it. Your own `config/config.php`, `storage/` and database are never used. It needs a MySQL or MariaDB account
-  that can create and drop databases (it only drops the one it made):
+| Test | What it checks |
+|---|---|
+| **Smoke test** (`tests/smoke.php`) | Installs a fresh Pillbox in a temporary folder with its own settings, storage and database, runs PHP's built-in web server, does first-time setup, loads the demo data with every Care category on, opens every page and follows every link, posts each Care area's forms, signs out and back in, checks no signed-in page opens when signed out, and runs the scheduled tasks. Any server error, broken link, error page, or PHP error, warning, notice or deprecation fails it. |
+| **Release signing** (`tests/release_signing_test.php`, no database) | The updater accepts good signatures and refuses everything else, and a signature made by `bin/release.sh` verifies in PHP. |
+| **Sharing** (`tests/sharing_medicines_test.php`) | The Migraine page for three viewers: the owner, someone with Medicines shared, and someone without. Only the first two see medicine names, and private medicines are only shown to the owner. Run it against a **test** database (it rolls back, but don't point it at live data). |
+| **Syntax** | Every PHP file with `php -l`, and `bin/release.sh` with ShellCheck. |
 
-  ```
-  PILLBOX_TEST_DB_USER=root PILLBOX_TEST_DB_PASSWORD=secret php tests/smoke.php
-  ```
+The smoke test never uses your own `config/config.php`, `storage/` or database. It needs a MySQL or MariaDB account
+that can create and drop databases (it only drops the one it made):
 
-  `PILLBOX_TEST_DB_HOST` and `PILLBOX_TEST_DB_PORT` default to `127.0.0.1` and `3306`. Add `--keep` to leave the
-  folder and database afterwards for a look.
-- **Release signing** (`tests/release_signing_test.php`, no database): the updater accepts good signatures and
-  refuses everything else, and a signature made by `bin/release.sh` verifies in PHP.
-- **Sharing** (`tests/sharing_medicines_test.php`): see above.
-- Every PHP file is syntax-checked (`php -l`), and `bin/release.sh` with ShellCheck.
+```
+PILLBOX_TEST_DB_USER=root PILLBOX_TEST_DB_PASSWORD=secret php tests/smoke.php
+```
+
+`PILLBOX_TEST_DB_HOST` and `PILLBOX_TEST_DB_PORT` default to `127.0.0.1` and `3306`. Add `--keep` to leave the
+folder and database afterwards for a look.
 
 ## Releasing
 
@@ -642,88 +745,21 @@ OpenSSL 3; publishing also needs curl and python3.
 `bin/release.sh verify pillbox-1.3.5.zip` checks a download against the key in the code. A fork with its own
 releases sets `github_repo` and its own public key in `app.release_public_key` in `config/config.php`.
 
-## Demo mode
-
-Set `'demo' => ['enabled' => true]` in `config/config.php` to add **Try the demo** to the sign-in page.
-Each visitor gets their own copy of a sample account for Nell Whitcombe, a made-up person (the same one as
-the ICE demo), with a few weeks of doses, readings, appointments, Care and Mind data. Everything they change
-is deleted when they end the demo or sign out, or after `'hours'` if they just leave. Sign-in details,
-email, sharing, Apple Health sync, calendar links and passkeys are switched off in the demo, and
-demo accounts don't appear in the admin's user list.
-
-## Connecting apps and devices
-
-**Readings → Connect apps and devices** brings readings in from other places, labelled with where they came from
-and never duplicated:
-
-- **Apple Health** (export file, or automatic sync from an iPhone app), see above.
-- **Android Health Connect** (Samsung Health, Google Fit, Fitbit and most Android apps): Health Connect only
-  works on the phone, so an Android app that can send its data to a web address posts it to your private sync
-  link, in the same format as the iPhone sync.
-- **WHOOP, Fitbit, Withings and Oura**: direct connections. An admin registers a free app with each service
-  (WHOOP: developer.whoop.com, Fitbit: dev.fitbit.com, Withings: developer.withings.com, Oura:
-  cloud.ouraring.com), using the return address shown on the Admin page (`.../connect.php`), and enters its
-  client ID and secret under **Admin → Site settings → Connected services**. Each person then presses
-  **Connect**. Readings sync about once an hour via the scheduled tasks; sign-in tokens are stored encrypted
-  (key in `storage/app.key`). They bring in resting heart rate, heart rate variability, oxygen level, sleep,
-  breathing rate, steps, weight, and (Withings) blood pressure and temperature, depending on the service.
-- **MyFitnessPal** has no public API: import its **Export data** file (weight, and calories eaten per day), or
-  let it write to Apple Health or Health Connect.
-- **Google Fit** is being retired: import **Daily activity metrics.csv** (or the whole zip) from Google Takeout.
-- **Garmin** only shares data with approved businesses, so connect it through Apple Health or Health Connect.
-
-## Push notifications
-
-Each person can turn on notifications in each browser or device they use (**Account → Notifications**):
-dose reminders at dose time (if not logged), Care reminders and a daily "coming up", appointment reminders,
-and the Mind check-in. **Hide details on the lock screen** shows just "Pillbox: you have a reminder". They use
-the standard Web Push protocol (VAPID keys are created automatically in `storage/`; messages are encrypted
-for the device), so no third-party service or account is needed. They're sent by the scheduled tasks, so run
-those every 5 minutes. On iPhone and iPad, notifications work once Pillbox has been added to the Home Screen
-(iOS 16.4 or later). Notifications are only sent to the browsers' own push services (Google, Mozilla, Apple,
-Microsoft); to allow another, such as a self-hosted UnifiedPush server, list its host in
-`'push' => ['allowed_hosts' => ['push.example.com']]` (a leading dot allows its subdomains too).
-
-## Updating
-
-Admins can update from the Admin page: **Install version X now** downloads the release from GitHub, checks
-its signature (see [Releasing](#releasing)), saves a backup of the current files in `storage/backups/`, then replaces them. `config/config.php` and
-`storage/` are never touched, and the database updates itself on the next page load. Any backup can be put
-back with **Restore**. It needs PHP's zip, curl and sodium extensions and write access to the Pillbox folder; copies
-that are git checkouts should use `git pull`. Uploading the files by hand works too.
-
-## Tidy addresses
-
-With Apache's `mod_rewrite`, pages have addresses without ".php" (e.g. `/medications`); `public/.htaccess`
-turns this on and tells Pillbox, which then makes its links that way and redirects old ".php" addresses.
-Calendar feed and Apple Health sync addresses keep working as they are. Without `mod_rewrite` (or with
-`'pretty_urls' => false`), everything uses ".php" as before.
-
-## Moving your data
-
-**Account → Your data → Download all my data** gives one file with everything (readable sections, plus a
-complete backup). **Import data** restores that backup into an account, replacing what's there: useful for
-moving to another Pillbox. Sign-in details, sharing, passkeys and sync links aren't included.
-
 ## Security notes
 
-- Passwords are hashed with PHP's `password_hash`. Local logins are rate-limited per username and per IP, and
-  optional two-factor sign-in covers every way of signing in (see Signing in safely).
-- All forms have CSRF protection. Sessions use HttpOnly and SameSite cookies, which are Secure over HTTPS.
-- Every page sends a strict Content-Security-Policy (no inline scripts or styles, and no third-party assets),
-  plus Strict-Transport-Security (over HTTPS), X-Frame-Options, X-Content-Type-Options, Referrer-Policy,
-  Permissions-Policy, Cross-Origin-Embedder-Policy, Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy.
-  Files Apache serves directly (CSS, JavaScript, icons) don't get them unless you add them in the server config.
-- Entra ID tokens are obtained with the authorisation-code flow plus PKCE. The ID token's signature,
-  audience, issuer, expiry, nonce and tenant are all checked.
-- Every query is scoped to the signed-in user, so people can only see their own data, or data that has
-  been shared with them (see Sharing above).
-- Mind can have its own PIN, plus a passkey (WebAuthn, platform authenticators only: the device asks for
-  a fingerprint, face or its own PIN;
-  needs HTTPS). The device signs a one-time challenge; the origin, site, user verification and signature
-  are all checked, and the PIN still works. Crisis contacts are never locked.
-- Health data is sensitive. Use HTTPS, keep the server patched, back up the database, and check what
-  your local data-protection rules require.
+| Area | What Pillbox does |
+|---|---|
+| Passwords | Hashed with PHP's `password_hash`; local logins rate-limited per username and per IP; optional two-factor sign-in covers every way of signing in (see [Signing in safely](#signing-in-safely)). |
+| Forms and sessions | CSRF protection on every form; HttpOnly and SameSite cookies, Secure over HTTPS. |
+| Headers | A strict Content-Security-Policy (no inline scripts or styles, no third-party assets), plus Strict-Transport-Security (over HTTPS), X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Embedder-Policy, Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy. Files Apache serves directly (CSS, JavaScript, icons) don't get them unless you add them in the server config. |
+| Single sign-on | Authorisation-code flow plus PKCE; the ID token's signature, audience, issuer, expiry, nonce and tenant are all checked. |
+| Data access | Every query is scoped to the signed-in user, so people only see their own data, or data shared with them. |
+| Mind lock | Its own PIN, plus a passkey (WebAuthn, platform authenticators only; needs HTTPS). The origin, site, user verification and signature are all checked, and the PIN still works. Crisis contacts are never locked. |
+| Encryption at rest | Private pages, authenticator secrets, connected-app tokens and photos are encrypted with `storage/app.key`. |
+| Updates | Only signed releases are installed (see [Releasing](#releasing)). |
+
+Health data is sensitive. Use HTTPS, keep the server patched, back up the database, and check what your local
+data-protection rules require.
 
 ## Project layout
 
@@ -746,5 +782,3 @@ Pillbox is free software, released under the [GNU General Public License v3.0](L
 change and share it. If you share it (changed or not), you must share the source code under the same licence.
 
 Copyright (C) 2026 Michelle Findlay
-
-*Pillbox is a record-keeping aid. It is not medical advice; always follow your prescriber's instructions.*

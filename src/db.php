@@ -82,7 +82,7 @@ function ensure_schema(): void
         ['care_tasks', 'remind', 'ALTER TABLE care_tasks ADD COLUMN remind TINYINT(1) NOT NULL DEFAULT 0 AFTER tip'],
         ['medications', 'expiry_date', 'ALTER TABLE medications ADD COLUMN expiry_date DATE NULL AFTER low_stock_days'],
         ['care_tasks', 'amount', 'ALTER TABLE care_tasks ADD COLUMN amount VARCHAR(60) NULL AFTER starts_on'],
-        ['users', 'care_areas', 'ALTER TABLE users ADD COLUMN care_areas VARCHAR(255) NULL, ADD COLUMN date_of_birth DATE NULL, ADD COLUMN sex VARCHAR(10) NULL'],
+        ['users', 'care_areas', 'ALTER TABLE users ADD COLUMN care_areas VARCHAR(600) NULL, ADD COLUMN date_of_birth DATE NULL, ADD COLUMN sex VARCHAR(10) NULL'],
         ['users', 'screening_programmes', 'ALTER TABLE users ADD COLUMN screening_programmes VARCHAR(100) NULL AFTER sex'],
         ['users', 'mind_enabled', "ALTER TABLE users ADD COLUMN mind_enabled TINYINT(1) NOT NULL DEFAULT 1, ADD COLUMN mind_pin_hash VARCHAR(255) NULL,
                                    ADD COLUMN mind_lock_plan TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN mind_reminder TIME NULL"],
@@ -133,6 +133,15 @@ function ensure_schema(): void
         ['webauthn_credentials', 'purpose', "ALTER TABLE webauthn_credentials ADD COLUMN purpose VARCHAR(10) NOT NULL DEFAULT 'mind' AFTER label"],
         ['users', 'totp_backup_codes', 'ALTER TABLE users ADD COLUMN totp_backup_codes TEXT NULL AFTER password_hash'],
         ['user_sessions', 'location', 'ALTER TABLE user_sessions ADD COLUMN location VARCHAR(150) NULL AFTER ip'],
+        ['health_checks', 'snoozed_until', 'ALTER TABLE health_checks ADD COLUMN snoozed_until DATE NULL AFTER hidden'],
+        ['dose_logs', 'strength', 'ALTER TABLE dose_logs ADD COLUMN strength VARCHAR(60) NULL AFTER site'],
+        ['users', 'nation', 'ALTER TABLE users ADD COLUMN nation VARCHAR(3) NULL AFTER care_prompt_hidden'],
+        ['users', 'quiet_from', 'ALTER TABLE users ADD COLUMN quiet_from TIME NULL AFTER push_private, ADD COLUMN quiet_to TIME NULL AFTER quiet_from,
+                                 ADD COLUMN quiet_doses TINYINT(1) NOT NULL DEFAULT 0 AFTER quiet_to'],
+        ['users', 'seen_version', 'ALTER TABLE users ADD COLUMN seen_version VARCHAR(20) NULL'],
+        ['medications', 'time_critical', 'ALTER TABLE medications ADD COLUMN time_critical TINYINT(1) NOT NULL DEFAULT 0 AFTER controlled'],
+        ['users', 'weekly_push', 'ALTER TABLE users ADD COLUMN weekly_push TINYINT(1) NOT NULL DEFAULT 1 AFTER quiet_doses,
+                                  ADD COLUMN weekly_email TINYINT(1) NOT NULL DEFAULT 0 AFTER weekly_push, ADD COLUMN last_weekly_on DATE NULL AFTER weekly_email'],
     ];
     foreach ($upgrades as [$table, $column, $alter]) {
         if (isset($columns[$table]) && !isset($columns[$table][$column])) {
@@ -143,6 +152,10 @@ function ensure_schema(): void
     if (isset($columns['users']) && !isset($columns['users']['onboarded_at'])) {
         db()->exec('ALTER TABLE users ADD COLUMN onboarded_at DATETIME NULL');
         db()->exec('UPDATE users SET onboarded_at = UTC_TIMESTAMP()');
+    }
+    // 1.3.6 added long-term condition areas: the list of every Care category no longer fits in 255 characters.
+    if (isset($columns['users']['care_areas']) && $columns['users']['care_areas'] === 'varchar(255)') {
+        db()->exec('ALTER TABLE users MODIFY COLUMN care_areas VARCHAR(600) NULL');
     }
     if (isset($columns['users']['auth_provider']) && !str_contains($columns['users']['auth_provider'], 'oidc')) {
         db()->exec("ALTER TABLE users MODIFY COLUMN auth_provider ENUM('local','entra','oidc') NOT NULL DEFAULT 'local'");

@@ -9,10 +9,18 @@ Your name, email, username, time zone, **pronouns** (shown on reports) and, opti
 ## Health profile
 
 - **Date of birth**: for screening and age-based guidance
+- **Where you get NHS care**: England, Scotland, Wales or Northern Ireland. It changes:
+  - prescription charges (free outside England)
+  - the stop smoking and alcohol services suggested
+  - gluten-free food on prescription
+  - powers of attorney
+  - a note on Screening that ages can differ from England's
+
+  Not set counts as England.
 - **Sex on your GP record** (optional): NHS screening invitations are sent by this
 - **Screening for people at higher risk** (optional): lung cancer screening if you're 55 to 74 and smoke or used to smoke, and prostate screening if you have a BRCA2 gene change and a family history of cancer
 - **Body inventory**: see below
-- **Care categories** to switch on, and whether to show **Mind**
+- **Care categories** to switch on, in sections such as *Everyday health* or *Heart, blood and hormones* that open and fold (a section with something switched on starts open), and whether to show **Mind**. Switching one off keeps everything in it (see [Care](care.md)).
 
 **Measurements to track** (further down the Account page) chooses which readings appear in Readings, and **Your own measurements** adds new ones with your own name and unit.
 
@@ -30,7 +38,10 @@ Change it any time.
 ## Notifications and email
 
 - **Notifications on this device**: dose reminders, Care reminders and "coming up", and appointments. **Send a test** checks they arrive, and **Devices with notifications on** lists each one with **Remove**. **Hide details on the lock screen** makes them all say "You have a reminder". The Mind check-in reminder is set in Mind, and only ever says "Pillbox check-in".
-- **Email**: a daily summary at a time you choose, and appointment reminders (if your Pillbox sends email). **Send me a test email** checks it works. Nothing from Mind is ever emailed.
+- **Taken and Skip on dose reminders**: on Android, Windows, Mac and Linux, a dose reminder has **Taken** and **Skip** buttons that log the dose without opening Pillbox, with a short "Lamotrigine: taken" to confirm. If the dose would be too soon after the last one, it opens Pillbox to explain instead. The buttons work for a day after the reminder. Injections open Pillbox, so you can choose the site. iPhone and iPad don't show notification buttons: tap the reminder to open Today.
+- **Weekly review**: a notification on Sunday evening with your week in one line (see [History and reports](reports.md#weekly-review)).
+- **Quiet hours**: no notifications between two times you choose, such as 22:00 to 07:00. Urgent alerts still come through: for example a temperature during cancer treatment or with a transplant, a fever with sickle cell, or a weight gain of 2 kg in 3 days with heart failure. So does the 30-minute reminder for a [time-critical medicine](medicines.md#time-critical-medicines). Appointments, things coming up and other notices wait until quiet hours end. Care routine reminders and the Mind check-in are skipped. Dose reminders are skipped too, unless you tick **Still remind me about doses**; if any of your doses fall in quiet hours, the settings list them.
+- **Email**: a daily summary at a time you choose, a weekly review on Sunday evenings, and appointment reminders (if your Pillbox sends email). **Send me a test email** checks it works. Nothing from Mind is ever emailed.
 
 ## Display, privacy and appearance
 

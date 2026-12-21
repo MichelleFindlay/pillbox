@@ -50,6 +50,7 @@ function icon(string $name): string
 {
     $paths = [
         'today'    => '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/>',
+        'search'   => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
         'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.5h2"/>',
         'meds'     => '<rect x="1.5" y="8.5" width="21" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M8.3 8.3l7.4 7.4"/>',
         'readings' => '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
@@ -143,6 +144,7 @@ function render_header(string $title, string $active = ''): void
         <?php if (mind_enabled($user)): ?>
         <a class="iconlink help-link" href="<?= h(url('help.php')) ?>" title="Get help now"<?= $active === 'help' ? ' aria-current="page"' : '' ?>><?= icon('help') ?><span class="help-label">Help</span></a>
         <?php endif; ?>
+        <a class="iconlink" href="<?= h(url('search.php')) ?>" title="Search"<?= $active === 'search' ? ' aria-current="page"' : '' ?>><?= icon('search') ?><span class="sr">Search</span></a>
         <?php if (share_can('appointments', 'view', $user)): ?>
         <a class="iconlink" href="<?= h(url('appointments.php')) ?>" title="Appointments"<?= $active === 'appointments' ? ' aria-current="page"' : '' ?>><?= icon('calendar') ?><span class="sr">Appointments</span></a>
         <?php endif; ?>
@@ -176,6 +178,7 @@ function render_header(string $title, string $active = ''): void
 <?php foreach ($flashes as $f): ?>
     <div class="flash flash-<?= h($f['type']) ?>" role="status"><?= h($f['message']) ?></div>
 <?php endforeach;
+    echo undo_offer_html(); // "Undo" after deleting something
     // A dose refused as too soon (dose_action.php): the same request again, only if they say so.
     if ($pending = $_SESSION['dose_override'] ?? null):
         unset($_SESSION['dose_override']);
@@ -200,6 +203,7 @@ function render_footer(): void
     <p><?= h(config('app.name')) ?> helps you keep a record. It is not medical advice &mdash; always follow your prescriber's instructions.</p>
     <p class="footer-meta">
         <a href="<?= h(url('docs.php')) ?>">Docs</a>
+        <?php if ($user): ?><a href="<?= h(url('whats_new.php')) ?>" data-whats-new-open>What's new</a><?php endif; ?>
         <a href="<?= h(url('terms.php')) ?>">Terms</a>
         <a href="<?= h(url('privacy.php')) ?>">Privacy</a>
         <span>Version <?= h(pillbox_version()) ?></span>
@@ -219,6 +223,7 @@ function render_footer(): void
         <?php endif; ?>
     </p>
 </footer>
+<?php if ($user) { whats_new_dialog($user); } ?>
 </body>
 </html>
 <?php
@@ -258,16 +263,17 @@ function checked(bool $condition): string
 }
 
 /** One scheduled dose with Take / Skip / Undo buttons. */
-function render_dose_item(array $slot, string $return): void
+/** One dose with its buttons. $late: in the "running late" list on Today, where Take means now and At… is "Took it earlier". */
+function render_dose_item(array $slot, string $return, bool $late = false): void
 {
     $s = $slot['schedule'];
     $status = $slot['status'];
     ?>
-    <li class="dose-item status-<?= h($status) ?>">
+    <li class="dose-item status-<?= h($status) ?><?= $late ? ' dose-late' : '' ?>">
         <div class="dose-main">
             <?= med_dot($s['colour']) ?>
             <div>
-                <strong><?= h($s['name']) ?></strong> <?= h($s['strength']) ?>
+                <strong><?= h($s['name']) ?></strong> <?= h($s['strength']) ?><?= isset($s['time_critical']) && med_time_critical(current_user(), $s) ? ' <span class="badge badge-due">time-critical</span>' : '' ?>
                 <div class="muted small">
                     <?= h(dose_label($s['dose_amount'], $s['dose_unit'])) ?>
                     <?= ($course = course_progress($s, $slot['local'])) ? ' · ' . h($course) : '' ?>
@@ -300,7 +306,7 @@ function render_dose_item(array $slot, string $return): void
                 </form>
             <?php else: ?>
                 <details class="took-earlier">
-                    <summary class="btn btn-small" title="Log it with the time you took it">At&hellip;</summary>
+                    <summary class="btn btn-small" title="Log it with the time you took it"><?= $late ? 'Took it earlier&hellip;' : 'At&hellip;' ?></summary>
                     <form method="post" action="<?= h(url('dose_action.php')) ?>" class="inline-form">
                         <?= csrf_field() ?><input type="hidden" name="action" value="take"><input type="hidden" name="schedule_id" value="<?= (int) $s['id'] ?>">
                         <input type="hidden" name="slot" value="<?= h($slot['utc']) ?>"><input type="hidden" name="return" value="<?= h($return) ?>">
@@ -315,7 +321,7 @@ function render_dose_item(array $slot, string $return): void
                     <input type="hidden" name="schedule_id" value="<?= (int) $s['id'] ?>">
                     <input type="hidden" name="slot" value="<?= h($slot['utc']) ?>">
                     <input type="hidden" name="return" value="<?= h($return) ?>">
-                    <?php if ($status === 'missed'): ?><input type="hidden" name="at" value="scheduled"><?php endif; ?>
+                    <?php if ($status === 'missed' && !$late): ?><input type="hidden" name="at" value="scheduled"><?php endif; ?>
                     <?php if ($action === 'take' && ($s['form'] ?? '') === 'injection'): $suggest = injection_site_suggestion((int) $s['medication_id']); ?>
                     <label class="sr" for="site-<?= (int) $s['id'] ?>-<?= h(substr(md5($slot['utc']), 0, 6)) ?>">Injection site</label>
                     <select name="site" id="site-<?= (int) $s['id'] ?>-<?= h(substr(md5($slot['utc']), 0, 6)) ?>" class="site-select" title="Injection site<?= $suggest ? ': suggested ' . h(INJECTION_SITES[$suggest]) : '' ?>">
@@ -323,7 +329,7 @@ function render_dose_item(array $slot, string $return): void
                         <?php foreach (INJECTION_SITES as $k => $l): ?><option value="<?= $k ?>"<?= selected($k === $suggest) ?>><?= h($l) ?><?= $k === $suggest ? ' (next)' : '' ?></option><?php endforeach; ?>
                     </select>
                     <?php endif; ?>
-                    <button class="btn <?= $action === 'take' ? 'btn-primary' : '' ?> btn-small" type="submit"><?= h($label) ?></button>
+                    <button class="btn <?= $action === 'take' ? 'btn-primary' : '' ?> btn-small" type="submit"><?= h($late && $action === 'take' ? 'Take now' : $label) ?></button>
                 </form>
                 <?php endforeach; ?>
             <?php endif; ?>

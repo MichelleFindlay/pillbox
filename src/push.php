@@ -143,7 +143,8 @@ function push_send(array $sub, array $message): int
 function push_user(array $user, array $message): int
 {
     if ($user['push_private']) {
-        $message = ['title' => 'Pillbox', 'body' => 'You have a reminder.', 'url' => $message['url'] ?? url('index.php'), 'tag' => $message['tag'] ?? 'pillbox'];
+        $message = ['title' => 'Pillbox', 'body' => 'You have a reminder.', 'url' => $message['url'] ?? url('index.php'), 'tag' => $message['tag'] ?? 'pillbox']
+            + array_intersect_key($message, array_flip(['actions', 'act', 'act_url'])); // Taken / Skip say nothing about the medicine
     }
     $reached = 0;
     foreach (q('SELECT * FROM push_subscriptions WHERE user_id = ?', [$user['id']]) as $sub) {
@@ -189,45 +190,72 @@ function send_push_notifications(DateTimeImmutable $now): array
         $today = new DateTimeImmutable($local->format('Y-m-d'), $tz);
         $window = $now->modify('-20 minutes');   // catch anything due since the last few runs
         $sent = 0;
+        // Quiet hours: only urgent alerts. Reminders tied to a moment are dropped; the rest wait for the morning.
+        $quiet = quiet_hours_now($user, $now);
 
         if ($user['push_doses']) {
             foreach (dose_slots($user, $today, $today, true) as $slot) {
                 $at = $slot['local'];
+                // Time-critical medicines (Parkinson's and those ticked): a second reminder 30 minutes late, even in quiet hours.
+                $lateAt = $at->modify('+30 minutes');
+                if (!$slot['log'] && $lateAt <= $now && $lateAt >= $window && med_time_critical($user, $slot['schedule'])
+                    && push_once($uid, 'dose_tc|' . $slot['schedule']['id'] . '|' . $slot['utc'])) {
+                    $s = $slot['schedule'];
+                    $sent += push_user($user, ['title' => 'Pillbox', 'body' => $s['is_private'] ? 'Reminder: 30 minutes late' : $s['name'] . ' is 30 minutes late. Take it now if you can: it is time-critical.',
+                        'url' => url('index.php#block-late'), 'tag' => 'dose-' . $s['id']] + push_dose_actions($user, $s, $slot['utc']));
+                }
+                if ($quiet && !$user['quiet_doses']) {
+                    continue;
+                }
                 // An optional gentle follow-up if it still isn't logged a while later (Account > Display and reminders).
                 $followAt = $user['dose_followup'] ? $at->modify('+' . (int) $user['dose_followup'] . ' minutes') : null;
                 if (!$slot['log'] && $followAt && $followAt <= $now && $followAt >= $window
                     && push_once($uid, 'dose2|' . $slot['schedule']['id'] . '|' . $slot['utc'])) {
                     $s = $slot['schedule'];
                     $sent += push_user($user, ['title' => 'Pillbox', 'body' => $s['is_private'] ? 'Reminder' : 'Did you take your ' . $at->format('H:i') . ' ' . $s['name'] . '? Tap to log it (or skip it).',
-                        'url' => url('index.php'), 'tag' => 'dose-' . $s['id']]);
+                        'url' => url('index.php'), 'tag' => 'dose-' . $s['id']] + push_dose_actions($user, $s, $slot['utc']));
                 }
                 if ($slot['log'] || $at > $now || $at < $window) {
                     continue;
                 }
                 if (push_once($uid, 'dose|' . $slot['schedule']['id'] . '|' . $slot['utc'])) {
                     $s = $slot['schedule'];
-                    $sent += push_user($user, $s['is_private']
+                    $sent += push_user($user, ($s['is_private']
                         ? ['title' => 'Pillbox', 'body' => 'Reminder', 'url' => url('index.php'), 'tag' => 'dose-' . $s['id']]
                         : ['title' => 'Time for ' . $s['name'], 'body' => dose_label($s['dose_amount'], $s['dose_unit']) . ' ' . $s['strength'] . ' at ' . $at->format('H:i'),
-                        'url' => url('index.php'), 'tag' => 'dose-' . $s['id']]);
+                        'url' => url('index.php'), 'tag' => 'dose-' . $s['id']]) + push_dose_actions($user, $s, $slot['utc']));
                 }
             }
         }
         // Prescriptions: time to ask for the next one, and controlled drug prescriptions about to expire uncollected.
-        if ($user['push_doses'] && (int) $local->format('G') >= 9) {
+        if ($user['push_doses'] && !$quiet && (int) $local->format('G') >= 9) {
             $meds = user_medications($uid);
             $medSchedules = schedules_by_medication(array_column($meds, 'id'), $today->format('Y-m-d'));
+            [$rxDue, $rxSoon] = [[], []];
             foreach ($meds as $m) {
                 $rx = prescription_dates($m, $medSchedules[$m['id']] ?? [], $today);
                 $name = $m['is_private'] ? null : $m['name'];
                 if ($rx['collect_by'] && $today->diff($rx['collect_by'])->days <= 3 && $today <= $rx['collect_by'] && push_once($uid, 'rxcollect|' . $m['id'] . '|' . $m['rx_written'])) {
                     $sent += push_user($user, ['title' => 'Pillbox', 'body' => $name ? "Collect your $name prescription by " . $rx['collect_by']->format('D j M') . '.' : 'Reminder',
                         'url' => url('medications.php#med-' . $m['id']), 'tag' => 'rx-' . $m['id']]);
-                } elseif (!$m['ordered_on'] && !$m['rx_written'] && $rx['request'] && $rx['request']->format('Y-m-d') === $today->format('Y-m-d')
-                    && push_once($uid, 'rxrequest|' . $m['id'] . '|' . $today->format('Y-m-d'))) {
-                    $sent += push_user($user, ['title' => 'Pillbox', 'body' => $name ? "Time to ask for your next $name prescription." : 'Reminder',
-                        'url' => url('medications.php#med-' . $m['id']), 'tag' => 'rx-' . $m['id']]);
+                } elseif (!$m['ordered_on'] && !$m['rx_written'] && $rx['request'] && $m['course'] === 'ongoing' && $m['supply_type'] !== 'otc') {
+                    $ask = $rx['request']->format('Y-m-d');
+                    if ($ask === $today->format('Y-m-d') && push_once($uid, 'rxrequest|' . $m['id'] . '|' . $ask)) {
+                        $rxDue[] = $name;
+                    } elseif ($ask > $today->format('Y-m-d') && $ask <= $today->modify('+7 days')->format('Y-m-d')) {
+                        $rxSoon[] = $name; // due within a week: worth ordering at the same time
+                    }
                 }
+            }
+            // One reminder for all the repeats due today, mentioning any due within a week.
+            if ($rxDue) {
+                $named = array_values(array_filter($rxDue));
+                $soon = array_values(array_unique(array_filter($rxSoon)));
+                $body = $named ? 'Time to ask for your next ' . implode(', ', $named) . ' prescription' . (count($named) > 1 ? 's' : '') . '.' : 'Reminder';
+                if ($named && $soon) {
+                    $body .= ' ' . implode(', ', $soon) . (count($soon) > 1 ? ' are' : ' is') . ' due within a week: order ' . (count($soon) > 1 ? 'them' : 'it') . ' at the same time.';
+                }
+                $sent += push_user($user, ['title' => 'Pillbox', 'body' => $body, 'url' => url('repeats.php'), 'tag' => 'rx-request']);
             }
         }
         if ($user['push_care']) {
@@ -237,19 +265,26 @@ function send_push_notifications(DateTimeImmutable $now): array
                 }
                 foreach (care_times($t) as $slot => $time) {
                     $at = new DateTimeImmutable($today->format('Y-m-d') . " $time", $tz);
-                    if ($at <= $now && $at >= $window && push_once($uid, "care|{$t['id']}|{$today->format('Y-m-d')}|$slot")) {
+                    if (!$quiet && $at <= $now && $at >= $window && push_once($uid, "care|{$t['id']}|{$today->format('Y-m-d')}|$slot")) {
                         $sent += push_user($user, ['title' => $t['area'] === 'mind' ? 'Pillbox reminder' : $t['label'],
                             'body' => $t['area'] === 'mind' ? 'You have a reminder.' : ($t['amount'] ? $t['amount'] . '. ' : '') . ($t['tip'] ?: ''), 'url' => url('index.php'), 'tag' => 'care-' . $t['id']]);
                     }
                 }
             }
-            if ((int) $local->format('G') >= (int) $user['email_digest_hour'] && ($coming = checks_coming_up($user, user_care_areas($user), $today))
+            if (!$quiet && (int) $local->format('G') >= (int) $user['email_digest_hour'] && ($coming = checks_coming_up($user, user_care_areas($user), $today))
                 && push_once($uid, 'comingup|' . $today->format('Y-m-d'))) {
                 $sent += push_user($user, ['title' => count($coming) . ' thing' . (count($coming) === 1 ? '' : 's') . ' coming up',
                     'body' => implode(', ', array_map(fn ($c) => $c['check']['label'], array_slice($coming, 0, 3))) . (count($coming) > 3 ? '...' : ''), 'url' => url('index.php#coming-up'), 'tag' => 'coming-up']);
             }
+            // Warnings from the condition diaries and readings (a 2 kg gain in 3 days, 37.5°C during chemotherapy, a PrEP review overdue...): once each.
+            foreach (condition_alerts($user, $today) as $alert) {
+                if ((!$quiet || $alert['level'] === 'bad') && push_once($uid, 'alert|' . mb_substr($alert['ref'], 0, 90))) {
+                    $sent += push_user($user, $alert['private'] ? ['title' => 'Pillbox', 'body' => 'Something in Care needs your attention.', 'url' => url('index.php#risks'), 'tag' => 'alert']
+                        : ['title' => $alert['title'], 'body' => $alert['text'], 'url' => url($alert['url']), 'tag' => 'alert-' . strtok($alert['ref'], '|')]);
+                }
+            }
         }
-        if ($user['push_appointments']) {
+        if ($user['push_appointments'] && !$quiet) {
             foreach (appointments_between($uid, $now->format('Y-m-d H:i:s'), $now->modify('+8 days')->format('Y-m-d H:i:s')) as $a) {
                 $start = new DateTimeImmutable($a['starts_at'], new DateTimeZone('UTC'));
                 if ($now >= $start->modify('-' . (int) ($a['remind_minutes'] ?: 1440) . ' minutes') && push_once($uid, 'appt|' . $a['id'] . '|' . $a['starts_at'])) {
@@ -258,7 +293,7 @@ function send_push_notifications(DateTimeImmutable $now): array
                 }
             }
         }
-        if (mind_enabled($user) && $user['mind_reminder']) {
+        if (mind_enabled($user) && $user['mind_reminder'] && !$quiet) {
             $at = new DateTimeImmutable($today->format('Y-m-d') . ' ' . substr($user['mind_reminder'], 0, 5), $tz);
             if ($at <= $now && $at >= $window && push_once($uid, 'checkin|' . $today->format('Y-m-d'))) {
                 $sent += push_user($user, ['title' => 'Pillbox check-in', 'body' => 'A moment for a quick check-in.', 'url' => url('mind.php'), 'tag' => 'checkin']);

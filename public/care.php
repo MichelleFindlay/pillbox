@@ -85,6 +85,9 @@ if (is_post()) {
     if ($areaKey === 'bloods' && str_starts_with(post('action'), 'lab_')) {
         labs_handle_post($user, $today);
     }
+    if ($areaKey !== null && isset(CONDITION_MODULES[$areaKey]) && str_starts_with(post('action'), CONDITION_MODULES[$areaKey] . '_')) {
+        condition_handle_post($user, $areaKey, $today); // epilepsy, GLP-1, adrenal, heart, quitting, kidneys, cancer, bowel, bones, sexual health, later life
+    }
     switch (post('action')) {
         /* ----- routine ----- */
         case 'toggle':
@@ -172,7 +175,7 @@ if (is_post()) {
             if (!$check || !$day || $day > $today) {
                 not_found();
             }
-            q('UPDATE health_checks SET last_done = ?, due_date = NULL WHERE id = ?', [$day->format('Y-m-d'), $check['id']]);
+            q('UPDATE health_checks SET last_done = ?, due_date = NULL, snoozed_until = NULL WHERE id = ?', [$day->format('Y-m-d'), $check['id']]);
             $check = ['last_done' => $day->format('Y-m-d'), 'due_date' => null] + $check;
             [$next] = check_next_due($check, $user, $today);
             flash('success', $check['track'] === 'expiry'
@@ -260,10 +263,10 @@ if (is_post()) {
             q('UPDATE medications SET stock_count = 0 WHERE id = ? AND user_id = ? AND is_active = 0', [$returned['id'], $uid]);
             flash('success', 'Thanks: marked as returned.');
             redirect($self . '#returns');
-        case 'check_delete':
+        case 'check_delete': // the next page offers Undo, which brings back its results too
             if ($check) {
+                undo_keep($uid, $check['label'], [['health_checks', $check], ...array_map(fn ($r) => ['check_results', $r], q('SELECT * FROM check_results WHERE check_id = ?', [$check['id']])->fetchAll())]);
                 q('DELETE FROM health_checks WHERE id = ?', [$check['id']]);
-                flash('success', $check['label'] . ' removed.');
             }
             redirect($self . '#checks');
         case 'check_hide':
@@ -319,6 +322,32 @@ if (is_post()) {
             q('DELETE FROM cycle_periods WHERE id = ? AND user_id = ?', [(int) post('period_id'), $uid]);
             redirect('care.php?area=womens#cycle');
 
+        case 'check_snooze': // "remind me later": off Today and push for a few days; the due date doesn't change
+            $days = (int) post('days');
+            if (!$check || !in_array($days, [0, 1, 3, 7, 14], true)) {
+                not_found();
+            }
+            q('UPDATE health_checks SET snoozed_until = ? WHERE id = ?', [$days ? $today->modify("+$days days")->format('Y-m-d') : null, $check['id']]);
+            flash('success', $days ? $check['label'] . ': snoozed until ' . $today->modify("+$days days")->format('D j M') . '. It is still due on the same date.' : $check['label'] . ': snooze cancelled.');
+            redirect($back);
+        case 'area_on': // from a suggestion, or a switched-off category that still has its diary
+            $key = post('area');
+            if (!care_area_switch_on($user, $key)) {
+                not_found();
+            }
+            flash('success', CARE_AREAS[$key]['title'] . ' switched on.');
+            redirect('care.php?area=' . $key);
+        case 'suggest_hide':
+            if (isset($user['_acting']) || !isset(CARE_AREA_MED_PATTERNS[post('area')])) {
+                not_found();
+            }
+            care_prefs_set($uid, ['suggest_hidden' => array_values(array_unique([...(array) (care_prefs($uid)['suggest_hidden'] ?? []), post('area')]))]);
+            redirect($back);
+        case 'sick_on':
+        case 'sick_off':
+            sick_mode_set($user, post('action') === 'sick_on');
+            flash('success', post('action') === 'sick_on' ? 'Sick-day rules are on Today until you say you are better.' : 'Glad you are feeling better. Restart anything you paused once you are eating and drinking normally.');
+            redirect($back);
         case 'hide_prompt':
         case 'show_prompt':
             q('UPDATE users SET care_prompt_hidden = ? WHERE id = ?', [post('action') === 'hide_prompt' ? 1 : 0, $uid]);
@@ -347,6 +376,8 @@ if (!$areaKey) {
     </div>
     <span class="inline-actions">
         <a class="btn btn-small btn-primary" href="<?= h(url('care_summary.php')) ?>">Summary</a>
+        <a class="btn btn-small" href="<?= h(url('planner.php')) ?>">Year planner</a>
+        <a class="btn btn-small" href="<?= h(url('contacts.php')) ?>">Emergency contacts</a>
         <a class="btn btn-small" href="<?= h(url('account.php#health-profile')) ?>">Choose categories</a>
     </span>
 </div>
@@ -393,6 +424,33 @@ if (!$areaKey) {
     </a>
     <?php endforeach; ?>
 </div>
+<?php if ($suggested = care_area_suggestions($user)): ?>
+<section class="card" id="suggested">
+    <h2>Suggested from your medicines</h2>
+    <ul class="plain">
+    <?php foreach ($suggested as $key => $names): ?>
+        <li class="logline"><span><?= CARE_AREAS[$key]['icon'] ?> <strong><?= h(CARE_AREAS[$key]['title']) ?></strong> <span class="muted small">for <?= h($names) ?></span></span>
+            <span class="inline-actions">
+                <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="area_on"><input type="hidden" name="area" value="<?= h($key) ?>"><button class="btn btn-small btn-primary" type="submit">Switch on</button></form>
+                <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="suggest_hide"><input type="hidden" name="area" value="<?= h($key) ?>"><button class="btn-link small" type="submit">Not for me</button></form>
+            </span></li>
+    <?php endforeach; ?>
+    </ul>
+    <p class="muted small">Some medicines are used for more than one thing, so these are only suggestions. Switching one on adds its usual checks, which you can remove.</p>
+</section>
+<?php endif; ?>
+<?php if (!isset($user['_acting']) && ($archived = care_areas_archived($user))): ?>
+<section class="card" id="switched-off">
+    <h2>Switched off, kept</h2>
+    <p class="muted small">These categories are switched off, but nothing in them has been deleted: their diaries, settings and checks come back when you switch them on again.</p>
+    <ul class="plain">
+    <?php foreach ($archived as $key): ?>
+        <li class="logline"><span><?= CARE_AREAS[$key]['icon'] ?> <?= h(CARE_AREAS[$key]['title']) ?></span>
+            <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="area_on"><input type="hidden" name="area" value="<?= h($key) ?>"><button class="btn btn-small" type="submit">Switch back on</button></form></li>
+    <?php endforeach; ?>
+    </ul>
+</section>
+<?php endif; ?>
 <?php if (count($enabled) < count(care_categories())): ?>
 <p class="muted small">Also available: <?= h(implode(', ', array_map(fn ($k) => CARE_AREAS[$k]['title'], array_diff(array_keys(care_categories()), $enabled)))) ?>.
     <a href="<?= h(url('account.php#health-profile')) ?>">Switch them on in your health profile</a>.</p>
@@ -598,7 +656,7 @@ render_header($area['title'], $areaKey === 'mind' ? 'mind' : 'care');
 ?>
 <div class="page-head">
     <div>
-        <h1><?= $area['icon'] ?> <?= h($area['title']) ?> <?= help_link(CARE_DOC_PAGES[$areaKey] ?? 'care-categories', isset(CARE_DOC_PAGES[$areaKey]) ? '' : docs_slug($area['title']), $area['title']) ?></h1>
+        <h1><?= $area['icon'] ?> <?= h($area['title']) ?> <?= help_link($docPage = CARE_DOC_PAGES[$areaKey] ?? 'care-categories', in_array($docPage, CARE_DOC_SECTIONED, true) ? docs_slug($area['title']) : '', $area['title']) ?></h1>
         <?php if ($tasks): ?><p class="muted"><?= $streak && !$user['hide_streaks'] ? "$streak day" . ($streak === 1 ? '' : 's') . ' in a row with your whole routine done' : 'Tick tasks off on the Today page' ?></p><?php endif; ?>
     </div>
     <span class="inline-actions">
@@ -681,6 +739,34 @@ render_header($area['title'], $areaKey === 'mind' ? 'mind' : 'care');
 <?php if ($areaKey === 'allergies') { allergies_sections($user, $today); } ?>
 <?php if ($areaKey === 'privatehealth') { privatehealth_sections($user, $today); } ?>
 <?php if ($areaKey === 'bp') { bp_sections($user, $today); } ?>
+<?php if (isset(CONDITION_MODULES[$areaKey])) { (CONDITION_MODULES[$areaKey] . '_sections')($user, $today); ?>
+<section class="card" id="diary-tools">
+    <h2>For appointments</h2>
+    <p class="small">A one-page summary to print or show your <?= h(['epilepsy' => 'neurologist or epilepsy nurse', 'heart' => 'heart failure nurse or GP', 'later_life' => 'GP or pharmacist at a medication review',
+        'kidney' => 'kidney team', 'cancer' => 'cancer team', 'bowel' => 'IBD or stoma nurse', 'glp1' => 'prescriber', 'parkinsons' => "Parkinson's nurse, or hospital staff",
+        'transplant' => 'transplant team', 'arthritis' => 'rheumatology team', 'hiv' => 'HIV clinic', 'sickle_cell' => 'haematology team, or A&E staff', 'ms' => 'MS nurse or neurologist',
+        'stroke' => 'GP or stroke team', 'dementia' => 'GP, memory service, carers or hospital staff', 'fatigue' => 'GP or ME/CFS service', 'pain' => 'GP or pain clinic', 'gout' => 'GP',
+        'endo_pcos' => 'GP or gynaecologist', 'fertility' => 'fertility clinic', 'prostate' => 'GP or urology team', 'liver' => 'liver team', 'bladder' => 'continence nurse or urologist',
+        'lymphoedema' => 'lymphoedema clinic', 'surgery' => 'pre-op team or ward', 'travel_health' => 'travel clinic or pharmacist', 'child' => 'GP, health visitor or school'][$areaKey] ?? 'GP or nurse') ?>.</p>
+    <span class="inline-actions">
+        <a class="btn btn-small btn-primary" href="<?= h(url('condition_summary.php?area=' . $areaKey)) ?>">Clinician summary</a>
+        <?php if (isset(CONDITION_EVENTS[$areaKey])): ?><a class="btn btn-small" href="<?= h(url('condition_export.php?area=' . $areaKey)) ?>">Download the diary (CSV)</a><?php endif; ?>
+    </span>
+    <?php if (isset(CONDITION_EVENTS[$areaKey]) && share_can('care', 'edit')): ?>
+    <details class="q-edit"><summary>Import a diary</summary>
+        <form method="post" action="<?= h(url('condition_export.php?area=' . $areaKey)) ?>" enctype="multipart/form-data" class="stack"><?= csrf_field() ?>
+            <p class="small">A CSV file with a header row: a Date column (2026-01-31 or 31/01/2026), and if you have them Time, <?= h(implode(', ', array_unique(array_merge(...array_map(fn ($k) => array_map(fn ($f) => $f[0], $k['fields']), array_values(CONDITION_EVENTS[$areaKey])))))) ?> and Notes.
+                Pillbox's own download works, and so do many other apps' exports<?= $areaKey === 'epilepsy' ? ' (seizure types such as "complex partial" or "grand mal" are matched to today\'s names, and a duration can be minutes, mm:ss or seconds)' : '' ?>. Entries already in your diary are skipped.</p>
+            <?php if (count(CONDITION_EVENTS[$areaKey]) > 1): ?>
+            <label>Rows without an Entry column are <select name="kind"><?php foreach (CONDITION_EVENTS[$areaKey] as $k => $spec): ?><option value="<?= h($k) ?>"><?= h(mb_strtolower(preg_replace('/^(Log|Note) (a |an )?/', '', $spec['label']))) ?></option><?php endforeach; ?></select></label>
+            <?php endif; ?>
+            <input type="file" name="file" accept=".csv,text/csv" required>
+            <span class="inline-actions"><button class="btn btn-primary" type="submit">Import</button></span>
+        </form>
+    </details>
+    <?php endif; ?>
+</section>
+<?php } ?>
 
 <?php if ($areaKey === 'womens'): ?>
 <section class="card" id="cycle">
@@ -807,7 +893,10 @@ render_header($area['title'], $areaKey === 'mind' ? 'mind' : 'care');
         [$uid, $today->format('Y-m-d')])->fetch(); ?>
 <section class="card" id="costs">
     <h2>What prescriptions cost you</h2>
-    <?php if ($age !== null && $age >= 60): ?>
+    <?php if (prescriptions_free($user)): ?>
+    <p class="flash flash-success">NHS prescriptions are free in <?= h(UK_NATIONS[user_nation($user)]) ?>, so there is nothing to pay and no need for a PPC. You can still log private prescriptions and medicines you buy below.
+        <span class="muted small">(Set in your <a href="<?= h(url('account.php#health-profile')) ?>">health profile</a>.)</span></p>
+    <?php elseif ($age !== null && $age >= 60): ?>
     <p class="flash flash-success">You're <?= $age ?>, so NHS prescriptions are free in England. You shouldn't need to pay or buy a PPC.</p>
     <?php elseif ($activePpc): ?>
     <p class="flash flash-success">Your <?= h($activePpc['label']) ?> covers you until <?= h(date('j F Y', strtotime($activePpc['due_date']))) ?>, so there's nothing to pay for NHS prescriptions until then.</p>
@@ -816,6 +905,7 @@ render_header($area['title'], $areaKey === 'mind' ? 'mind' : 'care');
         <div class="tile"><span class="tile-label">Last 3 months</span><span class="tile-value">&pound;<?= number_format($sum($last3, 'amount'), 2) ?></span><span class="tile-meta"><?= (int) $sum($last3, 'items') ?> items<?= $otherPaid($last3) > 0 ? ' · £' . number_format($otherPaid($last3), 2) . ' not NHS' : '' ?></span></div>
         <div class="tile"><span class="tile-label">Last 12 months</span><span class="tile-value">&pound;<?= number_format($sum($last12, 'amount'), 2) ?></span><span class="tile-meta"><?= (int) $sum($last12, 'items') ?> items<?= $otherPaid($last12) > 0 ? ' · £' . number_format($otherPaid($last12), 2) . ' not NHS' : '' ?></span></div>
     </div>
+    <?php if (!prescriptions_free($user)): ?>
     <h3>Would a prepayment certificate save money?</h3>
     <ul class="insights">
         <li>A 3-month PPC (&pound;<?= number_format($ppc3, 2) ?>) pays for itself at <?= (int) ceil($ppc3 / $charge) ?> items in 3 months; a 12-month PPC (&pound;<?= number_format($ppc12, 2) ?>)
@@ -837,6 +927,7 @@ render_header($area['title'], $areaKey === 'mind' ? 'mind' : 'care');
         <?php endif; ?>
     </ul>
     <p class="muted small">Prices from <?= h((string) config('prescriptions.prices_from', 'May 2025')) ?> (England). They usually change each April: check nhs.uk for the current ones.</p>
+    <?php endif; ?>
     <details class="q-edit"<?= $payments ? '' : ' open' ?>><summary>Log a payment</summary>
         <form method="post" action="<?= h(url($self)) ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="payment_add">
             <label>Date <input type="date" name="paid_on" required max="<?= h($today->format('Y-m-d')) ?>" value="<?= h($today->format('Y-m-d')) ?>"></label>
@@ -897,6 +988,9 @@ render_header($area['title'], $areaKey === 'mind' ? 'mind' : 'care');
                     <?php if ($c['notes']): ?><br><span class="small"><?= h($c['notes']) ?></span><?php endif; ?></span>
                 <?php check_actions($c, $self, $today); ?>
             </div>
+            <?php if (in_array($status, ['overdue', 'soon'], true) || ($c['snoozed_until'] ?? null) > $today->format('Y-m-d')) {
+                check_snooze_form($c, $self . '#check-' . (int) $c['id'], $today);
+            } ?>
             <?php if ($c['medication_id'] && ($linked = find_medication((int) $c['medication_id'], $uid))): ?>
             <p class="small muted check-med">For <?= med_dot($linked['colour']) ?> <?= h($linked['name']) ?> <?= h($linked['strength']) ?></p>
             <?php endif; ?>
@@ -938,7 +1032,7 @@ render_header($area['title'], $areaKey === 'mind' ? 'mind' : 'care');
                     <?php check_fields($editing ? $checkForm + ['rule' => $c['rule']] : $c); ?>
                     <span class="inline-actions"><button class="btn btn-primary" type="submit">Save</button></span>
                 </form>
-                <form method="post" action="<?= h(url($self)) ?>" class="inline-actions"<?= $c['rule'] === 'screening' ? '' : ' data-confirm="Remove ' . h($c['label']) . '?"' ?>>
+                <form method="post" action="<?= h(url($self)) ?>" class="inline-actions">
                     <?= csrf_field() ?><input type="hidden" name="check_id" value="<?= (int) $c['id'] ?>">
                     <?php if ($c['rule'] === 'screening'): ?>
                     <input type="hidden" name="action" value="check_hide"><button class="btn btn-small" type="submit">Doesn't apply to me</button>
@@ -960,6 +1054,9 @@ render_header($area['title'], $areaKey === 'mind' ? 'mind' : 'care');
     <?php endif; ?>
     <?php if ($areaKey === 'screening'):
         $missing = array_filter(SCREENING_PROGRAMMES, fn ($p, $k) => !in_array($k, $usedCheckKinds, true), ARRAY_FILTER_USE_BOTH); ?>
+        <?php if (user_nation($user) !== 'eng'): ?>
+        <p class="small">These dates follow the screening programmes in England. In <?= h(UK_NATIONS[user_nation($user)]) ?> some ages and intervals differ (bowel screening, for example), so go by your invitation letters and change the dates here to match.</p>
+        <?php endif; ?>
         <?php if ($missing): ?>
         <p class="muted small">Add another programme:</p>
         <div class="preset-list">

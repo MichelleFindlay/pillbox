@@ -491,6 +491,8 @@
     document.getElementById('med-strength').value = item.strength;
     setSelect('med-form', item.form);
     setSelect('med-unit', item.dose_unit);
+    var controlled = document.getElementById('controlled');
+    if (controlled && item.controlled) { controlled.checked = true; }
     codeField.value = item.code;
     pickedName = item.name;
     var linked = document.getElementById('dmd-linked');
@@ -686,4 +688,217 @@
     status.textContent = 'Uploading…';
     next();
   });
+})();
+
+// Long guidance boxes (section.card.guidance) can be folded away once read; remembered on this device.
+// The red "get help" boxes and warnings are never marked as guidance, so they always show.
+(function () {
+  document.querySelectorAll('section.card.guidance[id]').forEach(function (box) {
+    var heading = box.querySelector('h2');
+    if (!heading) { return; }
+    var key = 'pillbox-fold-' + box.id;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-link small fold-toggle';
+    function set(folded, remember) {
+      box.classList.toggle('is-folded', folded);
+      btn.textContent = folded ? 'Show' : 'Hide';
+      btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      if (remember) {
+        try { if (folded) { localStorage.setItem(key, '1'); } else { localStorage.removeItem(key); } } catch (e) { /* private browsing */ }
+      }
+    }
+    btn.addEventListener('click', function () { set(!box.classList.contains('is-folded'), true); });
+    heading.appendChild(btn);
+    var folded = false;
+    try { folded = localStorage.getItem(key) === '1'; } catch (e) { /* private browsing */ }
+    set(folded, false);
+  });
+})();
+
+// Offline logging: doses, Today's quick log, readings from Care and routine ticks made with no signal are kept
+// on this phone and sent in order when the connection is back, with the time they were logged (offline_at, UTC).
+// Only while a Pillbox page is already open: pages themselves are never stored on the phone.
+(function () {
+  var KEY = 'pillbox-offline-queue';
+  var MAX_AGE = 3 * 86400 * 1000; // the server only trusts offline times from the last 3 days
+  var ACTIONS = /^(take|skip|prn|take_block|toggle|\w+_event|\w+_event_repeat|hf_weight|onc_temp|glp_weight)$/;
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function save(queue) {
+    try {
+      if (queue.length) { localStorage.setItem(KEY, JSON.stringify(queue)); } else { localStorage.removeItem(KEY); }
+      return true;
+    } catch (e) { return false; }
+  }
+  function note(text) {
+    var el = document.getElementById('offline-queue');
+    if (!text) { if (el) { el.remove(); } return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'offline-queue';
+      el.className = 'flash flash-info';
+      el.setAttribute('role', 'status');
+      var main = document.querySelector('main') || document.body;
+      main.insertBefore(el, main.firstChild);
+    }
+    el.textContent = text;
+  }
+  function status() {
+    var n = load().length;
+    note(n ? n + (n === 1 ? ' thing' : ' things') + ' logged with no signal ' + (navigator.onLine === false
+      ? (n === 1 ? 'is' : 'are') + ' saved on this phone, and will be sent when you are back online.' : 'being sent…') : '');
+  }
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (e.defaultPrevented || navigator.onLine !== false || (form.getAttribute('method') || '').toLowerCase() !== 'post') { return; }
+    var action = form.querySelector('[name=action]');
+    if (!action || !ACTIONS.test(action.value)) { return; }
+    e.preventDefault();
+    var fields = [];
+    new FormData(form).forEach(function (value, key) { if (typeof value === 'string') { fields.push([key, value]); } });
+    fields.push(['offline_at', new Date().toISOString().slice(0, 19).replace('T', ' ')]);
+    var queue = load();
+    queue.push({ url: form.action, fields: fields, at: Date.now() });
+    if (!save(queue)) { note('No signal, and this phone could not save it. Please log it again when you are back online.'); return; }
+    var button = form.querySelector('button[type=submit], button:not([type])');
+    if (button) { button.disabled = true; button.textContent = 'Saved on phone'; }
+    status();
+  });
+
+  var sending = false;
+  var dropped = 0;
+  function flush() {
+    if (sending || navigator.onLine === false) { status(); return; }
+    var queue = load();
+    if (!queue.length) { return; }
+    var item = queue[0];
+    if (Date.now() - item.at > MAX_AGE) { // too old to log at the right time: drop it, and say so
+      queue.shift(); save(queue); dropped++; flush(); return;
+    }
+    sending = true;
+    status();
+    var body = new FormData();
+    item.fields.forEach(function (f) { body.append(f[0], f[1]); });
+    fetch(item.url, { method: 'POST', body: body, credentials: 'same-origin' }).then(function (response) {
+      sending = false;
+      if (/\/login(\.php)?(\?|$)/.test(response.url)) { note('Sign in to send what you logged with no signal.'); return; }
+      var rest = load();
+      rest.shift();
+      save(rest);
+      if (!response.ok) { dropped++; }
+      if (rest.length) { flush(); return; }
+      if (dropped) { note(dropped + (dropped === 1 ? ' thing' : ' things') + ' logged with no signal couldn\'t be sent. Please check and log again if needed.'); dropped = 0; return; }
+      note('');
+      if (document.body.classList.contains('signed-in')) { location.reload(); } // show what was logged
+    }).catch(function () { sending = false; status(); });
+  }
+  window.addEventListener('online', flush);
+  window.addEventListener('offline', status);
+  flush();
+})();
+
+// Adding or changing a medicine: show the combinations Pillbox knows about (medication_edit.php?check=1) before saving.
+(function () {
+  var form = document.querySelector('form[data-interaction-url]');
+  var box = form && form.querySelector('[data-interactions]');
+  if (!box) {
+    return;
+  }
+  var list = box.querySelector('[data-interaction-list]');
+  var timer = null;
+  var last = null;
+  var fields = ['name', 'brand', 'reason', 'instructions', 'end_date'];
+  function check() {
+    var params = new URLSearchParams();
+    fields.forEach(function (f) {
+      var el = form.elements[f];
+      params.set(f, el ? el.value.trim() : '');
+    });
+    var key = params.toString();
+    if (key === last) {
+      return;
+    }
+    last = key;
+    if (params.get('name').length < 3) {
+      return;
+    }
+    fetch(form.getAttribute('data-interaction-url') + '&' + key, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || key !== last) {
+          return;
+        }
+        if (form.querySelector('input[name="interactions_ok"]')) {
+          return; // the server's list is showing; saving again re-checks it
+        }
+        list.textContent = '';
+        data.warnings.forEach(function (w) {
+          var li = document.createElement('li');
+          li.className = 'flash ' + (w[0] === 'bad' ? 'flash-error' : (w[0] === 'warn' ? 'flash-warning' : 'flash-info'));
+          li.textContent = w[1];
+          list.appendChild(li);
+        });
+        box.hidden = data.warnings.length === 0;
+      })
+      .catch(function () {});
+  }
+  function later() {
+    clearTimeout(timer);
+    timer = setTimeout(check, 600);
+  }
+  form.addEventListener('input', later);
+  form.addEventListener('change', later);
+  form.addEventListener('click', later); // picking from the medicines dictionary fills the fields in without typing
+})();
+
+// Care category sections (Account, first-time setup): keep "N on" in each heading up to date while ticking.
+(function () {
+    document.addEventListener('change', function (e) {
+        var group = e.target.closest && e.target.closest('.care-group');
+        var count = group && group.querySelector('[data-group-count]');
+        if (!count || e.target.name !== 'care_areas[]') {
+            return;
+        }
+        var on = group.querySelectorAll('input[name="care_areas[]"]:checked').length;
+        count.textContent = on ? on + ' on' : '';
+    });
+})();
+
+// What's new: a lightbox, opened by itself on Today after an update (drawn open, so it shows without JavaScript too)
+// or from the footer link. Closing it (the X, Escape or a click outside) marks it seen without leaving the page.
+(function () {
+    var dialog = document.getElementById('whats-new');
+    if (!dialog || typeof dialog.showModal !== 'function') {
+        return;
+    }
+    var form = dialog.querySelector('[data-whats-new-close]');
+    var seen = false;
+    function markSeen() {
+        if (seen || !form) {
+            return;
+        }
+        seen = true;
+        fetch(form.action, {method: 'POST', body: new FormData(form), credentials: 'same-origin'}).catch(function () {});
+    }
+    if (dialog.hasAttribute('data-auto-open')) {
+        dialog.close();
+        dialog.showModal();
+    }
+    form && form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        dialog.close();
+    });
+    dialog.addEventListener('close', markSeen);
+    dialog.addEventListener('click', function (e) {
+        if (e.target === dialog) { // the backdrop
+            dialog.close();
+        }
+    });
+    document.querySelectorAll('[data-whats-new-open]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            dialog.showModal();
+        });
+    });
 })();

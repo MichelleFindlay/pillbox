@@ -343,6 +343,402 @@ const CARE_AREAS = [
             'thyroid_review' => ['label' => 'Thyroid review', 'interval' => 365, 'tip' => 'Usually once a year with a TSH blood test, once your dose is steady.'],
         ],
     ],
+    'epilepsy' => [
+        'title' => 'Epilepsy and seizures', 'short' => 'Epilepsy', 'icon' => '&#x26A1;', 'default' => false, 'appointment' => 'gp',
+        'intro' => 'A seizure diary with monthly counts, driving rules, rescue medicine and its care plan, valproate safety, missed doses, and a seizure card with first aid.',
+        'help'  => 'Call 999 if a seizure lasts more than 5 minutes, one follows another without waking in between, it is a first seizure, or someone is injured or struggling to breathe.',
+        'presets' => [],
+        'checks' => [
+            'ep_review'     => ['label' => 'Epilepsy review', 'interval' => 365, 'tip' => 'At least yearly with your GP, epilepsy nurse or neurologist. Take your seizure diary.'],
+            'rescue_expiry' => ['label' => 'Rescue medicine expiry', 'track' => 'expiry', 'tip' => 'e.g. buccal midazolam: check the date on every pack you keep, at home, school, work or with carers.'],
+            'rescue_plan'   => ['label' => 'Rescue medicine care plan', 'interval' => 365, 'tip' => 'Written by your epilepsy team: when and how to give it. Check it is up to date, and that the people who might give it have a copy.'],
+            'valproate_raf' => ['label' => 'Valproate yearly risk review', 'interval' => 365, 'tip' => 'If you take valproate and could get pregnant: a yearly specialist review and signed risk acknowledgement form (the pregnancy prevention programme).'],
+            'seizure_alarm' => ['label' => 'Seizure alarm or monitor check', 'interval' => 30, 'tip' => 'Test it, and check the batteries or charge.'],
+        ],
+    ],
+    'glp1' => [
+        'title' => 'Weight-loss injections (GLP-1)', 'short' => 'GLP-1', 'icon' => '&#x2696;&#xFE0F;', 'default' => false, 'appointment' => 'pharmacy',
+        'intro' => 'Mounjaro, Wegovy and similar: weekly injections with site rotation, dose steps, side effects, weight, and safety with the pill, pregnancy and diabetes medicines.',
+        'help'  => 'Go to A&E for severe tummy pain that won\'t go away, especially if it spreads to your back. Tell any team treating you that you use it, especially before an operation.',
+        'presets' => [
+            'injection' => ['label' => 'Weekly injection', 'times' => ['09:00'], 'days' => 1, 'remind' => true, 'tip' => 'Same day each week. Use a different spot each time: tummy, thigh or upper arm. Log it on the GLP-1 page.'],
+        ],
+        'checks' => [
+            'pens'        => ['label' => 'Pens', 'track' => 'stock', 'unit' => 'pens', 'low' => 1, 'tip' => 'Order your next pen in good time: it can take a few days to arrive. Keep unused pens in the fridge.'],
+            'needles'     => ['label' => 'Pen needles', 'track' => 'stock', 'unit' => 'needles', 'low' => 4, 'tip' => 'Some pens need a new needle for each injection.'],
+            'glp_review'  => ['label' => 'Weight management review', 'interval' => 91, 'tip' => 'With your prescriber: weight, side effects, blood pressure, and whether to stay on the dose or step up.'],
+        ],
+    ],
+    'adrenal' => [
+        'title' => 'Adrenal insufficiency and steroids', 'short' => 'Steroids', 'icon' => '&#x1F198;', 'default' => false, 'appointment' => 'endocrinology',
+        'intro' => "For Addison's, pituitary problems, CAH or long-term steroids: sick-day rules, the emergency injection, the NHS Steroid Emergency Card and a medical ID line.",
+        'help'  => 'In an adrenal crisis (vomiting, very weak, faint or confused), give your emergency hydrocortisone injection, call 999 and say "adrenal crisis".',
+        'presets' => [],
+        'checks' => [
+            'hc_injection' => ['label' => 'Emergency hydrocortisone injection kit', 'track' => 'expiry', 'tip' => 'Hydrocortisone 100 mg, with a syringe and needles. Keep it with you and check the date.'],
+            'hc_training'  => ['label' => 'Injection training refresher', 'interval' => 365, 'tip' => 'For you and the people around you, from your endocrine nurse. Many teams have videos too.'],
+            'steroid_card' => ['label' => 'NHS Steroid Emergency Card', 'interval' => 365, 'tip' => 'Carry it at all times, and check the details on it are still right.'],
+            'spare_tabs'   => ['label' => 'Spare steroid tablets', 'track' => 'stock', 'unit' => 'tablets', 'low' => 30, 'tip' => 'Enough to double your dose for at least a week if you are ill.'],
+            'endo_review'  => ['label' => 'Endocrine review', 'interval' => 365, 'tip' => 'Usually yearly. Take your sick-day log.'],
+        ],
+    ],
+    'heart' => [
+        'title' => 'Heart failure, AF and blood thinners', 'short' => 'Heart', 'icon' => '&#x2764;&#xFE0F;', 'default' => false, 'appointment' => 'nurse',
+        'intro' => 'Daily weights with a warning for fluid build-up, symptoms, blood thinner missed doses and bleeding, cardiac rehab, and your blood pressure.',
+        'help'  => 'Call 999 for chest pain, sudden severe breathlessness or signs of a stroke. On a blood thinner, go to A&E after any bang to the head.',
+        'presets' => [
+            'weigh' => ['label' => 'Weigh yourself', 'times' => ['07:30'], 'tip' => 'After the toilet, before breakfast and getting dressed, on the same scales. Save it on the Heart page.'],
+        ],
+        'checks' => [
+            'hf_review'       => ['label' => 'Heart failure review', 'interval' => 182, 'tip' => 'At least every 6 months once stable, more often after changes. Take your weights.'],
+            'anticoag_review' => ['label' => 'Blood thinner review', 'interval' => 365, 'tip' => 'Yearly, with kidney and liver blood tests and your weight (more often if your kidneys are not working well).'],
+            'rehab'           => ['label' => 'Cardiac rehabilitation'],
+            'echo'            => ['label' => 'Echocardiogram (heart scan)', 'tip' => 'If your heart team has asked for a repeat scan.'],
+        ],
+    ],
+    'quit' => [
+        'title' => 'Stopping smoking and alcohol', 'short' => 'Quitting', 'icon' => '&#x1F6AD;', 'default' => false, 'appointment' => null,
+        'intro' => 'Smoke-free days, money saved and health milestones; what is helping; a drinks diary in units against the 14-unit guideline.',
+        'help'  => "Your local stop smoking service is free. If you drink heavily every day, don't stop suddenly: alcohol withdrawal can be dangerous, so talk to your GP first.",
+        'presets' => [],
+        'checks' => [
+            'quit_service' => ['label' => 'Stop smoking service appointment', 'tip' => 'Free on the NHS, with nicotine replacement or stop smoking medicines. Search "stop smoking service" on nhs.uk.'],
+            'nrt'          => ['label' => 'Nicotine patches', 'track' => 'stock', 'unit' => 'patches', 'low' => 7],
+        ],
+    ],
+    'kidney' => [
+        'title' => 'Kidney health (CKD)', 'short' => 'Kidneys', 'icon' => '&#x1FAD8;', 'default' => false, 'appointment' => 'blood_test',
+        'intro' => 'eGFR and urine ACR with your CKD stage, potassium, medicine sick-day rules, painkillers to avoid, and dialysis sessions.',
+        'help'  => 'Contact your GP, kidney unit or 111 if you are peeing much less than usual, are very swollen or breathless, or are being sick and can\'t keep fluids down.',
+        'presets' => [
+            'fistula'  => ['label' => 'Check your fistula', 'times' => ['08:00', '20:00'], 'tip' => 'Feel for the buzz (thrill). If it stops, call your dialysis unit straight away.'],
+            'dialysis' => ['label' => 'Dialysis', 'times' => ['07:00'], 'days' => 1 | 4 | 16, 'tip' => 'Set the days and time of your sessions.'],
+        ],
+        'checks' => [
+            'ckd_bloods' => ['label' => 'Kidney blood test (eGFR)', 'interval' => 365, 'results' => true, 'tip' => 'At least yearly with CKD; more often at lower stages. Add results under Blood tests to see the trend.'],
+            'ckd_acr'    => ['label' => 'Urine ACR test', 'interval' => 365, 'results' => true, 'tip' => 'A urine sample checking for protein, ideally first thing in the morning.'],
+            'ckd_review' => ['label' => 'Kidney review', 'interval' => 365, 'tip' => 'Blood pressure, medicines and test results, with your GP or kidney team.'],
+        ],
+    ],
+    'cancer' => [
+        'title' => 'Cancer treatment', 'short' => 'Cancer care', 'icon' => '&#x1F397;&#xFE0F;', 'default' => false, 'appointment' => null,
+        'intro' => 'Your cycle and day, the 24-hour line, temperatures with the sepsis warning, side effects, line care and follow-up.',
+        'help'  => 'Call your 24-hour line straight away if your temperature is 37.5°C or above, or below 36°C, or you feel unwell, shivery or flu-like.',
+        'presets' => [
+            'temperature' => ['label' => 'Check your temperature', 'times' => ['08:00', '20:00'], 'tip' => 'During chemotherapy, and whenever you feel unwell. Save it on the Cancer care page.'],
+        ],
+        'checks' => [
+            'picc'        => ['label' => 'PICC line flush and dressing', 'interval' => 7, 'tip' => 'Usually weekly, by a nurse. Set it to what your team does.'],
+            'port'        => ['label' => 'Port flush', 'interval' => 28, 'tip' => 'When it is not in use, ports are flushed every 4 to 12 weeks: set it to your team\'s schedule.'],
+            'follow_up'   => ['label' => 'Follow-up appointment or scan', 'interval' => 91, 'tip' => 'Set it to your follow-up plan.'],
+            'thermometer' => ['label' => 'Thermometer batteries', 'interval' => 365],
+        ],
+    ],
+    'bowel' => [
+        'title' => 'Bowel conditions and stoma care', 'short' => 'Bowel', 'icon' => '&#x1FA7A;', 'default' => false, 'appointment' => 'gp',
+        'intro' => "For Crohn's, colitis, coeliac disease, IBS or a stoma: a bowel diary with flare signs, stoma output and supplies, and reviews.",
+        'help'  => 'Go to A&E for heavy bleeding from your bottom, severe tummy pain with a fever, or a stoma that turns dark or stops working with pain or vomiting.',
+        'presets' => [],
+        'checks' => [
+            'ibd_review'   => ['label' => 'IBD review', 'interval' => 365, 'tip' => 'At least yearly with your IBD team, more often during a flare.'],
+            'calprotectin' => ['label' => 'Calprotectin (stool test)', 'results' => true, 'tip' => 'Measures inflammation in the gut. Often used to check for a flare.'],
+            'colonoscopy'  => ['label' => 'Surveillance colonoscopy', 'tip' => 'Offered regularly if colitis or Crohn\'s has affected your large bowel for 8 years or more. Set the date you were told.'],
+            'coeliac_review' => ['label' => 'Coeliac disease review', 'interval' => 365, 'tip' => 'Yearly: weight, symptoms, diet and blood tests.'],
+            'stoma_bags'   => ['label' => 'Stoma bags', 'track' => 'stock', 'unit' => 'bags', 'low' => 15, 'tip' => 'Order about 10 days before you run out.'],
+            'stoma_extras' => ['label' => 'Stoma accessories', 'track' => 'stock', 'unit' => 'items', 'low' => 2, 'tip' => 'Adhesive remover, barrier wipes, seals, flange extenders.'],
+        ],
+    ],
+    'bone' => [
+        'title' => 'Bone health', 'short' => 'Bones', 'icon' => '&#x1F9B4;', 'default' => false, 'appointment' => 'gp',
+        'intro' => 'Osteoporosis treatment: how to take it, the 5-year review, denosumab on time, symptoms to report, and fracture risk.',
+        'help'  => 'See your doctor about new thigh, hip or groin pain, or jaw pain, loose teeth or a mouth sore that won\'t heal, on bone treatment.',
+        'presets' => [
+            'alendronate' => ['label' => 'Weekly bone tablet', 'times' => ['07:00'], 'days' => 1, 'remind' => true, 'tip' => 'Empty stomach, full glass of tap water, stay upright, and wait 30 minutes before food, drink or other medicines.'],
+            'calcium'     => ['label' => 'Calcium and vitamin D', 'times' => ['13:00'], 'tip' => 'At a different time from your bone tablet, as prescribed.'],
+        ],
+        'checks' => [
+            'bone_review' => ['label' => 'Osteoporosis treatment review', 'interval' => 1826, 'tip' => 'At about 5 years on tablets (3 years for zoledronic acid): continue, take a break, or stop.'],
+            'denosumab'   => ['label' => 'Denosumab (Prolia) injection', 'interval' => 182, 'tip' => "Every 6 months. Don't let it go more than 4 weeks late, and don't stop without a plan from your doctor."],
+            'zoledronic'  => ['label' => 'Zoledronic acid infusion', 'interval' => 365],
+            'dexa'        => ['label' => 'Bone density (DEXA) scan', 'tip' => 'If your doctor has asked for a repeat scan.'],
+        ],
+    ],
+    'sexual_health' => [
+        'title' => 'Sexual health', 'short' => 'Sexual health', 'icon' => '&#x1F48C;', 'default' => false, 'appointment' => null,
+        'intro' => 'STI and HIV testing reminders, PrEP with its 3-monthly reviews, PEP, and vaccines. You can keep it private when you share your Pillbox.',
+        'help'  => 'After possible exposure to HIV, PEP must start within 72 hours: go to a sexual health clinic, or A&E out of hours.',
+        'presets' => [
+            'prep' => ['label' => 'PrEP', 'times' => ['09:00'], 'remind' => true, 'tip' => 'Daily PrEP: about the same time every day.'],
+        ],
+        'checks' => [
+            'sti_test'   => ['label' => 'STI test', 'interval' => 365, 'tip' => 'At least yearly with new partners; every 3 months with several or new partners often, or on PrEP.'],
+            'hiv_test'   => ['label' => 'HIV test', 'interval' => 365, 'tip' => 'At least yearly if you could be at risk. Free postal kits are available in many areas.'],
+            'prep_review' => ['label' => 'PrEP review', 'interval' => 91, 'tip' => 'An HIV test every 3 months on PrEP, with STI tests and kidney tests as your clinic advises.'],
+            'prep_stock' => ['label' => 'PrEP tablets', 'track' => 'stock', 'unit' => 'tablets', 'low' => 14],
+            'vaccine'    => ['label' => 'Sexual health vaccine', 'tip' => 'e.g. hepatitis A or B, HPV, mpox or 4CMenB. Rename it and set when the next dose is due.'],
+        ],
+    ],
+    'later_life' => [
+        'title' => 'Later life and planning ahead', 'short' => 'Later life', 'icon' => '&#x1F9D3;', 'default' => false, 'appointment' => 'gp',
+        'intro' => 'Falls and what to do after one, medicines that make falls more likely, medication reviews, memory, ReSPECT, lasting power of attorney and advance decisions.',
+        'help'  => 'Call 999 if someone has fallen and is badly hurt, can\'t get up, or has hit their head and takes a blood thinner.',
+        'presets' => [],
+        'checks' => [
+            'med_review'  => ['label' => 'Medication review', 'interval' => 365, 'tip' => 'Yearly with your GP or practice pharmacist, especially if you take several medicines. Take them, or a list, with you.'],
+            'falls_check' => ['label' => 'Falls assessment', 'tip' => 'Ask your GP after 2 or more falls in a year, a fall with an injury, or if you are unsteady.'],
+            'respect'     => ['label' => 'ReSPECT form reviewed', 'interval' => 365, 'tip' => 'Look at it with your GP if your health or wishes change.'],
+            'lpa'         => ['label' => 'Lasting power of attorney registered', 'tip' => 'Health and welfare, and property and finance: register them with the Office of the Public Guardian.'],
+            'home_safety' => ['label' => 'Home safety check', 'interval' => 365, 'tip' => 'Lighting, rugs, rails, stairs, smoke alarms. Your council or fire service may do one for free.'],
+            'alarm_test'  => ['label' => 'Test personal alarm', 'interval' => 30],
+        ],
+    ],
+    'parkinsons' => [
+        'title' => "Parkinson's", 'short' => "Parkinson's", 'icon' => '&#x23F1;&#xFE0F;', 'default' => false, 'appointment' => 'specialist',
+        'intro' => "Time-critical medicines with a reminder if a dose is 30 minutes late, an on/off and dyskinesia diary, medicines to avoid, and a hospital medicines list.",
+        'help'  => "Parkinson's medicines must be taken on time, in hospital too. Never stop levodopa suddenly. Call 999 for a fall with a head injury or sudden confusion.",
+        'presets' => [],
+        'checks' => [
+            'pd_review'  => ['label' => "Parkinson's review", 'interval' => 182, 'tip' => 'With your specialist or Parkinson\'s nurse, at least every 6 to 12 months. Take your on/off diary.'],
+            'pd_card'    => ['label' => "Parkinson's medicines card", 'interval' => 365, 'tip' => "Carry a card listing your medicines and times (Parkinson's UK has one). Check it is up to date."],
+            'pd_therapy' => ['label' => 'Physio, speech or OT review', 'interval' => 365],
+        ],
+    ],
+    'transplant' => [
+        'title' => 'Transplant and anti-rejection medicines', 'short' => 'Transplant', 'icon' => '&#x1F381;', 'default' => false, 'appointment' => 'specialist',
+        'intro' => 'Tacrolimus and ciclosporin levels, same brand every time, rejection and infection signs, no live vaccines, skin checks and your 24-hour number.',
+        'help'  => 'Call your transplant unit the same day for a temperature of 38°C or above, pain over the transplant, peeing less, or not keeping your tablets down.',
+        'presets' => [],
+        'checks' => [
+            'tx_level'  => ['label' => 'Tacrolimus or ciclosporin level', 'interval' => 91, 'results' => true, 'tip' => 'A trough level: take your dose after the blood test. Often weekly at first, then every few months.'],
+            'tx_clinic' => ['label' => 'Transplant clinic', 'interval' => 91, 'tip' => 'Set it to your clinic\'s plan.'],
+            'tx_skin'   => ['label' => 'Skin check', 'interval' => 365, 'tip' => 'Yearly: anti-rejection medicines raise the risk of skin cancer.'],
+        ],
+    ],
+    'arthritis' => [
+        'title' => 'Rheumatoid and inflammatory arthritis', 'short' => 'Arthritis', 'icon' => '&#x1F9B5;', 'default' => false, 'appointment' => 'specialist',
+        'intro' => 'Methotrexate once a week with folic acid on another day, DMARD blood monitoring, a joints diary with tender and swollen counts, and biologic timing.',
+        'help'  => 'On methotrexate or other DMARDs, contact your GP or advice line the same day for a fever, sore throat, mouth ulcers or unexplained bruising.',
+        'presets' => [
+            'mtx' => ['label' => 'Methotrexate (once a week)', 'times' => ['09:00'], 'days' => 1, 'remind' => true, 'tip' => 'The same day every week. Folic acid usually on a different day.'],
+        ],
+        'checks' => [
+            'dmard_bloods' => ['label' => 'DMARD monitoring bloods', 'interval' => 84, 'results' => true, 'tip' => 'Blood count, liver and kidney tests: every 2 weeks at first, monthly for 3 months, then every 3 months once stable.'],
+            'ra_review'    => ['label' => 'Rheumatology review', 'interval' => 365],
+            'hcq_eyes'     => ['label' => 'Hydroxychloroquine eye scan', 'interval' => 365, 'tip' => 'Yearly after 5 years on it (sooner with other risks).'],
+            'biologic'     => ['label' => 'Biologic injections', 'track' => 'stock', 'unit' => 'injections', 'low' => 2, 'tip' => 'Homecare deliveries: order in good time, and keep them in the fridge.'],
+        ],
+    ],
+    'hiv' => [
+        'title' => 'HIV', 'short' => 'HIV', 'icon' => '&#x1F397;', 'default' => false, 'appointment' => 'specialist', 'hide_by_default' => true,
+        'intro' => 'Treatment taken, viral load and CD4, interactions with other medicines, clinic and injection dates. Kept private when you share, unless you choose otherwise.',
+        'help'  => 'If you miss doses, run out, or are being sick and can\'t keep tablets down, call your HIV clinic.',
+        'presets' => [],
+        'checks' => [
+            'hiv_bloods'    => ['label' => 'Viral load blood test', 'interval' => 182, 'results' => true, 'tip' => 'Every 6 to 12 months once stable, as your clinic advises.'],
+            'hiv_clinic'    => ['label' => 'HIV clinic review', 'interval' => 365],
+            'hiv_injection' => ['label' => 'Long-acting injection', 'interval' => 56, 'tip' => 'Every 2 months: within 7 days either side of the due date.'],
+            'art_stock'     => ['label' => 'HIV medicines', 'track' => 'stock', 'unit' => 'tablets', 'low' => 14],
+        ],
+    ],
+    'sickle_cell' => [
+        'title' => 'Sickle cell', 'short' => 'Sickle cell', 'icon' => '&#x1F534;', 'default' => false, 'appointment' => 'specialist',
+        'intro' => 'A pain diary, keeping warm and drinking enough, fever and chest warnings, hydroxycarbamide monitoring and a crisis care plan for A&E.',
+        'help'  => 'Go to A&E for chest pain or breathlessness, a temperature of 38°C or above, signs of a stroke, an erection lasting over 2 hours, or pain you can\'t control.',
+        'presets' => [
+            'fluids'    => ['label' => 'Drink a glass of water', 'times' => ['10:00', '13:00', '16:00', '19:00'], 'tip' => 'About 2 to 3 litres a day for adults, more in hot weather.'],
+            'penicillin' => ['label' => 'Penicillin', 'times' => ['08:00', '20:00'], 'remind' => true, 'tip' => 'Daily, to prevent infection, if prescribed.'],
+        ],
+        'checks' => [
+            'scd_review' => ['label' => 'Sickle cell annual review', 'interval' => 365],
+            'scd_bloods' => ['label' => 'Hydroxycarbamide blood count', 'interval' => 84, 'results' => true, 'tip' => 'Every 2 to 3 months once stable.'],
+            'scd_eyes'   => ['label' => 'Eye check (retinopathy)', 'interval' => 365],
+            'tcd'        => ['label' => 'Transcranial doppler scan (children)', 'interval' => 365],
+        ],
+    ],
+    'ms' => [
+        'title' => 'Multiple sclerosis', 'short' => 'MS', 'icon' => '&#x1F9E0;', 'default' => false, 'appointment' => 'specialist',
+        'intro' => 'A relapse diary, monitoring for your treatment (bloods, MRI, JCV), fatigue, bladder and mood.',
+        'help'  => 'New or worse symptoms for over 24 hours, without an infection, may be a relapse: call your MS nurse. Call 999 for sudden weakness on one side.',
+        'presets' => [],
+        'checks' => [
+            'ms_review' => ['label' => 'MS review', 'interval' => 365, 'tip' => 'At least yearly with your MS team.'],
+            'ms_mri'    => ['label' => 'MRI scan', 'interval' => 365],
+            'ms_bloods' => ['label' => 'Treatment monitoring bloods', 'interval' => 91, 'results' => true, 'tip' => 'Depends on your treatment: set it to what your team does.'],
+            'jcv'       => ['label' => 'JCV antibody test', 'interval' => 182, 'tip' => 'On natalizumab (Tysabri).'],
+        ],
+    ],
+    'stroke' => [
+        'title' => 'Stroke recovery', 'short' => 'Stroke', 'icon' => '&#x1F9D7;', 'default' => false, 'appointment' => 'gp',
+        'intro' => 'Preventing another stroke (blood pressure, statin, blood thinners), rehab goals and progress, FAST, and driving rules.',
+        'help'  => 'Think FAST: face, arms, speech, time to call 999. Get help the same day even if symptoms go away.',
+        'presets' => [
+            'rehab' => ['label' => 'Rehab exercises', 'times' => ['10:00', '16:00'], 'tip' => 'The exercises your physio or therapist gave you.'],
+        ],
+        'checks' => [
+            'stroke_review' => ['label' => 'Stroke review', 'interval' => 365, 'tip' => 'At 6 months and then yearly: blood pressure, medicines, mood and how you are managing.'],
+            'stroke_bp'     => ['label' => 'Blood pressure check', 'interval' => 91],
+            'stroke_lipids' => ['label' => 'Cholesterol test', 'interval' => 365, 'results' => true],
+        ],
+    ],
+    'dementia' => [
+        'title' => 'Dementia (for the person and their carers)', 'short' => 'Dementia', 'icon' => '&#x1FAF6;', 'default' => false, 'appointment' => 'gp',
+        'intro' => 'Routines, an "about me" sheet, power of attorney and ReSPECT, a behaviour and sleep diary, delirium warning signs, and support for carers.',
+        'help'  => 'Confusion that gets much worse over hours or days may be delirium: call the GP today or 111. If they go missing, call 999.',
+        'presets' => [
+            'meds'  => ['label' => 'Medicines', 'times' => ['08:00', '18:00'], 'remind' => true, 'tip' => 'At the same times every day.'],
+            'drink' => ['label' => 'Offer a drink', 'times' => ['10:00', '14:00', '17:00'], 'tip' => 'Dehydration makes confusion worse.'],
+        ],
+        'checks' => [
+            'dem_review'   => ['label' => 'Dementia review', 'interval' => 365, 'tip' => 'Yearly with the GP or memory service, with a medication review.'],
+            'herbert'      => ['label' => 'Herbert Protocol form updated', 'interval' => 365, 'tip' => 'Update the photo and details yearly.'],
+            'carer_assess' => ['label' => "Carer's assessment", 'tip' => 'From the council: free, and can lead to respite and support.'],
+        ],
+    ],
+    'fatigue' => [
+        'title' => 'ME/CFS and long COVID', 'short' => 'ME/CFS', 'icon' => '&#x1FAAB;', 'default' => false, 'appointment' => 'gp',
+        'intro' => 'An energy envelope and daily diary, crashes (post-exertional malaise), heart rate against a pacing limit, and a yearly review.',
+        'help'  => 'See your GP for new or worsening symptoms. Call 999 for chest pain or severe breathlessness.',
+        'presets' => [
+            'rest' => ['label' => 'Planned rest', 'times' => ['11:00', '15:00'], 'tip' => 'Rest before you need to, lying down with no screen if you can.'],
+        ],
+        'checks' => [
+            'mecfs_review' => ['label' => 'ME/CFS or long COVID review', 'interval' => 365, 'tip' => 'At least yearly, sooner if things change.'],
+        ],
+    ],
+    'pain' => [
+        'title' => 'Chronic pain and fibromyalgia', 'short' => 'Pain', 'icon' => '&#x1F525;', 'default' => false, 'appointment' => 'gp',
+        'intro' => 'A pain diary by site with triggers, your pain plan and flare plan, and reviews of opioids, gabapentin and pregabalin.',
+        'help'  => 'Call 999 or go to A&E for back pain with numbness around your bottom or genitals, or new problems with your bladder or bowels.',
+        'presets' => [
+            'stretch' => ['label' => 'Gentle movement', 'times' => ['10:00', '15:00'], 'tip' => 'A little, often: paced, not pushed.'],
+        ],
+        'checks' => [
+            'pain_review' => ['label' => 'Pain medicines review', 'interval' => 91, 'tip' => 'Every 3 months on opioids, gabapentin or pregabalin: are they still helping enough?'],
+            'pain_clinic' => ['label' => 'Pain clinic or programme'],
+        ],
+    ],
+    'gout' => [
+        'title' => 'Gout', 'short' => 'Gout', 'icon' => '&#x1F9CA;', 'default' => false, 'appointment' => 'blood_test',
+        'intro' => 'A flare diary, urate against your target, allopurinol steps, flare treatment and anti-inflammatory warnings.',
+        'help'  => 'A hot, swollen joint with a fever, or in a joint that has never had gout, needs seeing the same day.',
+        'presets' => [],
+        'checks' => [
+            'urate'       => ['label' => 'Urate blood test', 'interval' => 28, 'results' => true, 'tip' => 'Every 4 weeks or so while the dose is being increased, then yearly once at target.'],
+            'gout_review' => ['label' => 'Gout review', 'interval' => 365],
+            'flare_pack'  => ['label' => 'Flare medicine at home', 'track' => 'expiry', 'tip' => 'Keep your flare treatment at home, so you can start it straight away.'],
+        ],
+    ],
+    'endo_pcos' => [
+        'title' => 'Endometriosis and PCOS', 'short' => 'Endo and PCOS', 'icon' => '&#x1F33A;', 'default' => false, 'appointment' => 'gp', 'needs' => 'ovaries',
+        'intro' => 'Symptoms by cycle day (from your period tracking), treatments, and notes for trying for a baby.',
+        'help'  => 'Go to A&E for sudden severe pelvic pain, especially with a fever or fainting, or very heavy bleeding.',
+        'presets' => [],
+        'checks' => [
+            'gyn_review' => ['label' => 'Gynaecology review', 'interval' => 365],
+            'pcos_bp'    => ['label' => 'Blood pressure (PCOS)', 'interval' => 365],
+            'pcos_hba1c' => ['label' => 'Diabetes test (PCOS)', 'interval' => 1095, 'results' => true, 'tip' => 'HbA1c or a glucose tolerance test every 1 to 3 years.'],
+        ],
+    ],
+    'fertility' => [
+        'title' => 'Fertility treatment (IVF and IUI)', 'short' => 'Fertility', 'icon' => '&#x1F95A;', 'default' => false, 'appointment' => 'specialist', 'hide_by_default' => true,
+        'intro' => 'A cycle calendar, injections with site rotation, scans, egg collection and transfer, the two-week wait and OHSS warnings. Kept private when you share, unless you choose otherwise.',
+        'help'  => 'Call your clinic for tummy swelling or pain, sickness, breathlessness or peeing less after egg collection (OHSS).',
+        'presets' => [
+            'injection' => ['label' => 'Fertility injection', 'times' => ['19:00'], 'remind' => true, 'tip' => 'At the time the clinic gives you. Trigger injections must be at the exact time.'],
+            'folic'     => ['label' => 'Folic acid', 'times' => ['08:00'], 'tip' => '400 micrograms a day, or 5 mg if advised.'],
+        ],
+        'checks' => [
+            'ivf_meds' => ['label' => 'Fertility medicines delivered', 'tip' => 'Check the delivery against your prescription, and the fridge ones go straight in the fridge.'],
+            'sharps'   => ['label' => 'Sharps bin', 'interval' => 90],
+        ],
+    ],
+    'prostate' => [
+        'title' => "Prostate and men's health", 'short' => 'Prostate', 'icon' => '&#x1F6B9;', 'default' => false, 'appointment' => 'gp', 'needs' => 'prostate',
+        'intro' => 'PSA over time, the IPSS symptom score, and warnings for prostate medicines (dizziness, PSA halved, cataract surgery).',
+        'help'  => "Go to A&E if you can't pee at all. See your GP about blood in your pee.",
+        'presets' => [],
+        'checks' => [
+            'psa'          => ['label' => 'PSA test', 'interval' => 182, 'results' => true, 'tip' => 'As often as your GP or urology team advises.'],
+            'urology'      => ['label' => 'Urology review', 'interval' => 365],
+            'bone_density' => ['label' => 'Bone density scan', 'tip' => 'On hormone therapy for prostate cancer.'],
+        ],
+    ],
+    'liver' => [
+        'title' => 'Liver disease and hepatitis', 'short' => 'Liver', 'icon' => '&#x1F7E4;', 'default' => false, 'appointment' => 'blood_test',
+        'intro' => 'Liver tests, fibroscans, 6-monthly scans with cirrhosis, alcohol from your drinks diary, paracetamol limits, and the warning signs of bleeding and confusion.',
+        'help'  => 'Call 999 for vomiting blood, black tarry poo, or confusion with drowsiness.',
+        'presets' => [],
+        'checks' => [
+            'lfts'       => ['label' => 'Liver blood tests', 'interval' => 182, 'results' => true],
+            'fibroscan'  => ['label' => 'Fibroscan', 'interval' => 1095, 'tip' => 'Often every 3 years with fatty liver, more often with scarring.'],
+            'hcc_scan'   => ['label' => 'Liver ultrasound (cirrhosis)', 'interval' => 182, 'tip' => 'Every 6 months with cirrhosis, to find liver cancer early.'],
+            'endoscopy'  => ['label' => 'Endoscopy for varices', 'tip' => 'As your liver team advises.'],
+        ],
+    ],
+    'bladder' => [
+        'title' => 'Bladder and continence', 'short' => 'Bladder', 'icon' => '&#x1F6BD;', 'default' => false, 'appointment' => 'nurse',
+        'intro' => 'A 3-day bladder diary, pelvic floor exercises, catheter care and supplies, and water infection signs.',
+        'help'  => 'Go to A&E if you can\'t pee at all. Call 111 for a fever with back pain or new confusion. With a catheter: call if it stops draining.',
+        'presets' => [
+            'pelvic_floor' => ['label' => 'Pelvic floor exercises', 'times' => ['08:00', '13:00', '20:00'], 'tip' => '8 long squeezes (up to 10 seconds) and 8 quick ones, 3 times a day, for at least 3 months.'],
+        ],
+        'checks' => [
+            'catheter_change' => ['label' => 'Catheter change', 'interval' => 84, 'tip' => 'Set it to how often yours is changed.'],
+            'catheters'       => ['label' => 'Catheters', 'track' => 'stock', 'unit' => 'catheters', 'low' => 10],
+            'pads'            => ['label' => 'Pads or products', 'track' => 'stock', 'unit' => 'pads', 'low' => 20],
+            'continence_review' => ['label' => 'Continence review', 'interval' => 365],
+        ],
+    ],
+    'lymphoedema' => [
+        'title' => 'Lymphoedema', 'short' => 'Lymphoedema', 'icon' => '&#x1F9E6;', 'default' => false, 'appointment' => 'specialist',
+        'intro' => 'Limb measurements, compression garment replacement, daily skin care, and cellulitis with your emergency antibiotics.',
+        'help'  => 'If the area becomes red, hot, painful or more swollen, or you feel feverish, it may be cellulitis: start your emergency antibiotics or see a GP today.',
+        'presets' => [
+            'skin' => ['label' => 'Moisturise and check skin', 'times' => ['21:00'], 'tip' => 'Look for cuts, cracks and signs of infection.'],
+        ],
+        'checks' => [
+            'garment'      => ['label' => 'New compression garments', 'interval' => 182, 'tip' => 'Every 3 to 6 months, or sooner if they are loose or worn.'],
+            'lymph_review' => ['label' => 'Lymphoedema clinic review', 'interval' => 365],
+            'rescue_abx'   => ['label' => 'Emergency antibiotics at home', 'track' => 'expiry'],
+        ],
+    ],
+    'surgery' => [
+        'title' => 'Surgery and recovery', 'short' => 'Surgery', 'icon' => '&#x1FA7B;', 'default' => false, 'appointment' => 'hospital',
+        'intro' => 'A pre-op checklist (fasting, medicines that may need stopping), wound checks, a recovery diary, your fit note end and follow-up.',
+        'help'  => 'After an operation: contact your ward, GP or 111 for a red, hot or leaking wound, or a temperature of 38°C or above. Call 999 for chest pain or sudden breathlessness.',
+        'presets' => [
+            'walk' => ['label' => 'Short walk', 'times' => ['10:00', '14:00', '18:00'], 'tip' => 'A little more each day: it helps prevent clots and chest infections.'],
+        ],
+        'checks' => [
+            'preop'     => ['label' => 'Pre-op assessment'],
+            'fit_note'  => ['label' => 'Fit note ends', 'tip' => 'Set the end date, so you can ask for another in time.'],
+            'stitches'  => ['label' => 'Stitches or clips out'],
+            'follow_up' => ['label' => 'Follow-up appointment'],
+        ],
+    ],
+    'travel_health' => [
+        'title' => 'Travel health', 'short' => 'Travel health', 'icon' => '&#x2708;&#xFE0F;', 'default' => false, 'appointment' => 'pharmacy',
+        'intro' => 'For each trip in travel mode: vaccines, malaria tablets with their dates, letters for controlled drugs, insurance and your GHIC.',
+        'help'  => 'A fever during or after visiting a malaria area needs a malaria test the same day.',
+        'presets' => [],
+        'checks' => [
+            'ghic'        => ['label' => 'GHIC or EHIC', 'track' => 'expiry', 'tip' => 'Free from nhs.uk. Beware websites that charge.'],
+            'insurance'   => ['label' => 'Travel insurance renewal', 'interval' => 365],
+            'travel_jabs' => ['label' => 'Travel clinic appointment', 'tip' => 'Ideally 6 to 8 weeks before you go.'],
+        ],
+    ],
+    'child' => [
+        'title' => 'Caring for a child', 'short' => 'Children', 'icon' => '&#x1F9F8;', 'default' => false, 'appointment' => 'gp',
+        'intro' => 'Each child\'s immunisations from their date of birth, growth, a temperature and medicine diary with paracetamol and ibuprofen dose counts, and school health plans.',
+        'help'  => 'Call 999 if a child is struggling to breathe, floppy, hard to wake, having a fit, or has a rash that doesn\'t fade under a glass.',
+        'presets' => [],
+        'checks' => [
+            'school_plan' => ['label' => 'School health plan reviewed', 'interval' => 365, 'tip' => 'Each school year: asthma, allergy, epilepsy or diabetes plans.'],
+            'school_meds' => ['label' => 'Medicines kept at school', 'track' => 'expiry', 'tip' => 'Inhalers, adrenaline pens and others: check the dates.'],
+            'child_flu'   => ['label' => 'Children\'s flu vaccine', 'interval' => 365, 'tip' => 'A nasal spray each autumn, from age 2 to Year 11.'],
+            'dental'      => ['label' => 'Child dental check-up', 'interval' => 182],
+        ],
+    ],
     'neuro' => [
         'title' => 'ADHD and autism', 'short' => 'ADHD and autism', 'icon' => '&#x1F9E9;', 'default' => false, 'appointment' => 'mental_health',
         'intro' => 'No diagnosis needed. Waiting lists, assessment prep, a communication passport, medication reviews, and energy and sensory notes if you want them.',
@@ -527,6 +923,69 @@ function care_area_fits(array $user, string $key): bool
 function care_categories_for(array $user): array
 {
     return array_filter(care_categories(), fn ($k) => care_area_fits($user, $k), ARRAY_FILTER_USE_KEY);
+}
+
+// The Care categories in groups, for choosing them (Account, first-time setup), each with the question first-time
+// setup asks. Any not listed go under "Other".
+const CARE_GROUPS = [
+    'Everyday health' => ['Which everyday things would you like help keeping on top of?',
+        ['dental', 'eyes', 'hearing', 'sleep', 'activity', 'feet', 'skin', 'mobility']],
+    'Check-ups and practical things' => ['Would reminders for check-ups, prescriptions or emergencies help?',
+        ['screening', 'vaccinations', 'bloods', 'prescriptions', 'privatehealth', 'emergency', 'sharps', 'travel_health']],
+    'Sexual and reproductive health' => ['Anything to do with periods, pregnancy, fertility, sexual health or hormones?',
+        ['womens', 'menopause', 'pregnancy', 'pathway', 'endo_pcos', 'fertility', 'sexual_health', 'prostate', 'gender']],
+    'Heart, blood and hormones' => ['Do you have a heart, blood pressure, diabetes, thyroid or other hormone condition?',
+        ['bp', 'heart', 'diabetes', 'thyroid', 'adrenal', 'glp1', 'sickle_cell']],
+    'Brain, nerves and energy' => ['Do you live with a condition affecting the brain, nerves or energy?',
+        ['neuro', 'migraine', 'epilepsy', 'parkinsons', 'ms', 'stroke', 'dementia', 'fatigue']],
+    'Lungs, bones, joints and pain' => ['Do you have a breathing, allergy, bone, joint or pain condition?',
+        ['respiratory', 'allergies', 'bone', 'arthritis', 'gout', 'pain']],
+    'Kidneys, liver, gut and bladder' => ['Do you have a kidney, liver, bowel or bladder condition?',
+        ['kidney', 'liver', 'bowel', 'bladder']],
+    'Treatment and recovery' => ['Are you having treatment or recovering from something, or trying to stop smoking or drinking?',
+        ['cancer', 'transplant', 'hiv', 'lymphoedema', 'surgery', 'quit']],
+    'Life stages and caring' => ['Do you look after a child, or want to plan for later life?',
+        ['child', 'later_life']],
+];
+
+/** The categories someone can switch on, grouped: [group => [question, [key => area]]], in CARE_GROUPS order. */
+function care_categories_grouped(array $user): array
+{
+    $left = care_categories_for($user);
+    $out = [];
+    foreach (CARE_GROUPS as $group => [$question, $keys]) {
+        foreach ($keys as $k) {
+            if (isset($left[$k])) {
+                $out[$group] ??= [$question, []];
+                $out[$group][1][$k] = $left[$k];
+                unset($left[$k]);
+            }
+        }
+    }
+    if ($left) {
+        $out['Other'] = ['Anything else?', $left];
+    }
+    return $out;
+}
+
+/**
+ * The tick boxes for choosing Care categories, in sections that fold. A section is open when something in it is on.
+ * $ask: first-time setup, where each section is headed with its question instead of its name.
+ */
+function care_category_picker(array $user, array $chosen, bool $ask = false): void
+{
+    foreach (care_categories_grouped($user) as $group => [$question, $areas]):
+        $on = count(array_intersect(array_keys($areas), $chosen)); ?>
+    <details class="care-group"<?= $on ? ' open' : '' ?>>
+        <summary class="care-group-head"><span><?= h($ask ? $question : $group) ?></span>
+            <span class="muted small" data-group-count><?= $on ? $on . ' on' : ($ask ? 'Tap to choose' : count($areas) . ' categories') ?></span></summary>
+        <div class="checks">
+            <?php foreach ($areas as $key => $area): ?>
+            <label class="check"><input type="checkbox" name="care_areas[]" value="<?= h($key) ?>"<?= checked(in_array($key, $chosen, true)) ?>> <?= $area['icon'] ?> <?= h($area['title']) ?></label>
+            <?php endforeach; ?>
+        </div>
+    </details>
+    <?php endforeach;
 }
 
 /** Areas whose routines and checks go on Today and in the calendar feed: Care categories, plus Mind's habits. */

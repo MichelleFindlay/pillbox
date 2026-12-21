@@ -46,10 +46,15 @@ if (is_post()) {
             flash('success', $med['name'] . ' stopped. Its history is kept for your reports.');
             break;
         case 'restore':
-            q("UPDATE medications SET is_active = 1, end_date = NULL, course = 'ongoing' WHERE id = ?", [$med['id']]);
-            record_med_change($uid, (int) $med['id'], $todayYmd, 'restarted', 'Restarted');
-            flash('success', $med['name'] . ' restarted.');
-            break;
+            // Restart with the dose times it had when it stopped (from today), so it's back on Today in one tap.
+            $restored = transaction(function () use ($med, $todayYmd) {
+                q("UPDATE medications SET is_active = 1, end_date = NULL, course = 'ongoing' WHERE id = ?", [$med['id']]);
+                return $med['as_needed'] ? [] : restart_schedules((int) $med['id'], $todayYmd);
+            });
+            $regimen = $med['as_needed'] ? 'as needed' : medication_regimen($med, current_schedules((int) $med['id'], $todayYmd), false);
+            record_med_change($uid, (int) $med['id'], $todayYmd, 'restarted', 'Restarted: ' . trim(($med['strength'] ?? '') . ' ' . $regimen));
+            flash('success', $med['name'] . ' restarted: ' . $regimen . ($restored ? ', as before' : '') . '. Edit it if your dose has changed.');
+            redirect('medications.php#med-' . (int) $med['id']);
         case 'restock':
             // Prescription collected (add to stock) or a recount (set the exact number).
             $kind = post('kind') === 'recount' ? 'recount' : 'collected';
@@ -142,6 +147,7 @@ render_header('Medications', 'meds');
         </form>
     </div>
     <span class="inline-actions">
+        <a class="btn" href="<?= h(url('repeats.php')) ?>">Repeats</a>
         <a class="btn" href="<?= h(url('travel.php')) ?>">&#9992; Travel</a>
         <a class="btn" href="<?= h(url('medication_edit.php?supplement=1')) ?>">+ Add supplement</a>
         <a class="btn btn-primary" href="<?= h(url('medication_edit.php')) ?>">+ Add medication</a>

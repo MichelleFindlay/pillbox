@@ -52,7 +52,7 @@ switch (post('action')) {
             not_found();
         }
         $slotUtc = $slot->format('Y-m-d H:i:s');
-        $takenAt = post('at') === 'scheduled' ? $slotUtc : utc_now();
+        $takenAt = post('at') === 'scheduled' ? $slotUtc : (offline_time() ?? utc_now()); // offline_time: logged with no signal, sent later
         // "Took it at 9:00, logging now": that time on the dose's own day (never in the future).
         if (preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', post('taken_time'))) {
             $at = local_to_utc(local_time($slotUtc, 'Y-m-d') . ' ' . post('taken_time'));
@@ -105,7 +105,8 @@ switch (post('action')) {
         if ($amount <= 0 || $amount > 10000) {
             $amount = (float) ($med['prn_dose_amount'] ?? 1);
         }
-        $tooSoon($med, utc_now(), null, $_POST);
+        $prnAt = offline_time() ?? utc_now();
+        $tooSoon($med, $prnAt, null, $_POST);
         // The daily maximum for an as-needed medicine (today, in the person's own time).
         if (!$overridden && $med['prn_max_daily'] !== null) {
             $dayStart = local_today()->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
@@ -115,10 +116,10 @@ switch (post('action')) {
                     . dose_label($used, $med['dose_unit']) . ' logged today). Check with a doctor or pharmacist before taking more.', $_POST);
             }
         }
-        transaction(function () use ($med, $amount, $uid) {
+        transaction(function () use ($med, $amount, $uid, $prnAt) {
             q(
                 "INSERT INTO dose_logs (user_id, medication_id, status, amount, taken_at, notes) VALUES (?, ?, 'taken', ?, ?, ?)",
-                [$uid, $med['id'], $amount, utc_now(), mb_substr(post('notes'), 0, 255) ?: null]
+                [$uid, $med['id'], $amount, $prnAt, mb_substr(post('notes'), 0, 255) ?: null]
             );
             adjust_stock((int) $med['id'], -$amount);
         });
@@ -136,7 +137,10 @@ switch (post('action')) {
             }
             q('DELETE FROM dose_logs WHERE id = ?', [$log['id']]);
         });
-        flash('success', 'Dose record removed.');
+        // Undo puts the record back, and takes the stock off again.
+        $medName = (string) q('SELECT name FROM medications WHERE id = ?', [$log['medication_id']])->fetchColumn();
+        undo_keep($uid, 'Dose record (' . $medName . ', ' . local_time($log['taken_at'], 'j M H:i') . ')', [['dose_logs', $log]],
+            $log['status'] === 'taken' ? [[(int) $log['medication_id'], -(float) $log['amount']]] : []);
         break;
 
     default:

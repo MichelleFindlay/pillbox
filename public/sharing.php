@@ -15,7 +15,13 @@ if (is_post()) {
     require_post();
     $shareId = (int) post('share_id');
     $until = post('expires_on') === '' ? null : parse_date(post('expires_on'));
-    if (post('expires_on') !== '' && (!$until || $until < $myToday)) {
+    // "For a week" and the other quick lengths: the last day it works (today counts as day 1).
+    if (in_array(post('for'), ['1', '3', '7', '14', '30'], true)) {
+        $until = $myToday->modify('+' . ((int) post('for') - 1) . ' days');
+    } elseif (post('for') === 'always') {
+        $until = null;
+    }
+    if (post('for') === '' && post('expires_on') !== '' && (!$until || $until < $myToday)) {
         flash('error', 'The end date must be today or later, or leave it empty.');
         redirect('sharing.php');
     }
@@ -49,6 +55,15 @@ if (is_post()) {
             $perms = share_permissions_from_post();
             q('UPDATE data_shares SET permissions = ?, expires_on = ? WHERE id = ? AND owner_id = ?', [json_encode($perms), $until?->format('Y-m-d'), $shareId, $myId]);
             flash('success', 'Access updated.');
+            redirect('sharing.php#share-' . $shareId);
+        case 'extend': // another week from the end date (or from today, if it has ended)
+            $share = q('SELECT * FROM data_shares WHERE id = ? AND owner_id = ?', [$shareId, $myId])->fetch();
+            if ($share && $share['expires_on']) {
+                $from = max(new DateTimeImmutable($share['expires_on'], home_tz($me)), $myToday->modify('-1 day'));
+                $new = $from->modify('+7 days');
+                q('UPDATE data_shares SET expires_on = ? WHERE id = ?', [$new->format('Y-m-d'), $share['id']]);
+                flash('success', 'Access now ends after ' . $new->format('l j F') . '.');
+            }
             redirect('sharing.php#share-' . $shareId);
         case 'revoke':
         case 'leave':
@@ -98,10 +113,10 @@ function share_fields(array $perms, ?string $expires, string $prefix): void
                         <?php endforeach; ?>
                     </div>
                     <?php if ($key === 'care'): ?>
-                    <details class="q-edit"<?= $perms['care_hidden'] ? ' open' : '' ?>><summary class="small">Keep some Care categories private</summary>
+                    <details class="q-edit"<?= array_diff($perms['care_hidden'], share_private_by_default()) ? ' open' : '' ?>><summary class="small">Keep some Care categories private</summary>
                         <div class="checks small">
                             <?php foreach (care_categories() as $area => $a): ?>
-                            <label class="check"><input type="checkbox" name="care_hidden[]" value="<?= h($area) ?>"<?= checked(in_array($area, $perms['care_hidden'], true)) ?>> <?= $a['icon'] ?> <?= h($a['title']) ?></label>
+                            <label class="check"><input type="checkbox" name="care_hidden[]" value="<?= h($area) ?>"<?= checked(in_array($area, $perms['care_hidden'], true)) ?>> <?= $a['icon'] ?> <?= h($a['title']) ?><?= !empty($a['hide_by_default']) ? ' <span class="muted">(private unless you untick it)</span>' : '' ?></label>
                             <?php endforeach; ?>
                         </div>
                     </details>
@@ -114,8 +129,17 @@ function share_fields(array $perms, ?string $expires, string $prefix): void
         </tbody>
     </table>
     </div>
-    <label class="narrow"><span>Until <span class="muted small">(optional: access ends after this date)</span></span>
-        <input type="date" name="expires_on" min="<?= h(local_today()->format('Y-m-d')) ?>" value="<?= h($expires ?? '') ?>"></label>
+    <div class="grid-2">
+        <label><span>For how long</span>
+            <select name="for">
+                <option value="">Until the date below<?= $expires ? '' : ' (or until I stop it)' ?></option>
+                <option value="always">Until I stop it</option>
+                <option value="1">Today only</option><option value="3">3 days</option><option value="7">A week</option><option value="14">2 weeks</option><option value="30">30 days</option>
+            </select></label>
+        <label><span>Until <span class="muted small">(access ends after this date)</span></span>
+            <input type="date" name="expires_on" min="<?= h(local_today()->format('Y-m-d')) ?>" value="<?= h($expires ?? '') ?>"></label>
+    </div>
+    <p class="muted small">Handy for respite care or a friend helping out for a while: access ends by itself, and you can extend it.</p>
     <?php
 }
 
@@ -158,10 +182,15 @@ render_header('Sharing', 'sharing');
         <li class="care-task" id="share-<?= (int) $s['id'] ?>">
             <div class="logline"><span><strong><?= h($s['display_name']) ?></strong> <span class="muted small"><?= h($s['username'] ?: $s['email']) ?></span>
                 <?= $ended($s) ? '<span class="badge badge-skipped">Ended ' . h(date('j M', strtotime($s['expires_on']))) . '</span>' : ($s['expires_on'] ? '<span class="badge badge-upcoming">Until ' . h(date('j M Y', strtotime($s['expires_on']))) . '</span>' : '') ?>
-                <br><span class="small"><?= h(share_summary($p)) ?><?= $p['care_hidden'] ? ' (not ' . h(implode(', ', array_map(fn ($a) => CARE_AREAS[$a]['title'], $p['care_hidden']))) . ')' : '' ?><?= $p['journal'] ? ' · journal included' : '' ?></span>
+                <br><span class="small"><?= h(share_summary($p)) ?><?= ($chosen = array_diff($p['care_hidden'], share_private_by_default())) ? ' (not ' . h(implode(', ', array_map(fn ($a) => CARE_AREAS[$a]['title'], $chosen))) . ')' : '' ?><?= $p['journal'] ? ' · journal included' : '' ?></span>
                 <span class="muted small">&middot; <?= $s['last_used_at'] ? 'last looked ' . h(local_time($s['last_used_at'], 'j M, H:i')) : 'not opened yet' ?></span></span>
+                <span class="inline-actions">
+                <?php if ($s['expires_on']): ?>
+                <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="extend"><input type="hidden" name="share_id" value="<?= (int) $s['id'] ?>">
+                    <button class="btn btn-small" type="submit"><?= $ended($s) ? 'Give another week' : 'Extend a week' ?></button></form>
+                <?php endif; ?>
                 <form method="post" data-confirm="Stop sharing with <?= h($s['display_name']) ?>?"><?= csrf_field() ?><input type="hidden" name="action" value="revoke"><input type="hidden" name="share_id" value="<?= (int) $s['id'] ?>">
-                    <button class="btn btn-small btn-danger" type="submit">Stop sharing</button></form></div>
+                    <button class="btn btn-small btn-danger" type="submit">Stop sharing</button></form></span></div>
             <details class="q-edit"><summary>Change what they can do</summary>
                 <form method="post" class="stack"><?= csrf_field() ?><input type="hidden" name="action" value="update"><input type="hidden" name="share_id" value="<?= (int) $s['id'] ?>">
                     <?php share_fields($p, $s['expires_on'], 'share-' . $s['id']); ?>
