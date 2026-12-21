@@ -65,6 +65,8 @@ if ($argc >= 4) {
     [, $osFile, $osSig, $osPub] = $argv;
     $osKey = (string) base64_decode($osPub, true);
     check(release_signature_valid($osFile, (string) file_get_contents($osSig), $osKey), 'it is accepted');
+    $size = filesize($osSig);
+    check($size >= 1000 && $size <= 1024, "the .sig is padded to between 1000 and 1024 bytes, which 1.3.5 and 1.3.6 need ($size)");
     file_put_contents($changed, (string) file_get_contents($osFile) . "\n");
     check(!release_signature_valid($changed, (string) file_get_contents($osSig), $osKey), 'and refused once the file changes');
 }

@@ -33,7 +33,9 @@ code_public_key() {
     sed -n "s/^const RELEASE_PUBLIC_KEY = '\([A-Za-z0-9+\/=]*\)';.*/\1/p" <<<"$src"
 }
 
-# sign FILE: writes FILE.sig (the base64 Ed25519 signature, one line).
+# sign FILE: writes FILE.sig (the base64 Ed25519 signature, one line), padded with newlines to 1010 bytes:
+# the updater in 1.3.5 and 1.3.6 refuses a download under 1000 bytes (verifying ignores the newlines).
+SIG_PAD_BYTES=1010
 sign() {
     local file="$1" d
     [[ -f "$file" ]] || die "No such file: $file"
@@ -41,6 +43,7 @@ sign() {
     d="$(mktemp -d)"
     if ! openssl pkeyutl -sign -inkey "$KEY" -rawin -in "$file" -out "$d/sig.bin"; then rm -rf "$d"; die "Signing failed."; fi
     { base64 <"$d/sig.bin" | tr -d '\n'; echo; } >"$file.sig"
+    head -c $((SIG_PAD_BYTES - $(wc -c <"$file.sig"))) /dev/zero | tr '\0' '\n' >>"$file.sig"
     rm -rf "$d"
     echo "Signed: $file.sig"
 }
