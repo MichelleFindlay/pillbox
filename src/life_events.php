@@ -320,7 +320,7 @@ function child_doses(int $uid, string $who, ?string $beforeUtc = null): array
     $from = gmdate('Y-m-d H:i:s', strtotime(($beforeUtc ?? utc_now()) . ' UTC') - 86400);
     foreach (care_events($uid, 'child', 'fever', $from, 100) as $e) {
         $med = $e['details']['medicine'] ?? null;
-        if (isset($out[$med]) && mb_strtolower(trim((string) ($e['details']['who'] ?? ''))) === mb_strtolower(trim($who)) && ($beforeUtc === null || $e['happened_at'] <= $beforeUtc)) {
+        if (is_string($med) && isset($out[$med]) && mb_strtolower(trim((string) ($e['details']['who'] ?? ''))) === mb_strtolower(trim($who)) && ($beforeUtc === null || $e['happened_at'] <= $beforeUtc)) {
             $out[$med][] = $e['happened_at'];
         }
     }
@@ -431,7 +431,7 @@ function child_sections(array $user, DateTimeImmutable $today): void
         <ul class="plain small">
             <?php if (!empty($c['conditions']) || !empty($c['allergies'])): ?><li><?= !empty($c['conditions']) ? h($c['conditions']) : '' ?><?= !empty($c['allergies']) ? (!empty($c['conditions']) ? ' · ' : '') . 'Allergies: ' . h($c['allergies']) : '' ?></li><?php endif; ?>
             <?php if ($last): ?><li>Last measured <?= h(local_time($last['happened_at'], 'j M Y')) ?>: <?= h(condition_event_text('child', $last)) ?></li><?php endif; ?>
-            <?php if ($doses['paracetamol'] || $doses['ibuprofen']): ?><li>Last 24 hours: <?= count($doses['paracetamol']) ?> of 4 paracetamol doses<?= $doses['paracetamol'] ? ' (last at ' . h(local_time($doses['paracetamol'][0], 'H:i')) . ')' : '' ?>, <?= count($doses['ibuprofen']) ?> of 3 ibuprofen doses<?= $doses['ibuprofen'] ? ' (last at ' . h(local_time($doses['ibuprofen'][0], 'H:i')) . ')' : '' ?>.</li><?php endif; ?>
+            <li>Last 24 hours: <?= count($doses['paracetamol']) ?> of 4 paracetamol doses<?= $doses['paracetamol'] ? ' (last at ' . h(local_time($doses['paracetamol'][0], 'H:i')) . ')' : '' ?>, <?= count($doses['ibuprofen']) ?> of 3 ibuprofen doses<?= $doses['ibuprofen'] ? ' (last at ' . h(local_time($doses['ibuprofen'][0], 'H:i')) . ')' : '' ?>.</li>
             <?php if (!empty($c['school_plan'])): ?><li>School plan<?= !empty($c['school']) ? ' (' . h($c['school']) . ')' : '' ?>: <?= nl2br(h($c['school_plan'])) ?></li><?php endif; ?>
         </ul>
         <?php if ($plan): ?>

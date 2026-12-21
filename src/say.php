@@ -155,7 +155,8 @@ function say_interpret(array $user, string $text, DateTimeImmutable $now): ?arra
     if (share_can('care', 'edit')) {
         $areas = user_care_areas($user);
         foreach (CONDITION_EVENTS as $area => $kinds) {
-            if (!in_array($area, $areas, true) || !share_area_allowed($area)) {
+            // Caring for a child: its entries need to say which child, and "weight" there is the child's, not yours.
+            if ($area === 'child' || !in_array($area, $areas, true) || !share_area_allowed($area)) {
                 continue;
             }
             foreach ($kinds as $kind => $spec) {
