@@ -31,6 +31,10 @@ Doses that weren't logged show as **Not logged**. Yesterday's are listed separat
 
 **As needed** medicines (like painkillers) have their own section: enter the amount and press **Log dose**. If you reach the daily maximum, Pillbox checks before logging more.
 
+### Running late, and finished parts of the day
+
+A dose more than an hour past its time that hasn't been logged (30 minutes for a [time-critical medicine](medicines.md#time-critical-medicines)) moves to **Running late** at the top, in amber, with how late it is. **Take now** logs it now; **Took it earlier…** logs it with the time you took it. When every dose in a part of the day is logged, that part folds into one line ("Morning ✓ all logged"); tap it to see them, or to undo one.
+
 ## Notices
 
 You may see notices for:
@@ -51,6 +55,18 @@ You may see notices for:
 ## Quick log
 
 If you use Epilepsy, Weight-loss injections, Heart, Cancer treatment, Adrenal insufficiency, Stopping smoking and alcohol, Bowel or Later life, **Quick log** lets you log the usual entry straight from Today, without opening the category. **Same again** logs another entry like your last one.
+
+## Say it
+
+The **Say it** box at the top of Today takes a short phrase, typed or said with your phone keyboard's microphone, and works out what to log:
+
+- readings: "weight 84.2", "bp 132 over 84 pulse 70", "glucose 6.4 before meal", "temp 37.9"
+- Care diaries: "seizure 2 minutes asleep", "drink 3 units", "fall at 7"
+- medicines: "took lamotrigine", "skip metformin", "paracetamol 2 at 9"
+
+It shows what it understood, such as "Epilepsy: seizure, How long: 2 minutes, While asleep, Now", and saves only when you press **Save**. If it's not quite right, **Fill it in myself** opens the usual form. "At 9", "yesterday" and "last night" set the time. Dose phrases pick the dose not yet logged nearest to that time. The usual checks still apply, such as the minimum time between doses.
+
+Pillbox doesn't listen through your microphone itself: your keyboard turns speech into text, the same as in a text message.
 
 ## Your week
 

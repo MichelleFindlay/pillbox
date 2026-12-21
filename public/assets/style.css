@@ -168,6 +168,16 @@ fieldset { border: 0; padding: 0; margin: 0 0 .75rem; min-width: 0; }
 legend { font-weight: 600; margin-bottom: .4rem; padding: 0; }
 label.check { display: flex; align-items: center; gap: .6rem; font-weight: 400; }
 .checks { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-bottom: 1rem; }
+.care-group { border-top: 1px solid var(--border); padding: .55rem 0; }
+.care-group:first-of-type { border-top: 0; }
+.care-group-head { font-weight: 600; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; list-style: none; }
+.care-group-head::-webkit-details-marker { display: none; }
+.care-group-head::before { content: "▸"; color: var(--text-2); transition: transform .15s; }
+.care-group[open] > .care-group-head::before { transform: rotate(90deg); }
+.care-group-head > span:first-child { flex: 1; }
+.care-group[open] > .checks { margin-top: .6rem; }
+.care-group .checks { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-items: start; }
+.care-group .check { align-items: flex-start; }
 .radios { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
 .form-actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem .75rem; }
@@ -1548,3 +1558,32 @@ h1 .help-q { width: 1.5rem; height: 1.5rem; font-size: .9rem; }
 .snooze-form { margin-top: .25rem; }
 .planner-month { break-inside: avoid; }
 .undo-row form { margin: 0; }
+
+/* "Say it" */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.say-box { flex-wrap: nowrap; margin: 0; }
+.say-box .grow { flex: 1 1 auto; margin: 0; }
+.say-box input { width: 100%; }
+.say-card { padding-top: .6rem; padding-bottom: .6rem; }
+
+/* Today: running-late doses, and parts of the day with everything logged */
+.dose-block-late { border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: var(--warn-bg); border-radius: 10px; padding: .6rem .8rem; }
+.dose-block-late h3 { color: var(--warn); }
+.dose-block-done > summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; cursor: pointer; padding: .35rem 0; list-style: none; }
+.dose-block-done > summary::-webkit-details-marker { display: none; }
+.dose-block-done > summary::before { content: '\25B8'; margin-right: .4rem; color: var(--text-2); }
+.dose-block-done[open] > summary::before { content: '\25BE'; }
+.dose-block-done-label { flex: 1 1 auto; }
+
+/* Lightbox (What's new) */
+dialog.lightbox { width: min(40rem, calc(100% - 2rem)); max-height: calc(100vh - 3rem); overflow: auto; padding: 1.5rem 1.5rem 1rem;
+  border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: inherit; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+dialog.lightbox[open]:not(:modal) { position: fixed; inset: 1.5rem 0 auto; margin: 0 auto; z-index: 50; }
+dialog.lightbox::backdrop { background: rgba(0, 0, 0, .55); }
+dialog.lightbox h2 { margin: 0 2.5rem .75rem 0; }
+.lightbox-sub { font-size: 1rem; margin: 1rem 0 .35rem; }
+.whats-new-list { margin: 0; padding-left: 1.1rem; }
+.whats-new-list li { margin-bottom: .35rem; }
+.lightbox-close-form { position: absolute; top: .6rem; right: .6rem; margin: 0; }
+.lightbox-close { width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; background: transparent; color: var(--text-2); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.lightbox-close:hover, .lightbox-close:focus-visible { background: var(--border); color: inherit; }

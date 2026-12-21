@@ -210,6 +210,49 @@ $conditionForms = [
     'sexual_health' => [['action' => 'sh_profile', 'prep' => 'event', 'vaccines' => ['hep_b', 'mpox']]],
     'later_life' => [['action' => 'll_profile', 'respect' => 'have', 'lpa_health' => 'registered', 'alarm' => '1'],
         ['action' => 'll_event', 'kind' => 'fall', 'where' => 'stairs', 'injured' => '1', 'cause' => ['trip']], ['action' => 'll_event', 'kind' => 'memory', 'what' => ['recent', 'noticed']]],
+    'parkinsons' => [['action' => 'pd_profile', 'nurse_phone' => '0300 000 0001', 'device' => 'none', 'card' => '1'],
+        ['action' => 'pd_event', 'kind' => 'state', 'state' => 'off', 'symptoms' => ['freezing', 'tremor']]],
+    'transplant' => [['action' => 'tx_profile', 'organ' => 'kidney', 'unit_phone' => '0300 000 0002', 'level_time' => '12h', 'brand' => 'Adoport'],
+        ['action' => 'tx_event', 'kind' => 'symptom', 'signs' => ['fever', 'tender'], 'temp' => '38.4']],
+    'arthritis' => [['action' => 'ra_profile', 'condition' => 'ra', 'mtx_day' => '1', 'advice_line' => '0300 000 0003'],
+        ['action' => 'ra_event', 'kind' => 'flare', 'tender' => '6', 'swollen' => '3', 'stiff' => '45', 'pain' => '5', 'flare' => '1']],
+    'hiv' => [['action' => 'hiv_profile', 'clinic' => 'Smoke clinic', 'injections' => '1'], ['action' => 'hiv_event', 'kind' => 'missed', 'why' => 'forgot']],
+    'sickle_cell' => [['action' => 'scd_profile', 'type' => 'ss', 'care_plan' => '1', 'pain_plan' => 'Morphine within 30 minutes'],
+        ['action' => 'scd_event', 'kind' => 'crisis', 'pain' => '8', 'where' => ['back', 'legs'], 'treated' => 'home', 'triggers' => ['cold'], 'fever' => '1']],
+    'ms' => [['action' => 'ms_profile', 'type' => 'rrms', 'dmt' => 'Ocrevus', 'next_mri' => $ago(10)],
+        ['action' => 'ms_event', 'kind' => 'relapse', 'symptoms' => ['vision'], 'impact' => 'moderate', 'over24' => '1'],
+        ['action' => 'ms_event', 'kind' => 'day', 'fatigue' => '7', 'urgency' => 'some', 'night' => '2']],
+    'stroke' => [['action' => 'stroke_profile', 'date' => $ago(20), 'type' => 'ischaemic', 'af' => '1', 'goals' => 'Walk to the shop'],
+        ['action' => 'stroke_event', 'kind' => 'progress', 'goal' => 'Walk to the shop', 'progress' => 'better', 'minutes' => '20']],
+    'dementia' => [['action' => 'dem_profile', 'call_me' => 'Jean', 'about' => 'Was a teacher', 'herbert' => '1'],
+        ['action' => 'dem_event', 'kind' => 'behaviour', 'what' => ['confused', 'sundowning'], 'trigger' => ['toilet'], 'sudden' => '1'],
+        ['action' => 'dem_event', 'kind' => 'sleep', 'hours' => '5', 'woke' => '3']],
+    'fatigue' => [['action' => 'mecfs_profile', 'condition' => 'mecfs', 'resting_hr' => '70'], ['action' => 'mecfs_event', 'kind' => 'day', 'activity' => 'more', 'symptoms' => '6', 'pem' => '1']],
+    'pain' => [['action' => 'pain_profile', 'condition' => 'fibromyalgia', 'sites' => ['lower_back'], 'plan' => 'Heat pad and pacing'],
+        ['action' => 'pain_event', 'kind' => 'pain', 'score' => '7', 'sites' => ['lower_back', 'hips'], 'triggers' => ['sleep'], 'flare' => '1']],
+    'gout' => [['action' => 'gout_profile', 'target' => '300', 'tophi' => '1'], ['action' => 'gout_event', 'kind' => 'flare', 'joints' => ['big_toe'], 'pain' => '9', 'treated' => 'colchicine', 'days' => '4']],
+    'endo_pcos' => [['action' => 'endo_profile', 'conditions' => ['endo', 'pcos'], 'trying' => '1'],
+        ['action' => 'endo_event', 'kind' => 'day', 'pain' => '6', 'bleeding' => 'heavy', 'symptoms' => ['pelvic', 'period']]],
+    'fertility' => [['action' => 'ivf_profile', 'treatment' => 'ivf', 'clinic_phone' => '0300 000 0004', 'cycle_start' => $ago(12), 'transfer' => $ago(3), 'test_date' => date('Y-m-d', time() + 6 * 86400)],
+        ['action' => 'ivf_event', 'kind' => 'injection', 'medicine' => 'Menopur', 'dose' => '150 IU', 'site' => 'tummy_l'],
+        ['action' => 'ivf_event', 'kind' => 'scan', 'follicles' => '12', 'lead' => '18.5', 'lining' => '9.2'],
+        ['action' => 'ivf_event', 'kind' => 'symptom', 'signs' => ['bloated', 'pain']]],
+    'prostate' => [['action' => 'prost_profile', 'conditions' => ['bph'], 'psa_every' => '6'],
+        ['action' => 'prost_event', 'kind' => 'ipss', 'q1' => '2', 'q2' => '3', 'q3' => '1', 'q4' => '2', 'q5' => '3', 'q6' => '1', 'q7' => '2', 'qol' => '3']],
+    'liver' => [['action' => 'liver_profile', 'conditions' => ['cirrhosis'], 'fibroscan_kpa' => '14.2', 'fibroscan_on' => $ago(100), 'varices' => '1'],
+        ['action' => 'liver_event', 'kind' => 'day', 'stools' => '1', 'confusion' => 'slight', 'swelling' => '1']],
+    'bladder' => [['action' => 'bladder_profile', 'problems' => ['urge', 'night'], 'catheter' => 'none'],
+        ['action' => 'bladder_event', 'kind' => 'wee', 'ml' => '250', 'urgency' => '2', 'leak' => 'drops'], ['action' => 'bladder_event', 'kind' => 'drink', 'ml' => '300', 'type' => 'tea_coffee']],
+    'lymphoedema' => [['action' => 'lymph_profile', 'limb' => 'arm_l', 'cause' => 'cancer', 'garment_on' => $ago(220), 'rescue_pack' => '1'],
+        ['action' => 'lymph_event', 'kind' => 'measure', 'a1' => '18', 'a2' => '24', 'a3' => '28', 'a4' => '31', 'u1' => '16', 'u2' => '22', 'u3' => '26', 'u4' => '29'],
+        ['action' => 'lymph_event', 'kind' => 'cellulitis', 'signs' => ['red', 'hot']]],
+    'surgery' => [['action' => 'surg_profile', 'operation' => 'Knee replacement', 'date' => $ago(5), 'ward_phone' => '0300 000 0005', 'ready' => ['preop', 'meds'], 'fit_note_to' => date('Y-m-d', time() + 3 * 86400)],
+        ['action' => 'surg_event', 'kind' => 'wound', 'signs' => ['red'], 'temp' => '37.2'], ['action' => 'surg_event', 'kind' => 'day', 'pain' => '4', 'walking' => '15', 'eating' => 'less', 'bowels' => '1']],
+    'travel_health' => [['action' => 'trav_profile', 'ghic_expiry' => $ago(10), 'insurer' => 'Smoke Insurance']],
+    'child' => [['action' => 'child_save', 'name' => 'Ava', 'dob' => $ago(400), 'allergies' => 'Peanuts', 'school_plan' => 'Allergy plan with the nursery'],
+        ['action' => 'child_event', 'kind' => 'fever', 'who' => 'Ava', 'temp' => '38.6', 'medicine' => 'paracetamol', 'dose' => '5 ml'],
+        ['action' => 'child_event', 'kind' => 'fever', 'who' => 'Ava', 'temp' => '38.9', 'medicine' => 'paracetamol', 'dose' => '5 ml'],
+        ['action' => 'child_event', 'kind' => 'growth', 'who' => 'Ava', 'weight' => '10.2', 'height' => '76']],
 ];
 foreach ($conditionForms as $area => $forms) {
     $page = http('GET', "/care.php?area=$area", null, $jar);
@@ -241,12 +284,36 @@ foreach (array_keys($conditionForms) as $area) {
     foreach ([3, 24] as $months) {
         expect_page(http('GET', "/condition_summary.php?area=$area&months=$months", null, $jar), "$area: clinician summary ($months months)");
     }
-    if ($area !== 'bone' && $area !== 'sexual_health') {
+    if (!in_array($area, ['bone', 'sexual_health', 'travel_health'], true)) {
         $csv = http('GET', "/condition_export.php?area=$area", null, $jar);
         check($csv['status'] === 200 && str_starts_with($csv['type'], 'text/csv') && page_problem($csv) === null && str_contains($csv['body'], 'Date,Time,Entry'), "$area: diary CSV", snippet($csv['body']));
     }
 }
 check(str_contains(http('GET', '/care.php?area=epilepsy', null, $jar)['body'], 'Changed'), 'a changed diary entry shows its new note');
+
+// The newer areas: warnings worked out from what was logged, and their own forms.
+$page = http('GET', '/care.php?area=child', null, $jar);
+check(str_contains($page['body'], 'Ava') && str_contains($page['body'], 'of 4 paracetamol doses'), 'a child is listed with paracetamol doses counted', snippet($page['body']));
+check(str_contains($page['body'], 'MMRV (1st dose)') || str_contains($page['body'], 'MMR (1st dose)'), 'their immunisations are worked out from the date of birth');
+if (preg_match('/name="action" value="child_vaccine"><input type="hidden" name="child_id" value="(\w+)"><input type="hidden" name="vaccine" value="(\w+)"><input type="hidden" name="given" value="1"/', $page['body'], $m)) {
+    expect_redirect(http('POST', '/care.php?area=child', ['csrf' => csrf($page), 'action' => 'child_vaccine', 'child_id' => $m[1], 'vaccine' => $m[2], 'given' => '1'], $jar), 'care.php?area=child', 'an immunisation can be ticked as given');
+    check(str_contains(http('GET', '/care.php?area=child', null, $jar)['body'], 'value="' . $m[2] . '"><input type="hidden" name="given" value="0"'), 'and it shows as given');
+} else {
+    check(false, 'the immunisation list has Given buttons', snippet($page['body']));
+}
+check(str_contains(http('GET', '/care.php?area=travel_health', null, $jar)['body'], 'expired'), 'travel health warns about an expired GHIC');
+check(str_contains(http('GET', '/care.php?area=ms', null, $jar)['body'], 'Your next MRI was due'), 'MS warns about an overdue MRI');
+check(str_contains(http('GET', '/care.php?area=fertility', null, $jar)['body'], 'Two-week wait'), 'fertility shows the two-week wait');
+expect_redirect(http('POST', '/care.php?area=travel_health', ['csrf' => csrf($page), 'action' => 'trav_trip', 'plan_id' => '0', 'country' => 'Nowhere'], $jar), 'care.php?area=travel_health', 'a trip that isn\'t yours is ignored');
+// Time-critical: a Parkinson's medicine, marked on its own form, and listed as time-critical.
+$page = http('GET', '/medication_edit.php', null, $jar);
+expect_redirect(http('POST', '/medication_edit.php', ['csrf' => csrf($page), 'name' => 'Co-careldopa', 'strength' => '25mg/100mg', 'form' => 'tablet', 'dose_unit' => 'tablet', 'colour' => 'blue',
+    'as_needed' => '1', 'prn_dose_amount' => '1', 'start_date' => date('Y-m-d'), 'low_stock_days' => '7', 'supply_type' => 'nhs', 'course' => 'ongoing', 'time_critical' => '1'], $jar), 'medications.php', 'a time-critical medicine saves');
+$page = http('GET', '/care.php?area=parkinsons', null, $jar);
+check(str_contains($page['body'], 'Co-careldopa') && str_contains($page['body'], 'time-critical'), "Parkinson's lists it as time-critical", snippet($page['body']));
+// HIV and fertility stay private on a new share unless unticked.
+$page = http('GET', '/sharing.php', null, $jar);
+check((bool) preg_match('/name="care_hidden\[\]" value="hiv" checked/', $page['body']), 'HIV is private by default on a new share');
 
 // Importing a seizure diary from another app (its own column names and older seizure type names).
 $csvFile = "$tmp/seizures.csv";
@@ -326,6 +393,114 @@ foreach (['Buccolam', 'Rosa', 'a', 'zzzz-nothing', '%_'] as $q) {
 check(str_contains(http('GET', '/search.php?q=Buccolam', null, $jar)['body'], 'Buccolam'), 'search finds a Care setting or medicine');
 expect_page(http('GET', '/planner.php', null, $jar), 'the year planner');
 expect_page(http('GET', '/sharing.php', null, $jar), 'Sharing, with the quick lengths');
+
+// Combinations checked before saving a medicine (the demo takes lamotrigine, levothyroxine and insulin).
+$check = http('GET', '/medication_edit.php?check=1&name=' . urlencode('Microgynon 30'), null, $jar);
+check($check['status'] === 200 && str_contains((string) json_encode(json_decode($check['body'], true)), 'lamotrigine'), 'the live check flags lamotrigine with the combined pill', snippet($check['body']));
+$check = http('GET', '/medication_edit.php?check=1&name=Ozempic', null, $jar);
+check(str_contains($check['body'], 'hypos'), 'the live check flags a GLP-1 with insulin', snippet($check['body']));
+$check = http('GET', '/medication_edit.php?check=1&name=Paracetamol', null, $jar);
+check(json_decode($check['body'], true) === ['warnings' => []], 'the live check is quiet for paracetamol', snippet($check['body']));
+$page = http('GET', '/medication_edit.php', null, $jar);
+$adcal = ['csrf' => csrf($page), 'name' => 'Adcal-D3', 'form' => 'tablet', 'dose_unit' => 'tablet', 'colour' => 'grey', 'as_needed' => '1', 'prn_dose_amount' => '1',
+    'start_date' => date('Y-m-d'), 'low_stock_days' => '7', 'supply_type' => 'nhs', 'course' => 'ongoing'];
+$held = http('POST', '/medication_edit.php', $adcal, $jar);
+check($held['status'] === 200 && str_contains($held['body'], 'Before you save') && preg_match('/name="interactions_ok" value="(\w+)"/', $held['body'], $okSig), 'a combination is shown before saving, not saved yet', snippet($held['body']));
+if (!empty($okSig)) {
+    expect_redirect(http('POST', '/medication_edit.php', ['csrf' => csrf($held), 'interactions_ok' => $okSig[1]] + $adcal, $jar), 'medications.php', 'Save anyway saves it');
+}
+
+// The dose change planner, on the demo's lamotrigine (100mg tablets).
+$meds = http('GET', '/medications.php', null, $jar)['body'];
+$lamoId = null;
+if (preg_match_all('/id="med-(\d+)"/', $meds, $mm, PREG_OFFSET_CAPTURE)) {
+    foreach ($mm[1] as [$mid, $pos]) {
+        if (str_contains(substr($meds, $pos, 600), 'Lamotrigine')) {
+            $lamoId = (int) $mid;
+            break;
+        }
+    }
+}
+check($lamoId !== null, 'found lamotrigine on Meds');
+if ($lamoId) {
+    $page = http('GET', "/dose_plan.php?id=$lamoId", null, $jar);
+    expect_page($page, 'the dose change planner');
+    $plan = http('POST', "/dose_plan.php?id=$lamoId", ['csrf' => csrf($page), 'action' => 'read', 'text' => 'up 25 mg every 2 weeks to 300 mg', 'times' => ['08:00', '20:00']], $jar);
+    check(str_contains($plan['body'], 'half tablets'), 'a step that does not split into half tablets is refused', snippet($plan['body']));
+    $plan = http('POST', "/dose_plan.php?id=$lamoId", ['csrf' => csrf($page), 'action' => 'read', 'text' => 'from 150mg, increase by 50 mg every fortnight until 300mg', 'times' => ['08:00', '20:00']], $jar);
+    check(str_contains($plan['body'], 'Save this plan') && substr_count($plan['body'], '<tr><td>') === 4, 'the planner lists the steps (150, 200, 250, 300 mg)', snippet($plan['body']));
+    expect_redirect(http('POST', "/dose_plan.php?id=$lamoId", ['csrf' => csrf($plan), 'action' => 'save', 'start' => '150', 'step' => '50', 'every' => '2', 'every_unit' => 'weeks',
+        'target' => '300', 'from' => date('Y-m-d', time() + 86400), 'times' => ['08:00', '20:00']], $jar), 'medications.php', 'saving a dose plan');
+    check(str_contains(http('GET', "/medication_history.php?id=$lamoId", null, $jar)['body'], 'Dose plan'), 'the dose plan is in the medicine history');
+    $taper = http('POST', "/dose_plan.php?id=$lamoId", ['csrf' => csrf($plan), 'action' => 'preview', 'start' => '100', 'step' => '50', 'every' => '7', 'every_unit' => 'days',
+        'target' => '0', 'from' => date('Y-m-d', time() + 86400), 'times' => ['20:00']], $jar);
+    check(str_contains($taper['body'], 'Stop'), 'a taper to 0 ends with Stop', snippet($taper['body']));
+}
+
+// What's new: once it's been opened, Today stops showing it (the crawl may already have opened it; the direct checks cover showing it).
+expect_page(http('GET', '/whats_new.php', null, $jar), "the what's new page");
+$today = http('GET', '/index.php', null, $jar);
+check(!str_contains($today['body'], 'data-auto-open'), "what's new stops opening by itself once it's been seen");
+check(str_contains($today['body'], 'id="whats-new"') && str_contains($today['body'], 'aria-label="Close"'), "the footer has the What's new lightbox with its close button");
+check(str_contains($today['body'], 'Scheduled doses'), 'Today still lists the scheduled doses');
+
+// Restarting a stopped medicine brings back its dose times.
+$medsPage = http('GET', '/medications.php', null, $jar);
+$levoId = null;
+if (preg_match_all('/id="med-(\d+)"/', $medsPage['body'], $mm, PREG_OFFSET_CAPTURE)) {
+    foreach ($mm[1] as [$mid, $pos]) {
+        if (str_contains(substr($medsPage['body'], $pos, 600), 'Levothyroxine')) {
+            $levoId = (int) $mid;
+            break;
+        }
+    }
+}
+if ($levoId) {
+    expect_redirect(http('POST', '/medications.php', ['csrf' => csrf($medsPage), 'id' => $levoId, 'action' => 'archive'], $jar), 'medications.php', 'stopping a medicine');
+    expect_redirect(http('POST', '/medications.php', ['csrf' => csrf($medsPage), 'id' => $levoId, 'action' => 'restore'], $jar), 'medications.php', 'restarting it');
+    $after = http('GET', '/medications.php', null, $jar)['body'];
+    check(str_contains($after, 'restarted:') && preg_match('/id="med-' . $levoId . '"/', $after), 'the restarted medicine is back, with its dose times', snippet($after));
+} else {
+    check(false, 'found levothyroxine on Meds');
+}
+
+// "Say it".
+$say = fn (string $q) => http('GET', '/say.php?q=' . urlencode($q), null, $jar);
+foreach (['weight 84.2' => ['Weight', '84.2'], 'bp 132 over 84 pulse 70' => ['Systolic: 132', 'Pulse: 70'], 'seizure 2 minutes asleep' => ['How long: 2 minutes', 'While asleep'],
+          'took lamotrigine' => ['Lamotrigine'], 'glucose six point four' => ['Blood glucose', '6.4'], 'temp 37.9 at 7am' => ['37.9', 'at 07:00']] as $q => $wants) {
+    $r = $say($q);
+    expect_page($r, "say it: \"$q\"");
+    foreach ($wants as $want) {
+        check(str_contains(html_entity_decode($r['body']), $want), "say it: \"$q\" shows $want", snippet($r['body']));
+    }
+}
+check(str_contains(html_entity_decode($say('purple monkey dishwasher')['body']), "couldn't work out"), 'say it: nonsense is not guessed');
+$r = $say('seizure 2 minutes asleep');
+if (preg_match('/<form method="post" action="[^"]*care[^"]*"[^>]*>(.*?)<\/form>/s', $r['body'], $form) && preg_match_all('/name="([^"]+)" value="([^"]*)"/', $form[1], $hidden, PREG_SET_ORDER)) {
+    $fields = [];
+    foreach ($hidden as [, $n, $v]) {
+        $fields[html_entity_decode($n)] = html_entity_decode($v);
+    }
+    expect_redirect(http('POST', '/care.php?area=epilepsy', $fields, $jar), 'say.php', 'say it: saving the seizure');
+} else {
+    check(false, 'say it: the seizure has a Save form', snippet($r['body']));
+}
+check(str_contains(http('GET', '/index.php', null, $jar)['body'], 'name="q"'), 'Today has the say it box');
+
+// Taken / Skip from a notification: a bad token is refused, as JSON.
+$r = http('POST', '/push_action.php', ['action' => 'take', 'token' => 'nope.nope'], $jar);
+check($r['status'] === 403 && (json_decode($r['body'], true)['open'] ?? null) === true, 'a notification action with a bad token is refused', snippet($r['body']));
+
+// The repeat prescription calendar.
+$repeats = http('GET', '/repeats.php', null, $jar);
+expect_page($repeats, 'repeat prescriptions');
+foreach ([28, 56, 84, 5] as $cycle) {
+    expect_page(http('GET', "/repeats.php?cycle=$cycle", null, $jar), "repeat prescriptions every $cycle days");
+}
+if (preg_match_all('/name="med\[\]" value="(\d+)"/', $repeats['body'], $m)) {
+    expect_redirect(http('POST', '/repeats.php', ['csrf' => csrf($repeats), 'action' => 'order_all', 'med' => [$m[1][0]]], $jar), 'repeats.php', 'marking repeats as ordered');
+    check(str_contains(http('GET', '/repeats.php', null, $jar)['body'], 'Ordered, waiting to collect'), 'an ordered repeat moves to waiting');
+}
 
 // Quiet hours and the weekly review.
 $page = http('GET', '/account.php', null, $jar);
@@ -668,6 +843,129 @@ function smoke_unit(string $username): int
         $bad[] = 'send_weekly_reviews ran during quiet hours';
     }
     q('UPDATE users SET quiet_from = NULL, quiet_to = NULL WHERE id = ?', [$user['id']]);
+    // Repeat prescriptions: two medicines, one with 10 days left and one with 40, line up on one order day.
+    $pid = (int) $user['id'];
+    foreach ([['Smoketestamol', 10], ['Smokeprazole', 40]] as [$name, $stock]) {
+        q("INSERT INTO medications (user_id, name, strength, stock_count, start_date) VALUES (?, ?, '10mg', ?, CURDATE())", [$pid, $name, $stock]);
+        q("INSERT INTO medication_schedules (medication_id, dose_time, dose_amount, days_mask) VALUES (?, '08:00:00', 1, 127)", [(int) db()->lastInsertId()]);
+    }
+    $plan = repeat_plan($pid, $today, 28);
+    $mine = array_values(array_filter($plan['items'], fn ($i) => str_starts_with($i['med']['name'], 'Smoke')));
+    if (count($mine) !== 2) {
+        $bad[] = 'repeat_plan should have both test medicines, has ' . count($mine);
+    } else {
+        [$a, $b] = $mine[0]['med']['name'] === 'Smoketestamol' ? $mine : array_reverse($mine);
+        if ($plan['order_day'] > $a['request']) {
+            $bad[] = 'the order day is after the first repeat is due';
+        }
+        if ($b['join_on'] === null && abs($b['left_at_ready'] + $b['need_days'] - max(0, $a['left_at_ready']) - $a['need_days']) > 1.01) {
+            $bad[] = 'the two repeats do not run out together: ' . json_encode([$a['left_at_ready'], $a['need_days'], $b['left_at_ready'], $b['need_days']]);
+        }
+        if ($a['need_qty'] < 1 || $b['need_qty'] < 1) {
+            $bad[] = 'a repeat has no quantity to ask for';
+        }
+    }
+    q("DELETE FROM medications WHERE user_id = ? AND name IN ('Smoketestamol', 'Smokeprazole')", [$pid]);
+    // Notification actions: a token for one dose, which can't be changed.
+    $token = push_action_token($pid, 42, '2026-01-05 08:00:00');
+    if (push_action_check($token) !== [$pid, 42, '2026-01-05 08:00:00']) {
+        $bad[] = 'push_action_check does not read its own token';
+    }
+    [$payload, $sig] = explode('.', $token);
+    $forged = b64url_encode(json_encode([$pid + 1, 42, '2026-01-05 08:00:00', time() + 3600])) . '.' . $sig;
+    if (push_action_check($forged) !== null || push_action_check($payload . '.x') !== null || push_action_check('') !== null) {
+        $bad[] = 'push_action_check accepts a changed token';
+    }
+    // "Say it": the time words.
+    $at = new DateTimeImmutable('2026-01-05 15:00', user_tz($user));
+    foreach (['weight 80 at 9' => ['2026-01-05', '09:00'], 'temp 38 at 2' => ['2026-01-05', '14:00'], 'fall at 11pm yesterday' => ['2026-01-04', '23:00'], 'weight 80' => null] as $phrase => $want) {
+        if (say_when(say_normalise($phrase), $at) !== $want) {
+            $bad[] = "say_when \"$phrase\": " . json_encode(say_when(say_normalise($phrase), $at));
+        }
+    }
+    if (say_numbers(say_normalise('bp 130 over 80 at 9:30')) !== [130.0, 80.0]) {
+        $bad[] = 'say_numbers: ' . json_encode(say_numbers(say_normalise('bp 130 over 80 at 9:30')));
+    }
+    // Restart: a medicine whose dose times ended gets the last set back, from today.
+    q("INSERT INTO medications (user_id, name, strength, start_date, is_active) VALUES (?, 'Smokerestartol', '5mg', '2025-01-01', 0)", [$pid]);
+    $rid = (int) db()->lastInsertId();
+    q("INSERT INTO medication_schedules (medication_id, dose_time, dose_amount, days_mask, valid_to) VALUES (?, '08:00:00', 1, 127, '2025-06-01'), (?, '20:00:00', 2, 127, '2025-06-01'), (?, '12:00:00', 9, 127, '2025-03-01')", [$rid, $rid, $rid]);
+    $back = restart_schedules($rid, $today->format('Y-m-d'));
+    $now = current_schedules($rid, $today->format('Y-m-d'));
+    if ($back !== 2 || count($now) !== 2 || array_sum(array_column($now, 'dose_amount')) != 3 || restart_schedules($rid, $today->format('Y-m-d')) !== 0) {
+        $bad[] = "restart_schedules: brought back $back, now " . json_encode(array_map(fn ($s) => [$s['dose_time'], $s['dose_amount']], $now));
+    }
+    q('DELETE FROM medications WHERE id = ?', [$rid]);
+    // What's new: unseen for someone who last saw an older version, nothing once seen.
+    if (whats_new_unseen(['seen_version' => '0.1'] + $user) === [] && isset(WHATS_NEW[pillbox_version()])) {
+        $bad[] = "whats_new_unseen: nothing for someone on 0.1";
+    }
+    if (whats_new_unseen(['seen_version' => pillbox_version()] + $user) !== []) {
+        $bad[] = "whats_new_unseen: something for someone who has seen this version";
+    }
+    // Dose plans: parsing, steps and splitting.
+    $parsed = dose_plan_parse('lamotrigine up 25 mg every 2 weeks to 200 mg');
+    if (($parsed['step'] ?? null) !== '25' || ($parsed['every'] ?? null) !== '2' || ($parsed['every_unit'] ?? null) !== 'weeks' || ($parsed['target'] ?? null) !== '200') {
+        $bad[] = 'dose_plan_parse: ' . json_encode($parsed);
+    }
+    $parsed = dose_plan_parse('taper by 5mg a week until stopped');
+    if (($parsed['step'] ?? null) !== '5' || ($parsed['target'] ?? null) !== '0' || ($parsed['direction'] ?? null) !== 'down') {
+        $bad[] = 'dose_plan_parse (taper): ' . json_encode($parsed);
+    }
+    [$steps] = dose_plan_steps(25, 25, 100, 14, $today);
+    if (array_map(fn ($s) => $s['amount'], $steps) != [25, 50, 75, 100] || $steps[3]['to'] !== null || $steps[0]['to'] != $today->modify('+13 days')) {
+        $bad[] = 'dose_plan_steps up: ' . json_encode(array_map(fn ($s) => [$s['amount'], $s['from']->format('Y-m-d'), $s['to']?->format('Y-m-d')], $steps));
+    }
+    [$steps] = dose_plan_steps(20, 7.5, 0, 7, $today);
+    if (array_map(fn ($s) => $s['amount'], $steps) != [20, 12.5, 5, 0]) {
+        $bad[] = 'dose_plan_steps down: ' . json_encode(array_column($steps, 'amount'));
+    }
+    if (dose_plan_split(3, 2, 1) !== [1.0, 2.0] || dose_plan_split(1.5, 2, 0.5) !== [0.5, 1.0] || dose_plan_split(1.25, 1, 0.5) !== null) {
+        $bad[] = 'dose_plan_split';
+    }
+    // Interactions: an anti-inflammatory with a blood thinner, found only once the second is added.
+    $none = medicine_interactions($user, [['id' => 1, 'name' => 'Apixaban', 'brand' => '', 'reason' => '', 'instructions' => '']]);
+    $both = medicine_interactions($user, [['id' => 1, 'name' => 'Apixaban', 'brand' => '', 'reason' => '', 'instructions' => ''], ['id' => 2, 'name' => 'Ibuprofen', 'brand' => '', 'reason' => '', 'instructions' => '']]);
+    if (array_filter($none, fn ($w) => str_contains($w[1], 'bleeding')) || !array_filter($both, fn ($w) => str_contains($w[1], 'bleeding'))) {
+        $bad[] = 'medicine_interactions: ibuprofen with apixaban';
+    }
+    // The newer Care areas.
+    $plan = child_vaccine_plan('2025-03-01');
+    if (!isset($plan['mmrv_1'], $plan['6in1_4'], $plan['mmrv_2']) || isset($plan['mmr_1']) || isset($plan['mmr_2']) || $plan['6in1_1'][1] !== '2025-04-26') {
+        $bad[] = 'child_vaccine_plan (2025): ' . json_encode(array_keys($plan));
+    }
+    $plan = child_vaccine_plan('2023-01-01');
+    if (!isset($plan['mmr_1'], $plan['mmr_2']) || isset($plan['mmrv_1']) || isset($plan['6in1_4'])) {
+        $bad[] = 'child_vaccine_plan (2023): ' . json_encode(array_keys($plan));
+    }
+    if (prost_event_amount('ipss', ['q1' => 2, 'q2' => 3, 'q7' => 5, 'qol' => 6], null) !== 10.0 || ipss_band(10) !== 'moderate' || ipss_band(7) !== 'mild' || ipss_band(20) !== 'severe') {
+        $bad[] = 'IPSS total';
+    }
+    if (lymph_difference(['a1' => 22, 'a2' => 22, 'u1' => 20, 'u2' => 20]) !== 10.0 || lymph_difference(['a1' => 20]) !== null) {
+        $bad[] = 'lymph_difference';
+    }
+    if (schedules_more_than_weekly([['every_days' => null, 'cycle_phase' => null, 'days_mask' => 1]]) || !schedules_more_than_weekly([['every_days' => null, 'cycle_phase' => null, 'days_mask' => 127]])
+        || schedules_more_than_weekly([['every_days' => 7, 'cycle_phase' => null, 'days_mask' => 127]])) {
+        $bad[] = 'schedules_more_than_weekly';
+    }
+    if (trav_malaria_dates('atovaquone', '2026-03-10', '2026-03-20') !== ['2026-03-08', '2026-03-27'] || trav_malaria_dates('none', '2026-03-10', '2026-03-20') !== null) {
+        $bad[] = 'trav_malaria_dates';
+    }
+    if (cycle_day_on([['start_date' => '2026-03-01'], ['start_date' => '2026-02-01']], '2026-03-05') !== 5 || cycle_day_on([['start_date' => '2026-03-01']], '2026-02-20') !== null) {
+        $bad[] = 'cycle_day_on';
+    }
+    if (!med_time_critical($user, ['name' => 'Sinemet', 'time_critical' => 0]) || !med_time_critical($user, ['name' => 'Smoketestamol', 'time_critical' => 1]) || med_time_critical($user, ['name' => 'Smoketestamol', 'time_critical' => 0])) {
+        $bad[] = 'med_time_critical';
+    }
+    $perms = share_permissions(['permissions' => json_encode(['care' => 'view', 'care_hidden' => []])]);
+    $shared = share_permissions(['permissions' => json_encode(['care' => 'view', 'care_hidden' => [], 'care_shared' => ['hiv']])]);
+    if (!in_array('hiv', $perms['care_hidden'], true) || !in_array('fertility', $perms['care_hidden'], true) || in_array('hiv', $shared['care_hidden'], true)) {
+        $bad[] = 'private by default: ' . json_encode([$perms['care_hidden'], $shared['care_hidden']]);
+    }
+    $interactions = medicine_interactions($user, [['id' => 1, 'name' => 'Methotrexate', 'brand' => '', 'reason' => '', 'instructions' => ''], ['id' => 2, 'name' => 'Trimethoprim', 'brand' => '', 'reason' => '', 'instructions' => '']]);
+    if (!array_filter($interactions, fn ($w) => str_contains($w[1], 'must not be taken with'))) {
+        $bad[] = 'medicine_interactions: methotrexate with trimethoprim';
+    }
     echo $bad ? implode("\n", $bad) . "\n" : "ok\n";
     return $bad ? 1 : 0;
 }

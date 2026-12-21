@@ -21,6 +21,7 @@ $scanned = null; // plan details read from a policy document (private health car
 
 $finish = function () use ($uid): never {
     q('UPDATE users SET onboarded_at = UTC_TIMESTAMP() WHERE id = ?', [$uid]);
+    whats_new_seen($uid); // new here: everything is new, so no "what's new"
     flash('success', "You're all set. You can change any of this later in Account settings.");
     redirect('index.php');
 };
@@ -157,11 +158,8 @@ render_header('Welcome', 'today');
         <p>Pillbox always has Today, Meds, Readings and History. Choose what else you'd like; the rest stays out of the way.</p>
         <fieldset>
             <legend>Care: routines and check-ups</legend>
-            <div class="checks">
-                <?php foreach (care_categories_for($user) as $key => $area): ?>
-                <label class="check"><input type="checkbox" name="care_areas[]" value="<?= h($key) ?>"<?= checked(in_array($key, $myAreas, true)) ?>> <?= $area['icon'] ?> <?= h($area['title']) ?></label>
-                <?php endforeach; ?>
-            </div>
+            <p class="muted small">Answer each question by opening it and ticking what applies. Skip any that don't: you can change all of this later under Account.</p>
+            <?php care_category_picker($user, $myAreas, true); ?>
         </fieldset>
         <fieldset>
             <legend>Mind</legend>

@@ -63,10 +63,22 @@ require APP_ROOT . '/src/adrenal.php';
 require APP_ROOT . '/src/heart.php';
 require APP_ROOT . '/src/quit.php';
 require APP_ROOT . '/src/longterm.php';
+require APP_ROOT . '/src/specialist.php'; // Parkinson's, transplant, arthritis, HIV, sickle cell
+require APP_ROOT . '/src/neuro_areas.php'; // MS, stroke recovery, dementia
+require APP_ROOT . '/src/fatigue_pain.php'; // ME/CFS and long COVID, chronic pain, gout
+require APP_ROOT . '/src/reproductive.php'; // endometriosis and PCOS, fertility treatment, prostate
+require APP_ROOT . '/src/body_areas.php'; // liver, bladder, lymphoedema
+require APP_ROOT . '/src/life_events.php'; // surgery, travel health, caring for a child
 require APP_ROOT . '/src/conditions.php'; // after the files above: it gathers their settings and diaries
 require APP_ROOT . '/src/condition_tools.php'; // suggestions, usual checks, alerts, sick-day mode, quick log
 require APP_ROOT . '/src/undo.php';
 require APP_ROOT . '/src/weekly.php'; // quiet hours, the weekly review
+require APP_ROOT . '/src/repeats.php'; // the repeat prescription calendar
+require APP_ROOT . '/src/interactions.php'; // medicine combinations, checked before saving
+require APP_ROOT . '/src/dose_plan.php'; // tapers and titrations written as schedules
+require APP_ROOT . '/src/say.php'; // "say it": short phrases worked out into entries
+require APP_ROOT . '/src/push_actions.php'; // Taken and Skip from a notification
+require APP_ROOT . '/src/whats_new.php';
 require APP_ROOT . '/src/docs.php';
 require APP_ROOT . '/src/mind.php';
 require APP_ROOT . '/src/mailer.php';

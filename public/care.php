@@ -743,7 +743,11 @@ render_header($area['title'], $areaKey === 'mind' ? 'mind' : 'care');
 <section class="card" id="diary-tools">
     <h2>For appointments</h2>
     <p class="small">A one-page summary to print or show your <?= h(['epilepsy' => 'neurologist or epilepsy nurse', 'heart' => 'heart failure nurse or GP', 'later_life' => 'GP or pharmacist at a medication review',
-        'kidney' => 'kidney team', 'cancer' => 'cancer team', 'bowel' => 'IBD or stoma nurse', 'glp1' => 'prescriber'][$areaKey] ?? 'GP or nurse') ?>.</p>
+        'kidney' => 'kidney team', 'cancer' => 'cancer team', 'bowel' => 'IBD or stoma nurse', 'glp1' => 'prescriber', 'parkinsons' => "Parkinson's nurse, or hospital staff",
+        'transplant' => 'transplant team', 'arthritis' => 'rheumatology team', 'hiv' => 'HIV clinic', 'sickle_cell' => 'haematology team, or A&E staff', 'ms' => 'MS nurse or neurologist',
+        'stroke' => 'GP or stroke team', 'dementia' => 'GP, memory service, carers or hospital staff', 'fatigue' => 'GP or ME/CFS service', 'pain' => 'GP or pain clinic', 'gout' => 'GP',
+        'endo_pcos' => 'GP or gynaecologist', 'fertility' => 'fertility clinic', 'prostate' => 'GP or urology team', 'liver' => 'liver team', 'bladder' => 'continence nurse or urologist',
+        'lymphoedema' => 'lymphoedema clinic', 'surgery' => 'pre-op team or ward', 'travel_health' => 'travel clinic or pharmacist', 'child' => 'GP, health visitor or school'][$areaKey] ?? 'GP or nurse') ?>.</p>
     <span class="inline-actions">
         <a class="btn btn-small btn-primary" href="<?= h(url('condition_summary.php?area=' . $areaKey)) ?>">Clinician summary</a>
         <?php if (isset(CONDITION_EVENTS[$areaKey])): ?><a class="btn btn-small" href="<?= h(url('condition_export.php?area=' . $areaKey)) ?>">Download the diary (CSV)</a><?php endif; ?>

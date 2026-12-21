@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 /*
  * Long-term conditions in Care: epilepsy, GLP-1 injections, adrenal insufficiency, heart, stopping
- * smoking and alcohol, kidneys, cancer treatment, bowel, bones, sexual health and later life.
+ * smoking and alcohol, kidneys, cancer treatment, bowel, bones, sexual health and later life, and
+ * (in specialist.php, neuro_areas.php, fatigue_pain.php, reproductive.php, body_areas.php and
+ * life_events.php) twenty more, from Parkinson's to caring for a child.
  *
  * They share one engine, so each area only describes what is particular to it:
  * - care_profiles: one JSON row per person and area (a quit date, a 24-hour line, a care plan).
@@ -18,7 +20,10 @@ declare(strict_types=1);
 
 // Care area => action prefix (and the prefix of its functions).
 const CONDITION_MODULES = ['epilepsy' => 'ep', 'glp1' => 'glp', 'adrenal' => 'ai', 'heart' => 'hf', 'quit' => 'quit', 'kidney' => 'ckd',
-    'cancer' => 'onc', 'bowel' => 'bowel', 'bone' => 'bone', 'sexual_health' => 'sh', 'later_life' => 'll'];
+    'cancer' => 'onc', 'bowel' => 'bowel', 'bone' => 'bone', 'sexual_health' => 'sh', 'later_life' => 'll',
+    'parkinsons' => 'pd', 'transplant' => 'tx', 'arthritis' => 'ra', 'hiv' => 'hiv', 'sickle_cell' => 'scd', 'ms' => 'ms', 'stroke' => 'stroke', 'dementia' => 'dem',
+    'fatigue' => 'mecfs', 'pain' => 'pain', 'gout' => 'gout', 'endo_pcos' => 'endo', 'fertility' => 'ivf', 'prostate' => 'prost', 'liver' => 'liver', 'bladder' => 'bladder',
+    'lymphoedema' => 'lymph', 'surgery' => 'surg', 'travel_health' => 'trav', 'child' => 'child'];
 
 // Medicines spotted by name for warnings. (Brand names as sold in the UK.)
 const VALPROATE_PATTERN = '/\b(valpro\w*|epilim|depakote|episenta|epival|convulex|dyzantil|belvo)\b/i';
@@ -503,6 +508,12 @@ function recent_labs(int $userId, array $tests, int $limit = 20): array
 
 // Each area's settings fields and diary kinds (from its own file, which bootstrap.php loads first).
 const CONDITION_PROFILES = ['epilepsy' => EP_PROFILE, 'glp1' => GLP_PROFILE, 'adrenal' => AI_PROFILE, 'heart' => HF_PROFILE, 'quit' => QUIT_PROFILE, 'kidney' => CKD_PROFILE,
-    'cancer' => ONC_PROFILE, 'bowel' => BOWEL_PROFILE, 'bone' => BONE_PROFILE, 'sexual_health' => SH_PROFILE, 'later_life' => LL_PROFILE];
+    'cancer' => ONC_PROFILE, 'bowel' => BOWEL_PROFILE, 'bone' => BONE_PROFILE, 'sexual_health' => SH_PROFILE, 'later_life' => LL_PROFILE,
+    'parkinsons' => PD_PROFILE, 'transplant' => TX_PROFILE, 'arthritis' => RA_PROFILE, 'hiv' => HIV_PROFILE, 'sickle_cell' => SCD_PROFILE, 'ms' => MS_PROFILE, 'stroke' => STROKE_PROFILE,
+    'dementia' => DEM_PROFILE, 'fatigue' => MECFS_PROFILE, 'pain' => PAIN_PROFILE, 'gout' => GOUT_PROFILE, 'endo_pcos' => ENDO_PROFILE, 'fertility' => IVF_PROFILE, 'prostate' => PROST_PROFILE,
+    'liver' => LIVER_PROFILE, 'bladder' => BLADDER_PROFILE, 'lymphoedema' => LYMPH_PROFILE, 'surgery' => SURG_PROFILE, 'travel_health' => TRAV_PROFILE, 'child' => CHILD_PROFILE];
 const CONDITION_EVENTS = ['epilepsy' => EP_EVENTS, 'glp1' => GLP_EVENTS, 'adrenal' => AI_EVENTS, 'heart' => HF_EVENTS, 'quit' => QUIT_EVENTS, 'kidney' => CKD_EVENTS,
-    'cancer' => ONC_EVENTS, 'bowel' => BOWEL_EVENTS, 'later_life' => LL_EVENTS];
+    'cancer' => ONC_EVENTS, 'bowel' => BOWEL_EVENTS, 'later_life' => LL_EVENTS,
+    'parkinsons' => PD_EVENTS, 'transplant' => TX_EVENTS, 'arthritis' => RA_EVENTS, 'hiv' => HIV_EVENTS, 'sickle_cell' => SCD_EVENTS, 'ms' => MS_EVENTS, 'stroke' => STROKE_EVENTS,
+    'dementia' => DEM_EVENTS, 'fatigue' => MECFS_EVENTS, 'pain' => PAIN_EVENTS, 'gout' => GOUT_EVENTS, 'endo_pcos' => ENDO_EVENTS, 'fertility' => IVF_EVENTS, 'prostate' => PROST_EVENTS,
+    'liver' => LIVER_EVENTS, 'bladder' => BLADDER_EVENTS, 'lymphoedema' => LYMPH_EVENTS, 'surgery' => SURG_EVENTS, 'child' => CHILD_EVENTS];

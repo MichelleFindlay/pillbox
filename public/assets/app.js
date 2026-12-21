@@ -797,3 +797,108 @@
   window.addEventListener('offline', status);
   flush();
 })();
+
+// Adding or changing a medicine: show the combinations Pillbox knows about (medication_edit.php?check=1) before saving.
+(function () {
+  var form = document.querySelector('form[data-interaction-url]');
+  var box = form && form.querySelector('[data-interactions]');
+  if (!box) {
+    return;
+  }
+  var list = box.querySelector('[data-interaction-list]');
+  var timer = null;
+  var last = null;
+  var fields = ['name', 'brand', 'reason', 'instructions', 'end_date'];
+  function check() {
+    var params = new URLSearchParams();
+    fields.forEach(function (f) {
+      var el = form.elements[f];
+      params.set(f, el ? el.value.trim() : '');
+    });
+    var key = params.toString();
+    if (key === last) {
+      return;
+    }
+    last = key;
+    if (params.get('name').length < 3) {
+      return;
+    }
+    fetch(form.getAttribute('data-interaction-url') + '&' + key, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || key !== last) {
+          return;
+        }
+        if (form.querySelector('input[name="interactions_ok"]')) {
+          return; // the server's list is showing; saving again re-checks it
+        }
+        list.textContent = '';
+        data.warnings.forEach(function (w) {
+          var li = document.createElement('li');
+          li.className = 'flash ' + (w[0] === 'bad' ? 'flash-error' : (w[0] === 'warn' ? 'flash-warning' : 'flash-info'));
+          li.textContent = w[1];
+          list.appendChild(li);
+        });
+        box.hidden = data.warnings.length === 0;
+      })
+      .catch(function () {});
+  }
+  function later() {
+    clearTimeout(timer);
+    timer = setTimeout(check, 600);
+  }
+  form.addEventListener('input', later);
+  form.addEventListener('change', later);
+  form.addEventListener('click', later); // picking from the medicines dictionary fills the fields in without typing
+})();
+
+// Care category sections (Account, first-time setup): keep "N on" in each heading up to date while ticking.
+(function () {
+    document.addEventListener('change', function (e) {
+        var group = e.target.closest && e.target.closest('.care-group');
+        var count = group && group.querySelector('[data-group-count]');
+        if (!count || e.target.name !== 'care_areas[]') {
+            return;
+        }
+        var on = group.querySelectorAll('input[name="care_areas[]"]:checked').length;
+        count.textContent = on ? on + ' on' : '';
+    });
+})();
+
+// What's new: a lightbox, opened by itself on Today after an update (drawn open, so it shows without JavaScript too)
+// or from the footer link. Closing it (the X, Escape or a click outside) marks it seen without leaving the page.
+(function () {
+    var dialog = document.getElementById('whats-new');
+    if (!dialog || typeof dialog.showModal !== 'function') {
+        return;
+    }
+    var form = dialog.querySelector('[data-whats-new-close]');
+    var seen = false;
+    function markSeen() {
+        if (seen || !form) {
+            return;
+        }
+        seen = true;
+        fetch(form.action, {method: 'POST', body: new FormData(form), credentials: 'same-origin'}).catch(function () {});
+    }
+    if (dialog.hasAttribute('data-auto-open')) {
+        dialog.close();
+        dialog.showModal();
+    }
+    form && form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        dialog.close();
+    });
+    dialog.addEventListener('close', markSeen);
+    dialog.addEventListener('click', function (e) {
+        if (e.target === dialog) { // the backdrop
+            dialog.close();
+        }
+    });
+    document.querySelectorAll('[data-whats-new-open]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            dialog.showModal();
+        });
+    });
+})();

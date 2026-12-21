@@ -16,9 +16,13 @@ const CARE_DOC_PAGES = ['pregnancy' => 'pregnancy', 'pathway' => 'pregnancy-opti
     'diabetes' => 'diabetes', 'bp' => 'blood-pressure', 'migraine' => 'migraine', 'neuro' => 'adhd-autism', 'gender' => 'gender-affirming-care', 'bloods' => 'blood-tests', 'allergies' => 'allergies', 'privatehealth' => 'private-health',
     'epilepsy' => 'long-term-conditions', 'glp1' => 'long-term-conditions', 'adrenal' => 'long-term-conditions', 'heart' => 'long-term-conditions', 'quit' => 'long-term-conditions',
     'kidney' => 'long-term-conditions', 'cancer' => 'long-term-conditions', 'bowel' => 'long-term-conditions', 'bone' => 'long-term-conditions',
-    'sexual_health' => 'long-term-conditions', 'later_life' => 'long-term-conditions'];
+    'sexual_health' => 'long-term-conditions', 'later_life' => 'long-term-conditions',
+    'parkinsons' => 'more-conditions', 'transplant' => 'more-conditions', 'arthritis' => 'more-conditions', 'hiv' => 'more-conditions', 'sickle_cell' => 'more-conditions',
+    'ms' => 'more-conditions', 'stroke' => 'more-conditions', 'dementia' => 'more-conditions', 'fatigue' => 'more-conditions', 'pain' => 'more-conditions', 'gout' => 'more-conditions',
+    'endo_pcos' => 'more-conditions', 'fertility' => 'more-conditions', 'prostate' => 'more-conditions', 'liver' => 'more-conditions', 'bladder' => 'more-conditions',
+    'lymphoedema' => 'more-conditions', 'surgery' => 'more-conditions', 'travel_health' => 'more-conditions', 'child' => 'more-conditions'];
 // Pages with a section per category, headed with the category's title.
-const CARE_DOC_SECTIONED = ['care-categories', 'long-term-conditions'];
+const CARE_DOC_SECTIONED = ['care-categories', 'long-term-conditions', 'more-conditions'];
 // Everything else is a section of care-categories.md.
 
 /** The "?" link to a documentation page (and section). */

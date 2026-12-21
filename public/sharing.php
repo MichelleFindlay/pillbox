@@ -113,10 +113,10 @@ function share_fields(array $perms, ?string $expires, string $prefix): void
                         <?php endforeach; ?>
                     </div>
                     <?php if ($key === 'care'): ?>
-                    <details class="q-edit"<?= $perms['care_hidden'] ? ' open' : '' ?>><summary class="small">Keep some Care categories private</summary>
+                    <details class="q-edit"<?= array_diff($perms['care_hidden'], share_private_by_default()) ? ' open' : '' ?>><summary class="small">Keep some Care categories private</summary>
                         <div class="checks small">
                             <?php foreach (care_categories() as $area => $a): ?>
-                            <label class="check"><input type="checkbox" name="care_hidden[]" value="<?= h($area) ?>"<?= checked(in_array($area, $perms['care_hidden'], true)) ?>> <?= $a['icon'] ?> <?= h($a['title']) ?></label>
+                            <label class="check"><input type="checkbox" name="care_hidden[]" value="<?= h($area) ?>"<?= checked(in_array($area, $perms['care_hidden'], true)) ?>> <?= $a['icon'] ?> <?= h($a['title']) ?><?= !empty($a['hide_by_default']) ? ' <span class="muted">(private unless you untick it)</span>' : '' ?></label>
                             <?php endforeach; ?>
                         </div>
                     </details>
@@ -182,7 +182,7 @@ render_header('Sharing', 'sharing');
         <li class="care-task" id="share-<?= (int) $s['id'] ?>">
             <div class="logline"><span><strong><?= h($s['display_name']) ?></strong> <span class="muted small"><?= h($s['username'] ?: $s['email']) ?></span>
                 <?= $ended($s) ? '<span class="badge badge-skipped">Ended ' . h(date('j M', strtotime($s['expires_on']))) . '</span>' : ($s['expires_on'] ? '<span class="badge badge-upcoming">Until ' . h(date('j M Y', strtotime($s['expires_on']))) . '</span>' : '') ?>
-                <br><span class="small"><?= h(share_summary($p)) ?><?= $p['care_hidden'] ? ' (not ' . h(implode(', ', array_map(fn ($a) => CARE_AREAS[$a]['title'], $p['care_hidden']))) . ')' : '' ?><?= $p['journal'] ? ' · journal included' : '' ?></span>
+                <br><span class="small"><?= h(share_summary($p)) ?><?= ($chosen = array_diff($p['care_hidden'], share_private_by_default())) ? ' (not ' . h(implode(', ', array_map(fn ($a) => CARE_AREAS[$a]['title'], $chosen))) . ')' : '' ?><?= $p['journal'] ? ' · journal included' : '' ?></span>
                 <span class="muted small">&middot; <?= $s['last_used_at'] ? 'last looked ' . h(local_time($s['last_used_at'], 'j M, H:i')) : 'not opened yet' ?></span></span>
                 <span class="inline-actions">
                 <?php if ($s['expires_on']): ?>

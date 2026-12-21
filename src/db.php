@@ -138,6 +138,8 @@ function ensure_schema(): void
         ['users', 'nation', 'ALTER TABLE users ADD COLUMN nation VARCHAR(3) NULL AFTER care_prompt_hidden'],
         ['users', 'quiet_from', 'ALTER TABLE users ADD COLUMN quiet_from TIME NULL AFTER push_private, ADD COLUMN quiet_to TIME NULL AFTER quiet_from,
                                  ADD COLUMN quiet_doses TINYINT(1) NOT NULL DEFAULT 0 AFTER quiet_to'],
+        ['users', 'seen_version', 'ALTER TABLE users ADD COLUMN seen_version VARCHAR(20) NULL'],
+        ['medications', 'time_critical', 'ALTER TABLE medications ADD COLUMN time_critical TINYINT(1) NOT NULL DEFAULT 0 AFTER controlled'],
         ['users', 'weekly_push', 'ALTER TABLE users ADD COLUMN weekly_push TINYINT(1) NOT NULL DEFAULT 1 AFTER quiet_doses,
                                   ADD COLUMN weekly_email TINYINT(1) NOT NULL DEFAULT 0 AFTER weekly_push, ADD COLUMN last_weekly_on DATE NULL AFTER weekly_email'],
     ];
@@ -151,7 +153,7 @@ function ensure_schema(): void
         db()->exec('ALTER TABLE users ADD COLUMN onboarded_at DATETIME NULL');
         db()->exec('UPDATE users SET onboarded_at = UTC_TIMESTAMP()');
     }
-    // 1.4 added long-term condition areas: the list of every Care category no longer fits in 255 characters.
+    // 1.3.6 added long-term condition areas: the list of every Care category no longer fits in 255 characters.
     if (isset($columns['users']['care_areas']) && $columns['users']['care_areas'] === 'varchar(255)') {
         db()->exec('ALTER TABLE users MODIFY COLUMN care_areas VARCHAR(600) NULL');
     }

@@ -316,7 +316,7 @@ function dose_slots(array $user, DateTimeImmutable $fromDay, DateTimeImmutable $
     $scanFrom = new DateTimeImmutable($fromYmd . ' -1 day', $home);
     $scanTo = new DateTimeImmutable($toYmd . ' +1 day', $home);
 
-    $sql = 'SELECT s.*, m.user_id, m.name, m.strength, m.dose_unit, m.colour, m.instructions, m.start_date, m.end_date, m.is_active, m.course, m.form, m.is_private
+    $sql = 'SELECT s.*, m.user_id, m.name, m.strength, m.dose_unit, m.colour, m.instructions, m.start_date, m.end_date, m.is_active, m.course, m.form, m.is_private, m.time_critical, m.brand
             FROM medication_schedules s
             JOIN medications m ON m.id = s.medication_id
             WHERE m.user_id = ? AND m.as_needed = 0
@@ -864,4 +864,33 @@ function medication_change_markers(int $userId, callable $match): array
         }
     }
     return $out;
+}
+
+/** "1 h 20 min", "45 min": how late a dose is. */
+function late_by_text(int $seconds): string
+{
+    $mins = intdiv(max(0, $seconds), 60);
+    return $mins >= 60 ? intdiv($mins, 60) . ' h' . ($mins % 60 ? ' ' . ($mins % 60) . ' min' : '') : $mins . ' min';
+}
+
+/**
+ * When a stopped medicine is restarted: if none of its dose times run from today, copy the last set it had
+ * (the ones that ended last) to start today. @return int how many dose times were brought back
+ */
+function restart_schedules(int $medId, string $todayYmd): int
+{
+    if (current_schedules($medId, $todayYmd)) {
+        return 0; // its schedule never ended: it carries on
+    }
+    $lastEnd = q('SELECT MAX(valid_to) FROM medication_schedules WHERE medication_id = ?', [$medId])->fetchColumn();
+    if (!$lastEnd) {
+        return 0;
+    }
+    $rows = q('SELECT * FROM medication_schedules WHERE medication_id = ? AND valid_to = ?', [$medId, $lastEnd])->fetchAll();
+    foreach ($rows as $r) {
+        q('INSERT INTO medication_schedules (medication_id, dose_time, dose_amount, days_mask, every_days, anchor_date, cycle_phase, cycle_length, cycle_from, cycle_to, valid_from, valid_to)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)',
+            [$medId, $r['dose_time'], $r['dose_amount'], $r['days_mask'], $r['every_days'], $r['anchor_date'], $r['cycle_phase'], $r['cycle_length'], $r['cycle_from'], $r['cycle_to'], $todayYmd]);
+    }
+    return count($rows);
 }

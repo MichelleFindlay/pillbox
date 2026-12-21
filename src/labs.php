@@ -27,8 +27,14 @@ const LAB_TESTS = [
     'haematocrit'   => ['Haematocrit', 'L/L', 'Blood count'],
     'platelets'     => ['Platelets', '×10⁹/L', 'Blood count'],
     'ferritin'      => ['Ferritin', 'µg/L', 'Blood count'],
+    'wbc'           => ['White cell count', '×10⁹/L', 'Blood count'],
+    'neutrophils'   => ['Neutrophils', '×10⁹/L', 'Blood count'],
+    'esr'           => ['ESR', 'mm/hr', 'Blood count'],
     'alt'           => ['ALT (liver)', 'U/L', 'Liver and kidneys'],
     'alp'           => ['ALP', 'U/L', 'Liver and kidneys'],
+    'ggt'           => ['GGT', 'U/L', 'Liver and kidneys'],
+    'bilirubin'     => ['Bilirubin', 'µmol/L', 'Liver and kidneys'],
+    'albumin'       => ['Albumin', 'g/L', 'Liver and kidneys'],
     'creatinine'    => ['Creatinine', 'µmol/L', 'Liver and kidneys'],
     'egfr'          => ['eGFR', 'mL/min/1.73m²', 'Liver and kidneys'],
     'potassium'     => ['Potassium', 'mmol/L', 'Liver and kidneys'],
@@ -46,6 +52,11 @@ const LAB_TESTS = [
     'calprotectin'  => ['Faecal calprotectin', 'µg/g', 'Other'],
     'lithium'       => ['Lithium', 'mmol/L', 'Other'],
     'inr'           => ['INR', '', 'Other'],
+    'urate'         => ['Urate (uric acid)', 'µmol/L', 'Other'],
+    'tacrolimus'    => ['Tacrolimus level', 'µg/L', 'Other'],
+    'ciclosporin'   => ['Ciclosporin level', 'µg/L', 'Other'],
+    'viral_load'    => ['HIV viral load', 'copies/mL', 'Other'],
+    'cd4'           => ['CD4 count', 'cells/mm³', 'Other'],
 ];
 
 const LAB_TIMING = ['trough' => 'Just before a dose (trough)', 'peak' => 'Soon after a dose (peak)', 'mid' => 'Between doses', 'unknown' => 'Not sure / not relevant'];

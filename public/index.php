@@ -131,6 +131,9 @@ render_header('Today', 'today');
 </div>
 <?php endif; ?>
 
+<?php whats_new_notice($user); ?>
+<section class="card say-card no-print"><?php say_box(); ?></section>
+
 <?php
 // Today's risks (alerts from the diaries; for someone it's shared with, overdue checks too), and sick-day mode: the rules for
 // this person's areas and medicines (diabetes, steroids, kidneys...) until they say they are better.
@@ -256,16 +259,45 @@ if (share_can('care', 'view')) {
     </div>
     <?= render_day_timeline($slots, $nowLocal) ?>
     <?php
-    // Grouped by part of the day, each with one button for every dose in it not yet recorded.
+    // Running late: today's doses more than an hour past their time and not logged, at the top.
+    $lateAfter = (int) config('doses.late_after_minutes', 60);
+    // Time-critical medicines (Parkinson's and those ticked) are late after 30 minutes.
+    $late = array_values(array_filter($slots, fn ($s) => !$s['log'] && in_array($s['status'], ['due', 'missed'], true)
+        && $nowLocal->getTimestamp() - $s['local']->getTimestamp() > (med_time_critical($user, $s['schedule']) ? min(30, $lateAfter) : $lateAfter) * 60));
+    $lateKeys = array_flip(array_map(fn ($s) => $s['schedule']['id'] . '|' . $s['utc'], $late));
+    if ($late): ?>
+    <div class="dose-block dose-block-late" id="block-late">
+        <div class="dose-block-head"><h3>Running late</h3></div>
+        <ul class="dose-list"><?php foreach ($late as $slot): ?>
+            <li class="dose-time"><?= h($slot['local']->format('H:i')) ?> <span class="muted small">(<?= h(late_by_text($nowLocal->getTimestamp() - $slot['local']->getTimestamp())) ?> ago)</span></li>
+            <?php render_dose_item($slot, 'index.php#block-late', true); ?>
+        <?php endforeach; ?></ul>
+    </div>
+    <?php endif;
+    // Grouped by part of the day, each with one button for every dose in it not yet recorded. Running-late doses are listed above instead.
     $blocks = [];
+    $blockSize = [];
     foreach ($slots as $slot) {
-        $blocks[dose_block($slot['local']->format('H:i'))][] = $slot;
+        $key = dose_block($slot['local']->format('H:i'));
+        $blockSize[$key] = ($blockSize[$key] ?? 0) + 1;
+        if (!isset($lateKeys[$slot['schedule']['id'] . '|' . $slot['utc']])) {
+            $blocks[$key][] = $slot;
+        }
     }
     foreach (DOSE_BLOCKS as $blockKey => $block):
         if (empty($blocks[$blockKey])) {
             continue;
         }
-        $open = array_filter($blocks[$blockKey], fn ($s) => $s['log'] === null); ?>
+        $open = array_filter($blocks[$blockKey], fn ($s) => $s['log'] === null);
+        // Every dose in this part of the day logged: one line, which opens to show them (and Undo).
+        if (!$open && ($blockSize[$blockKey] ?? 0) === count($blocks[$blockKey])):
+            $taken = count(array_filter($blocks[$blockKey], fn ($s) => $s['status'] === 'taken')); ?>
+    <details class="dose-block dose-block-done" id="block-<?= h($blockKey) ?>">
+        <summary><span class="dose-block-done-label"><strong><?= h($block['label']) ?></strong> &#10003; all logged</span>
+            <span class="muted small"><?= $taken ?> taken<?= count($blocks[$blockKey]) > $taken ? ', ' . (count($blocks[$blockKey]) - $taken) . ' skipped' : '' ?></span></summary>
+        <ul class="dose-list"><?php foreach ($blocks[$blockKey] as $slot) { render_dose_item($slot, 'index.php#block-' . $blockKey); } ?></ul>
+    </details>
+        <?php continue; endif; ?>
     <div class="dose-block" id="block-<?= h($blockKey) ?>">
         <div class="dose-block-head">
             <h3><?= h($block['label']) ?></h3>

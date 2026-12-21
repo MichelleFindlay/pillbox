@@ -510,11 +510,7 @@ render_header('Account', 'account');
         <fieldset>
             <legend>Care categories</legend>
             <p class="muted small">Only the ones you switch on appear in the Care tab, on Today and in your calendar feed. Switching one off keeps its history.</p>
-            <div class="checks">
-                <?php $myAreas = user_care_areas($user); foreach (care_categories_for($user) as $key => $area): ?>
-                <label class="check"><input type="checkbox" name="care_areas[]" value="<?= h($key) ?>"<?= checked(in_array($key, $myAreas, true)) ?>> <?= $area['icon'] ?> <?= h($area['title']) ?></label>
-                <?php endforeach; ?>
-            </div>
+            <?php care_category_picker($user, user_care_areas($user)); ?>
         </fieldset>
         <fieldset>
             <legend>Mind</legend>

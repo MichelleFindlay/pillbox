@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS users (
     weekly_push      TINYINT(1)    NOT NULL DEFAULT 1,  -- the weekly review: a notification on Sunday evening
     weekly_email     TINYINT(1)    NOT NULL DEFAULT 0,  -- ... and by email
     last_weekly_on   DATE          NULL,
+    seen_version     VARCHAR(20)   NULL,     -- the version whose "What's new" they last saw
     onboarded_at     DATETIME      NULL,     -- finished (or skipped) the first-login setup
     created_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_login_at    DATETIME      NULL,
@@ -178,6 +179,7 @@ CREATE TABLE IF NOT EXISTS medications (
     supply_price    DECIMAL(8,2)  NULL,          -- what a supply costs, for private and bought medicines
     brand           VARCHAR(100)  NULL,          -- brand or manufacturer of the current supply
     controlled      TINYINT(1)    NOT NULL DEFAULT 0, -- a controlled drug (e.g. stimulants): prescriptions expire 28 days after writing
+    time_critical   TINYINT(1)    NOT NULL DEFAULT 0, -- must be taken within 30 minutes (e.g. Parkinson's): late after 30 minutes, reminded even in quiet hours
     rx_written      DATE          NULL,          -- the latest prescription's date, until it's collected
     rx_days         SMALLINT UNSIGNED NULL,      -- days of supply per prescription (often 30 for controlled drugs)
     is_private      TINYINT(1)    NOT NULL DEFAULT 0, -- reminders and emails just say "Reminder"; hidden from people it's shared with

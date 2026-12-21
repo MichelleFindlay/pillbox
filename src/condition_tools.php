@@ -42,6 +42,20 @@ const CARE_AREA_MED_PATTERNS = [
     'diabetes'      => '/\b(insulin|novorapid|humalog|fiasp|lantus|levemir|toujeo|tresiba|abasaglar|metformin|glucophage|gliclazide|glimepiride|sitagliptin|linagliptin|alogliptin|ozempic|trulicity|rybelsus|dapagliflozin|empagliflozin|canagliflozin)\b/i',
     'thyroid'       => '/\b(levothyroxine|thyroxine|liothyronine|carbimazole|propylthiouracil)\b/i',
     'migraine'      => '/\b(\w+triptan|rimegepant|vydura|atogepant|aquipta|erenumab|aimovig|fremanezumab|ajovy|galcanezumab|emgality|eptinezumab)\b/i',
+    'parkinsons'    => '/\b(levodopa|co-?careldopa|sinemet|madopar|co-?beneldopa|stalevo|rasagiline|azilect|safinamide|xadago|opicapone|ongentys|entacapone|apomorphine|duodopa|produodopa)\b/i',
+    'transplant'    => '/\b(prograf|advagraf|adoport|envarsus|modigraf|dailiport|neoral|capimune|deximune|sirolimus|rapamune|everolimus|certican|belatacept|nulojix)\b/i',
+    'arthritis'     => '/\b(methotrexate|metoject|zlatal|nordimet|leflunomide|arava|hydroxychloroquine|plaquenil|tocilizumab|sarilumab|abatacept|baricitinib|olumiant|tofacitinib|xeljanz|upadacitinib|rinvoq|etanercept|enbrel|benepali|certolizumab|golimumab)\b/i',
+    'hiv'           => '/\b(biktarvy|bictegravir|dolutegravir|tivicay|triumeq|dovato|juluca|genvoya|stribild|odefsey|eviplera|atripla|symtuza|darunavir|prezista|rezolsta|raltegravir|isentress|rilpivirine|edurant|doravirine|delstrigo|efavirenz|vocabria|rekambys|atazanavir|lenacapavir|sunlenca)\b/i',
+    'sickle_cell'   => '/\b(hydroxycarbamide|siklos|xromi|crizanlizumab|adakveo)\b/i',
+    'ms'            => MS_DMT_PATTERN,
+    'dementia'      => DEMENTIA_MED_PATTERN,
+    'gout'          => '/\b(allopurinol|zyloric|febuxostat|adenuric|colchicine)\b/i',
+    'endo_pcos'     => '/\b(ryeqo|dienogest|visanne|zalkya)\b/i',
+    'fertility'     => '/\b(gonal-?f|menopur|ovaleap|bemfola|rekovelle|fostimon|meriofert|pergoveris|elonva|cetrotide|cetrorelix|ganirelix|orgalutran|fyremadel|ovitrelle|pregnyl|cyclogest|lubion|crinone|prolutex|clomifene|clomid)\b/i',
+    'prostate'      => '/\b(tamsulosin|flomaxtra|alfuzosin|xatral|silodosin|dutasteride|avodart|combodart|proscar|bicalutamide|enzalutamide|abiraterone|apalutamide|darolutamide|degarelix|orgovyx)\b/i',
+    'liver'         => '/\b(rifaximin|targaxan|ursodeoxycholic|ursofalk|obeticholic|ocaliva|entecavir|baraclude|vemlidy|sofosbuvir|epclusa|maviret|zepatier)\b/i',
+    'bladder'       => BLADDER_MED_PATTERN,
+    'travel_health' => '/\b(malarone|atovaquone|mefloquine|lariam|chloroquine)\b/i',
     'respiratory'   => '/\b(salbutamol|ventolin|beclometasone|clenil|fostair|symbicort|seretide|fluticasone propionate|tiotropium|spiriva|trelegy|trimbow|montelukast|umeclidinium|anoro|relvar)\b/i',
 ];
 // Forms that don't count for a suggestion (hydrocortisone cream isn't adrenal insufficiency).
@@ -149,6 +163,31 @@ function condition_auto_check_rules(): array
             'med_review' => fn ($p, $m) => count($m) >= 5,
             'respect'    => fn ($p) => ($p['respect'] ?? '') === 'have',
         ],
+        'parkinsons'  => ['pd_review' => fn () => true, 'pd_card' => fn ($p, $m) => (bool) meds_matching($m, PD_MED_PATTERN)],
+        'transplant'  => ['tx_clinic' => fn () => true, 'tx_skin' => fn () => true, 'tx_level' => fn ($p, $m) => (bool) meds_matching($m, '/tacrolimus|prograf|advagraf|adoport|envarsus|ciclosporin|neoral/i')],
+        'arthritis'   => [
+            'ra_review'    => fn () => true,
+            'dmard_bloods' => fn ($p, $m) => (bool) meds_matching($m, '/methotrexate|metoject|leflunomide|arava|sulfasalazine|azathioprine|mycophenolate/i'),
+            'hcq_eyes'     => fn ($p, $m) => (bool) meds_matching($m, '/hydroxychloroquine|plaquenil/i'),
+            'biologic'     => fn ($p, $m) => (bool) meds_matching($m, BIOLOGIC_PATTERN),
+        ],
+        'hiv'         => ['hiv_bloods' => fn () => true, 'hiv_clinic' => fn () => true, 'hiv_injection' => fn ($p) => !empty($p['injections'])],
+        'sickle_cell' => ['scd_review' => fn () => true, 'scd_bloods' => fn ($p, $m) => (bool) meds_matching($m, HYDROXYCARBAMIDE_PATTERN),
+            'tcd' => fn ($p, $m, $u) => user_age($u) !== null && user_age($u) < 16],
+        'ms'          => ['ms_review' => fn () => true, 'ms_mri' => fn () => true, 'jcv' => fn ($p, $m) => (bool) meds_matching($m, '/natalizumab|tysabri|tyruko/i')],
+        'stroke'      => ['stroke_review' => fn () => true, 'stroke_bp' => fn () => true],
+        'dementia'    => ['dem_review' => fn () => true],
+        'fatigue'     => ['mecfs_review' => fn () => true],
+        'pain'        => ['pain_review' => fn ($p, $m) => (bool) (meds_matching($m, OPIOID_PATTERN) || meds_matching($m, GABAPENTINOID_PATTERN))],
+        'gout'        => ['urate' => fn ($p, $m) => (bool) meds_matching($m, ALLOPURINOL_PATTERN), 'gout_review' => fn () => true],
+        'endo_pcos'   => ['pcos_bp' => fn ($p) => $has($p, 'conditions', 'pcos'), 'pcos_hba1c' => fn ($p) => $has($p, 'conditions', 'pcos')],
+        'prostate'    => ['psa' => fn ($p) => !empty($p['conditions']), 'bone_density' => fn ($p, $m) => (bool) meds_matching($m, PROSTATE_CANCER_MED_PATTERN)],
+        'liver'       => ['lfts' => fn () => true, 'hcc_scan' => fn ($p) => $has($p, 'conditions', 'cirrhosis')],
+        'bladder'     => ['catheter_change' => fn ($p) => in_array($p['catheter'] ?? 'none', ['urethral', 'suprapubic'], true), 'catheters' => fn ($p) => ($p['catheter'] ?? 'none') !== 'none'],
+        'lymphoedema' => ['garment' => fn () => true, 'lymph_review' => fn () => true, 'rescue_abx' => fn ($p) => !empty($p['rescue_pack'])],
+        'surgery'     => ['follow_up' => fn ($p) => !empty($p['date'])],
+        'travel_health' => ['ghic' => fn () => true],
+        'child'       => ['child_flu' => fn () => true],
     ];
 }
 
@@ -226,6 +265,49 @@ function condition_alerts(array $user, DateTimeImmutable $today): array
         if (count($falls) >= 2 && $falls[0]['happened_at'] >= gmdate('Y-m-d H:i:s', time() - 7 * 86400)) {
             $out[] = ['ref' => 'falls|' . $falls[0]['id'], 'level' => 'warn', 'title' => 'More than one fall',
                 'text' => count($falls) . ' falls in the last year. Tell your GP: they can refer you to a falls service and review your medicines.', 'url' => 'care.php?area=later_life', 'private' => false];
+        }
+    }
+    $since = fn (int $hours) => gmdate('Y-m-d H:i:s', time() - $hours * 3600);
+    if ($on('sickle_cell')) {
+        foreach (care_events($uid, 'sickle_cell', 'crisis', $since(24), 5) as $e) {
+            if (!empty($e['details']['fever']) || !empty($e['details']['breathless'])) {
+                $out[] = ['ref' => 'scd|' . $e['id'], 'level' => 'bad', 'title' => 'Sickle cell: get seen today',
+                    'text' => !empty($e['details']['breathless']) ? 'You logged chest pain or breathlessness: call 999 or go to A&E.' : 'You logged a temperature of 38°C or above: contact your sickle cell team or go to A&E today.',
+                    'url' => 'care.php?area=sickle_cell', 'private' => false];
+                break;
+            }
+        }
+    }
+    if ($on('transplant')) {
+        $t = recent_readings($uid, 'temperature', 1);
+        $fever = $t && strtotime($t[0]['recorded_at'] . ' UTC') > time() - 12 * 3600 && (float) $t[0]['value1'] >= 38;
+        $signs = array_filter(care_events($uid, 'transplant', 'symptom', $since(24), 5), fn ($e) => array_intersect((array) ($e['details']['signs'] ?? []), ['fever', 'less_urine', 'tender']) || (float) ($e['details']['temp'] ?? 0) >= 38);
+        if ($fever || $signs) {
+            $phone = care_profile($uid, 'transplant')['unit_phone'] ?? null;
+            $out[] = ['ref' => 'tx|' . ($fever ? 't' . $t[0]['id'] : 'e' . reset($signs)['id']), 'level' => 'bad', 'title' => 'Call your transplant unit',
+                'text' => 'A fever or signs of rejection with a transplant need checking today. Call your transplant unit' . ($phone ? " ($phone)" : '') . '.', 'url' => 'care.php?area=transplant', 'private' => false];
+        }
+    }
+    if ($on('surgery')) {
+        foreach (care_events($uid, 'surgery', 'wound', $since(48), 3) as $e) {
+            if (array_intersect((array) ($e['details']['signs'] ?? []), ['red', 'hot', 'pus', 'open']) || (float) ($e['details']['temp'] ?? 0) >= 38) {
+                $out[] = ['ref' => 'surg|' . $e['id'], 'level' => 'warn', 'title' => 'Wound check', 'text' => 'Your last wound check had signs of infection. If you haven\'t yet, contact your ward, GP or 111 today.',
+                    'url' => 'care.php?area=surgery#surgery-wound', 'private' => false];
+                break;
+            }
+        }
+    }
+    if ($on('lymphoedema') && ($c = care_events($uid, 'lymphoedema', 'cellulitis', $since(72), 1))) {
+        $out[] = ['ref' => 'lymph|' . $c[0]['id'], 'level' => 'warn', 'title' => 'Cellulitis', 'text' => 'You logged cellulitis. If it is spreading or you feel feverish, see a doctor today; keep the limb raised and rest.',
+            'url' => 'care.php?area=lymphoedema#lymphoedema-cellulitis', 'private' => false];
+    }
+    if ($on('liver')) {
+        foreach (care_events($uid, 'liver', 'day', $since(24), 2) as $e) {
+            if (!empty($e['details']['black']) || ($e['details']['confusion'] ?? '') === 'marked') {
+                $out[] = ['ref' => 'liver|' . $e['id'], 'level' => 'bad', 'title' => 'Liver: get help now', 'text' => !empty($e['details']['black']) ? 'Black, tarry poo or vomiting blood: call 999.' : 'New confusion with liver disease: call your liver team or 111 now.',
+                    'url' => 'care.php?area=liver', 'private' => false];
+                break;
+            }
         }
     }
     return $out;
@@ -311,6 +393,8 @@ function sick_mode_relevant(array $user): bool
 const CONDITION_QUICK_LOG = [
     'epilepsy' => ['seizure'], 'glp1' => ['injection'], 'heart' => ['weight'], 'cancer' => ['temp'], 'adrenal' => ['sick_day'],
     'quit' => ['drink', 'slip'], 'bowel' => ['day'], 'later_life' => ['fall'],
+    'parkinsons' => ['state'], 'sickle_cell' => ['crisis'], 'arthritis' => ['flare'], 'ms' => ['day'], 'dementia' => ['behaviour'], 'fatigue' => ['day'], 'pain' => ['pain'],
+    'gout' => ['flare'], 'endo_pcos' => ['day'], 'bladder' => ['wee', 'drink'], 'surgery' => ['day'], 'child' => ['fever'],
 ];
 
 /** The quick log card on Today: one-tap diary entries for the areas switched on. */

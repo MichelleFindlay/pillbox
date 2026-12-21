@@ -50,6 +50,30 @@ Edit the medicine and change the amounts or times. Changes only apply from now o
 
 ![A medicine's dose history, with a form to add an earlier change](images/medicine-history.png)
 
+## Planning a dose change
+
+For a medicine that goes up or down in steps, such as starting lamotrigine or coming off prednisolone, open the medicine and press **Plan a dose change**. Type what your prescriber said, for example "up 25 mg every 2 weeks to 200 mg" or "down 5 mg every week to 0", and press **Fill in from this**, or fill in the boxes:
+
+- **From**: the date the plan starts
+- **Take a day, to start**: the amount for the first step (in mg if the strength is a plain amount like "25mg", otherwise in tablets, ml and so on). If you only describe the step, the first step is today's dose plus (or minus) one step.
+- **Then change it by**, **every** so many days or weeks, **until it reaches** the target. A target of 0 stops the medicine after the last step.
+- **Dose times**: each day's amount is split across them, in whole or half tablets, with any extra on the later doses (50 mg in two doses of 25 mg tablets is 1 and 1; 75 mg is 1 in the morning and 2 in the evening)
+
+**Show the steps** lists every step with its dates and doses. **Save this plan** replaces the medicine's dose times from the start date (doses before then are kept), and adds each step to its dose change history, so Today, reminders, stock estimates and the repeat calendar follow it. Pillbox writes down the plan you've been given; it doesn't suggest one. It works for medicines taken every day; change ones taken every few days or weeks in their own form.
+
+## Before you save: combinations to check
+
+When you add or change a medicine, Pillbox checks it against your other medicines, allergies and Care details as you type, and shows anything it knows about under **Before you save**. For example:
+
+- an anti-inflammatory painkiller (ibuprofen, naproxen…) with a blood thinner, or with heart failure or kidney disease
+- epilepsy medicines that make the pill less effective, lamotrigine with the combined pill, and valproate or topiramate if you could get pregnant
+- Mounjaro with the pill, and weight-loss injections with insulin or gliclazide (hypos)
+- combined contraception with migraine with aura or raised blood pressure
+- thyroid medicine with calcium, iron or antacids, and bisphosphonates with calcium
+- anything you're allergic to
+
+If there's something to check, the button says **Save anyway**: check with your pharmacist or prescriber, and save it if they already know. This isn't a full interaction checker: your pharmacist has one.
+
 ## Stock and prescriptions
 
 Enter **Stock on hand** to keep count: it goes down as you log doses.
@@ -58,6 +82,16 @@ Enter **Stock on hand** to keep count: it goes down as you log doses.
 - **Mark a repeat as ordered** remembers you've asked for more.
 - Pillbox shows when supply runs out and when to **ask for your next prescription**. For controlled drugs, enter the date the prescription was written to see the **collect by** date. You can get notifications for both.
 - **Pharmacy, prescription and stock notes** (controlled drugs) keep track of shortages ("out of stock at the High St pharmacy").
+
+## Repeat prescription calendar
+
+**Repeats** (on the Meds page) lists each repeat prescription with how much is left, the day to **ask for it by** and the day it **runs out**, worked out from your stock and dose schedule. Bought medicines, short courses and anything without a stock count are left out; record your stock to include them.
+
+**Order them all on one day** lines them up. The order day is the first "ask for it by" date; repeats ordered then are ready about a week later. For each medicine it shows how much to ask for this time so they all run out on the same day, 4, 8 or 12 weeks later (choose which). From then on, you order everything together. Ask your GP practice or pharmacy to **synchronise** your repeats: not every practice can, and controlled drugs are usually limited to 30 days. A medicine with plenty left joins on a later order day instead, with the amount to ask for then. If one runs out before the order would be ready, it says so.
+
+**Mark the ticked ones as ordered** marks several at once; press **Collected** on Meds as you pick each one up.
+
+If notifications are on, one reminder covers every repeat due that day, and mentions any due within the next week so you can order them at the same time.
 
 ## How it's working
 
@@ -88,6 +122,16 @@ While you're away, Pillbox shows times in local time, and each dose also shows i
 
 ![Planning a trip, and how dose times should change](images/travel.png)
 
+With **Travel health** switched on in Care, each trip also gets a health checklist: vaccines, malaria tablets with the dates to start and finish, insurance and a letter for controlled drugs (see [More conditions](more-conditions.md#travel-health)).
+
+## Time-critical medicines
+
+Tick **Time-critical** on a medicine's form for one that must be taken within 30 minutes of its time. Parkinson's medicines count as time-critical automatically when the Parkinson's category is on. A time-critical dose:
+
+- moves to **Running late** on Today after 30 minutes, not an hour
+- gets a second reminder at 30 minutes if it isn't logged, even in quiet hours
+- shows a **time-critical** label on Today
+
 ## Stopping a medicine
 
-**Stop** keeps all its history. **Restart** brings it back. **Delete** removes it and its history for good. Leftover stopped medicines appear in Care > Sharps and disposal, as a reminder to take them back to a pharmacy.
+**Stop** keeps all its history. **Restart** (under Stopped medications) brings it back in one tap, with the dose times it had when it stopped, from today; edit it if your dose has changed. **Delete** removes it and its history for good. Leftover stopped medicines appear in Care > Sharps and disposal, as a reminder to take them back to a pharmacy.

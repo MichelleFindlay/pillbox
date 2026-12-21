@@ -3,7 +3,7 @@
 // (styles, scripts, icons) are cached - pages with health data never are.
 'use strict';
 
-const CACHE = 'pillbox-static-v4';
+const CACHE = 'pillbox-static-v7';
 const PRECACHE = [
   'offline.html',
   'assets/style.css',
@@ -73,23 +73,44 @@ self.addEventListener('push', (event) => {
     renotify: true,
     icon: new URL('assets/icons/icon-192.png', self.registration.scope).href,
     badge: new URL('assets/icons/icon-192.png', self.registration.scope).href,
-    data: { url: msg.url || self.registration.scope },
+    data: { url: msg.url || self.registration.scope, act: msg.act || null, actUrl: msg.act_url || null },
+    actions: Array.isArray(msg.actions) ? msg.actions.slice(0, 2) : [],
   }));
 });
 
 // Tapping a notification opens (or focuses) Pillbox at the right page.
+// "Taken" or "Skip" on a dose reminder logs it without opening Pillbox (the reminder carries a token for that dose).
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  let target = new URL(event.notification.data && event.notification.data.url ? event.notification.data.url : '', self.registration.scope).href;
+  const data = event.notification.data || {};
+  let target = new URL(data.url || '', self.registration.scope).href;
   if (!target.startsWith(self.registration.scope)) {
     target = self.registration.scope; // only ever Pillbox's own pages
   }
-  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+  const open = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
     for (const w of windows) {
       if (w.url.startsWith(self.registration.scope) && 'focus' in w) {
         return w.navigate(target).then((c) => (c || w).focus());
       }
     }
     return self.clients.openWindow(target);
-  }));
+  });
+  const actUrl = data.actUrl ? new URL(data.actUrl, self.registration.scope).href : '';
+  if ((event.action === 'take' || event.action === 'skip') && data.act && actUrl.startsWith(self.registration.scope)) {
+    event.waitUntil(fetch(actUrl, {
+      method: 'POST', credentials: 'omit',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+      body: new URLSearchParams({ action: event.action, token: data.act }).toString(),
+    }).then((r) => r.json()).then((res) => {
+      if (res && res.ok) {
+        return self.registration.showNotification('Pillbox', {
+          body: res.message, tag: event.notification.tag, silent: true,
+          icon: new URL('assets/icons/icon-192.png', self.registration.scope).href, data: { url: data.url || '' },
+        });
+      }
+      return open(); // too soon, expired or changed: Pillbox explains
+    }).catch(open));
+    return;
+  }
+  event.waitUntil(open());
 });

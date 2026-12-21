@@ -29,21 +29,38 @@ foreach (array_keys($kinds) as $kind) {
 }
 $allMeds = user_medications($uid);
 $meds = match ($area) {
-    'later_life' => $allMeds, // a medication review looks at all of them
+    'later_life' => $allMeds, // a medication review (or an operation, a trip, a carer) looks at all of them
     'epilepsy'   => array_merge(meds_matching($allMeds, AED_PATTERN), meds_matching($allMeds, RESCUE_PATTERN)),
     'kidney'     => array_merge(meds_matching($allMeds, CARE_AREA_MED_PATTERNS['kidney']), meds_matching($allMeds, SADMANS_PATTERN)),
     'heart'      => array_merge(meds_matching($allMeds, CARE_AREA_MED_PATTERNS['heart']), meds_matching($allMeds, '/\b(\w+olol|\w+pril|\w+sartan|furosemide|bumetanide|spironolactone|eplerenone|\w+gliflozin|amiodarone|statin|\w+statin)\b/i')),
+    'parkinsons' => meds_matching($allMeds, PD_MED_PATTERN),
+    'transplant' => meds_matching($allMeds, TX_MED_PATTERN),
+    'arthritis'  => array_merge(meds_matching($allMeds, DMARD_PATTERN), meds_matching($allMeds, BIOLOGIC_PATTERN), meds_matching($allMeds, FOLIC_PATTERN)),
+    'hiv'        => meds_matching($allMeds, ART_PATTERN),
+    'sickle_cell' => array_merge(meds_matching($allMeds, HYDROXYCARBAMIDE_PATTERN), meds_matching($allMeds, PENICILLIN_V_PATTERN), meds_matching($allMeds, FOLIC_PATTERN), meds_matching($allMeds, OPIOID_PATTERN)),
+    'stroke'     => array_merge(meds_matching($allMeds, ANTIPLATELET_PATTERN), meds_matching($allMeds, ANTICOAGULANT_PATTERN), meds_matching($allMeds, STATIN_PATTERN), meds_matching($allMeds, '/\b(\w+pril|\w+sartan|amlodipine|indapamide)\b/i')),
+    'dementia', 'surgery', 'travel_health' => $allMeds,
+    'pain'       => array_merge(meds_matching($allMeds, OPIOID_PATTERN), meds_matching($allMeds, GABAPENTINOID_PATTERN), meds_matching($allMeds, NSAID_PATTERN), meds_matching($allMeds, PARACETAMOL_PATTERN), meds_matching($allMeds, '/\b(amitriptyline|duloxetine|nortriptyline)\b/i')),
+    'gout'       => array_merge(meds_matching($allMeds, ALLOPURINOL_PATTERN), meds_matching($allMeds, COLCHICINE_PATTERN), meds_matching($allMeds, NSAID_PATTERN)),
+    'fertility'  => meds_matching($allMeds, IVF_MED_PATTERN),
+    'prostate'   => array_merge(meds_matching($allMeds, ALPHA_BLOCKER_PATTERN), meds_matching($allMeds, FIVE_ARI_PATTERN), meds_matching($allMeds, PROSTATE_CANCER_MED_PATTERN)),
+    'liver'      => array_merge(meds_matching($allMeds, CARE_AREA_MED_PATTERNS['liver']), meds_matching($allMeds, LACTULOSE_PATTERN), meds_matching($allMeds, '/\b(propranolol|carvedilol|spironolactone|furosemide)\b/i')),
+    'bladder'    => meds_matching($allMeds, BLADDER_MED_PATTERN),
     default      => meds_matching($allMeds, CARE_AREA_MED_PATTERNS[$area] ?? '/(?!)/'),
 };
 $meds = array_values(array_column($meds, null, 'id'));
 $schedules = $meds ? schedules_by_medication(array_column($meds, 'id'), $today->format('Y-m-d')) : [];
-$readingMetrics = ['heart' => ['weight' => 'kg'], 'glp1' => ['weight' => 'kg'], 'cancer' => ['temperature' => '°C'], 'kidney' => ['weight' => 'kg']][$area] ?? [];
+$readingMetrics = ['heart' => ['weight' => 'kg'], 'glp1' => ['weight' => 'kg'], 'cancer' => ['temperature' => '°C'], 'kidney' => ['weight' => 'kg'],
+    'transplant' => ['temperature' => '°C'], 'sickle_cell' => ['temperature' => '°C'], 'fatigue' => ['heart_rate' => 'bpm']][$area] ?? [];
 $readings = [];
 foreach ($readingMetrics as $metric => $unit) {
     $readings[$metric] = recent_readings($uid, $metric, (int) $from->diff($today)->days + 1);
 }
 $labs = recent_labs($uid, ['kidney' => ['egfr', 'creatinine', 'potassium', 'acr', 'haemoglobin'], 'heart' => ['egfr', 'potassium', 'sodium', 'inr'],
-    'bowel' => ['calprotectin', 'haemoglobin', 'crp', 'ferritin'], 'bone' => ['vitamin_d', 'calcium'], 'later_life' => ['egfr', 'sodium']][$area] ?? [], 30);
+    'bowel' => ['calprotectin', 'haemoglobin', 'crp', 'ferritin'], 'bone' => ['vitamin_d', 'calcium'], 'later_life' => ['egfr', 'sodium'],
+    'transplant' => ['tacrolimus', 'ciclosporin', 'creatinine', 'egfr', 'alt', 'wbc'], 'arthritis' => ['wbc', 'neutrophils', 'alt', 'egfr', 'crp', 'esr'], 'hiv' => ['viral_load', 'cd4', 'egfr'],
+    'sickle_cell' => ['haemoglobin', 'neutrophils', 'platelets', 'ferritin'], 'ms' => ['wbc', 'neutrophils', 'alt'], 'stroke' => ['ldl', 'cholesterol', 'hba1c'], 'gout' => ['urate', 'egfr'],
+    'endo_pcos' => ['hba1c', 'testosterone', 'haemoglobin'], 'prostate' => ['psa'], 'liver' => ['alt', 'alp', 'ggt', 'bilirubin', 'albumin', 'platelets', 'inr']][$area] ?? [], 30);
 $labs = array_filter($labs, fn ($l) => isset(LAB_TESTS[$l['test']]));
 $checks = [];
 foreach (health_checks($uid, $area) as $c) {
@@ -94,8 +111,17 @@ render_header($a['title'] . ' summary', 'care');
         <?php else: ?><p class="muted small">None recorded in this period.</p><?php endif; ?>
     </section>
     <?php endforeach; ?>
+    <?php if ($area === 'child'): foreach (child_list($uid) as $c): ?>
+    <section>
+        <h2><?= h($c['name']) ?><?= !empty($c['dob']) ? ' · born ' . h((new DateTimeImmutable($c['dob']))->format('j M Y')) : '' ?></h2>
+        <dl class="stats"><?php foreach (CHILD_FIELDS as $key => $field): if ($key === 'name' || $key === 'dob' || empty($c[$key])) { continue; } ?>
+            <div><dt><?= h($field[0]) ?></dt><dd><?= nl2br(h(condition_value_text($field, $c[$key]))) ?></dd></div>
+        <?php endforeach; ?></dl>
+    </section>
+    <?php endforeach; endif; ?>
     <section>
         <h2>Medicines</h2>
+        <?php if ($area === 'parkinsons' && $meds): ?><p><strong>Time-critical: these must be given at the times shown, within 30 minutes. Please don't stop them or delay them, including if I am nil by mouth: ask the Parkinson's team or pharmacist about another route.</strong></p><?php endif; ?>
         <?php if (!$meds): ?><p class="muted"><?= meds_not_shared() ? 'Not shared.' : 'None recorded that relate to this.' ?></p><?php endif; ?>
         <ul><?php foreach ($meds as $m): ?><li><strong><?= h($m['name']) ?></strong> <?= h((string) $m['strength']) ?> · <?= h(medication_regimen($m, $schedules[$m['id']] ?? [])) ?>
             <?= $area === 'later_life' && preg_match(FALLS_RISK_PATTERN, $m['name']) ? ' <em>(can make falls more likely)</em>' : '' ?></li><?php endforeach; ?></ul>

@@ -31,6 +31,7 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 - [ADHD and autism](adhd-autism.md)
 - [Gender-affirming care](gender-affirming-care.md)
 - [Long-term conditions](long-term-conditions.md): epilepsy, GLP-1 weight-loss injections, adrenal insufficiency and steroids, heart failure, AF and blood thinners, stopping smoking and alcohol, kidneys, cancer treatment, bowel conditions and stomas, bones, sexual health, and later life
+- [More conditions and times of life](more-conditions.md): Parkinson's, transplants, inflammatory arthritis, HIV, sickle cell, MS, stroke recovery, dementia, ME/CFS and long COVID, chronic pain, gout, endometriosis and PCOS, fertility treatment, prostate, liver, bladder, lymphoedema, surgery, travel health, and caring for a child
 
 ## You and your account
 
@@ -42,5 +43,7 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 ## Running Pillbox (admins)
 
 - [Administration](admin.md): users, sign-ups, site settings, connected services, scheduled tasks, updates, terms and privacy
+
+After an update, **What's new** pops up over Today once, with links to each new feature. Close it with the × in the top right (or Escape). To see it again, choose **What's new** at the bottom of any page.
 
 Questions? See [Frequently asked questions](faq.md).

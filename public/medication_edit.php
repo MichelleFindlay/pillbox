@@ -13,7 +13,7 @@ if ($id && !$med) {
 }
 
 $fields = ['name', 'dmd_code', 'strength', 'form', 'dose_unit', 'colour', 'reason', 'instructions', 'prescriber', 'notes',
-    'as_needed', 'prn_dose_amount', 'prn_max_daily', 'stock_count', 'low_stock_days', 'expiry_date', 'mental_health', 'start_date', 'end_date', 'supply_type', 'supply_price', 'course', 'course_days', 'is_supplement', 'is_private', 'controlled', 'rx_days', 'brand'];
+    'as_needed', 'prn_dose_amount', 'prn_max_daily', 'stock_count', 'low_stock_days', 'expiry_date', 'mental_health', 'start_date', 'end_date', 'supply_type', 'supply_price', 'course', 'course_days', 'is_supplement', 'is_private', 'controlled', 'rx_days', 'brand', 'time_critical'];
 $form = $med ?? ['form' => 'tablet', 'dose_unit' => 'tablet', 'colour' => MED_COLOURS[0], 'as_needed' => 0, 'course' => 'ongoing',
     // "Add supplement": bought without a prescription, and listed under Supplements.
     'is_supplement' => get('supplement') === '1' ? 1 : 0, 'supply_type' => get('supplement') === '1' ? 'otc' : 'nhs',
@@ -31,6 +31,17 @@ if (!$med && ($preset = hormone_preset(get('preset')))) {
         'valid_from' => null, 'valid_to' => null], [], 'same', [])];
 }
 $errors = [];
+$interactions = [];
+
+// Live check while filling in the form (assets/app.js): the warnings this medicine would add, as JSON.
+if (!is_post() && get('check') === '1') {
+    $candidate = ['name' => mb_substr(get('name'), 0, 150), 'brand' => mb_substr(get('brand'), 0, 100), 'reason' => mb_substr(get('reason'), 0, 150),
+        'instructions' => mb_substr(get('instructions'), 0, 255), 'end_date' => get('end_date'), 'is_private' => 0];
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    echo json_encode(['warnings' => mb_strlen($candidate['name']) >= 3 ? interactions_added($user, $candidate, $med) : []]);
+    exit;
+}
 
 if (is_post()) {
     require_post();
@@ -42,6 +53,7 @@ if (is_post()) {
     $form['is_supplement'] = isset($_POST['is_supplement']) ? 1 : 0;
     $form['is_private'] = isset($_POST['is_private']) ? 1 : 0;
     $form['controlled'] = isset($_POST['controlled']) ? 1 : 0;
+    $form['time_critical'] = isset($_POST['time_critical']) ? 1 : 0;
     $form['rx_days'] = ctype_digit((string) $form['rx_days']) && (int) $form['rx_days'] >= 1 && (int) $form['rx_days'] <= 366 ? (int) $form['rx_days'] : null;
 
     // ---- Validate medication fields ----
@@ -219,6 +231,16 @@ if (is_post()) {
         $errors[] = 'Add at least one dose time, or tick "Take as needed".';
     }
 
+    // Combinations Pillbox knows about, shown before saving: saved only once they've been seen ("Save anyway").
+    if (!$errors) {
+        $interactions = interactions_added($user, $form, $med);
+        if ($interactions && post('interactions_ok') !== interactions_signature($interactions)) {
+            $errors[] = 'Check the warnings below before saving.';
+        } else {
+            $interactions = [];
+        }
+    }
+
     if (!$errors) {
         $nullable = fn (string $v) => $v === '' ? null : $v;
         $values = [
@@ -226,7 +248,7 @@ if (is_post()) {
             $nullable($form['reason']), $nullable($form['instructions']), $nullable($form['prescriber']), $nullable($form['notes']),
             $form['as_needed'], $nullable($form['prn_dose_amount']), $nullable($form['prn_max_daily']), $form['min_interval_minutes'],
             $nullable($form['stock_count']), (int) $form['low_stock_days'], $nullable($form['expiry_date']), (int) $form['mental_health'], $form['start_date'], $nullable($form['end_date']),
-            $form['supply_type'], $form['supply_price'] === '' ? null : round((float) $form['supply_price'], 2), $form['course'], (int) $form['is_supplement'], (int) $form['is_private'], (int) $form['controlled'], $form['rx_days'], trim(mb_substr((string) $form['brand'], 0, 100)) ?: null,
+            $form['supply_type'], $form['supply_price'] === '' ? null : round((float) $form['supply_price'], 2), $form['course'], (int) $form['is_supplement'], (int) $form['is_private'], (int) $form['controlled'], $form['rx_days'], trim(mb_substr((string) $form['brand'], 0, 100)) ?: null, (int) $form['time_critical'],
         ];
 
         $oldSchedules = $med ? editing_schedules((int) $med['id'], $todayYmd) : [];
@@ -234,13 +256,13 @@ if (is_post()) {
             if ($med) {
                 q('UPDATE medications SET name = ?, dmd_code = ?, strength = ?, form = ?, dose_unit = ?, colour = ?, reason = ?, instructions = ?,
                      prescriber = ?, notes = ?, as_needed = ?, prn_dose_amount = ?, prn_max_daily = ?, min_interval_minutes = ?, stock_count = ?,
-                     low_stock_days = ?, expiry_date = ?, mental_health = ?, start_date = ?, end_date = ?, supply_type = ?, supply_price = ?, course = ?, is_supplement = ?, is_private = ?, controlled = ?, rx_days = ?, brand = ? WHERE id = ? AND user_id = ?',
+                     low_stock_days = ?, expiry_date = ?, mental_health = ?, start_date = ?, end_date = ?, supply_type = ?, supply_price = ?, course = ?, is_supplement = ?, is_private = ?, controlled = ?, rx_days = ?, brand = ?, time_critical = ? WHERE id = ? AND user_id = ?',
                     [...$values, $med['id'], $uid]);
                 $medId = (int) $med['id'];
             } else {
                 q('INSERT INTO medications (name, dmd_code, strength, form, dose_unit, colour, reason, instructions, prescriber, notes,
-                     as_needed, prn_dose_amount, prn_max_daily, min_interval_minutes, stock_count, low_stock_days, expiry_date, mental_health, start_date, end_date, supply_type, supply_price, course, is_supplement, is_private, controlled, rx_days, brand, user_id)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [...$values, $uid]);
+                     as_needed, prn_dose_amount, prn_max_daily, min_interval_minutes, stock_count, low_stock_days, expiry_date, mental_health, start_date, end_date, supply_type, supply_price, course, is_supplement, is_private, controlled, rx_days, brand, time_critical, user_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [...$values, $uid]);
                 $medId = (int) db()->lastInsertId();
             }
 
@@ -450,12 +472,15 @@ render_header($med ? 'Edit ' . $med['name'] : "Add $noun", 'meds');
 ?>
 <div class="page-head">
     <h1><?= $med ? 'Edit ' . h($med['name']) : 'Add ' . $noun ?> <?= help_link('medicines', 'adding-a-medicine', 'adding a medicine') ?></h1>
-    <a class="btn" href="<?= h(url('medications.php')) ?>">Cancel</a>
+    <span class="inline-actions">
+        <?php if ($med && !$med['as_needed']): ?><a class="btn" href="<?= h(url('dose_plan.php?id=' . (int) $med['id'])) ?>">Plan a dose change</a><?php endif; ?>
+        <a class="btn" href="<?= h(url('medications.php')) ?>">Cancel</a>
+    </span>
 </div>
 
 <?= form_errors($errors) ?>
 
-<form method="post" class="med-form">
+<form method="post" class="med-form" data-interaction-url="<?= h(url('medication_edit.php?check=1' . ($med ? '&id=' . (int) $med['id'] : ''))) ?>">
     <?= csrf_field() ?>
     <section class="card">
         <h2><?= ucfirst($noun) ?></h2>
@@ -502,6 +527,8 @@ render_header($med ? 'Edit ' . $med['name'] : "Add $noun", 'meds');
             <span>Controlled drug <span class="muted small">(e.g. ADHD stimulants: prescriptions usually cover 30 days and must be collected within 28 days of being written)</span></span></label>
         <label class="narrow" data-show-when="controlled"><span>Days of supply per prescription</span>
             <input type="number" name="rx_days" min="1" max="366" class="count-input" value="<?= h((string) ($form['rx_days'] ?? '30')) ?>"></label>
+        <label class="check"><input type="checkbox" name="time_critical" value="1"<?= checked(!empty($form['time_critical'])) ?>>
+            <span>Time-critical <span class="muted small">(must be within 30 minutes, such as Parkinson's medicines: shown as running late after 30 minutes, with a second reminder even in quiet hours)</span></span></label>
         <label class="check"><input type="checkbox" name="is_private" value="1"<?= checked(!empty($form['is_private'])) ?>>
             <span>Private <span class="muted small">(reminders and emails just say "Reminder", and it's hidden from anyone you share Pillbox with)</span></span></label>
         <label class="check"><input type="checkbox" name="is_supplement" value="1"<?= checked(!empty($form['is_supplement'])) ?>>
@@ -614,8 +641,16 @@ render_header($med ? 'Edit ' . $med['name'] : "Add $noun", 'meds');
         </div>
     </section>
 
+    <div class="card interaction-check" data-interactions<?= $interactions ? '' : ' hidden' ?> aria-live="polite">
+        <h2>&#9888; Before you save</h2>
+        <ul class="plain" data-interaction-list><?php foreach ($interactions as [$level, $text]): ?>
+            <li class="<?= $level === 'bad' ? 'flash flash-error' : ($level === 'warn' ? 'flash flash-warning' : 'flash flash-info') ?>"><?= h($text) ?></li>
+        <?php endforeach; ?></ul>
+        <p class="small">These are combinations Pillbox knows about from your other medicines and Care details. Check with your pharmacist or prescriber. If they already know, save it anyway.</p>
+    </div>
+    <?php if ($interactions): ?><input type="hidden" name="interactions_ok" value="<?= h(interactions_signature($interactions)) ?>"><?php endif; ?>
     <div class="form-actions">
-        <button class="btn btn-primary" type="submit"><?= $med ? 'Save changes' : 'Add medication' ?></button>
+        <button class="btn btn-primary" type="submit"><?= $interactions ? 'Save anyway' : ($med ? 'Save changes' : 'Add medication') ?></button>
         <a class="btn" href="<?= h(url('medications.php')) ?>">Cancel</a>
     </div>
 </form>

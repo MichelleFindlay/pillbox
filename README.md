@@ -16,9 +16,13 @@ A medication and health tracker built with PHP and MySQL. It works in mobile and
   days or weeks, only on some days of a repeating cycle (e.g. sequential HRT) or of each calendar month, and a
   **minimum time between doses** refuses a dose logged too soon (with "log anyway" if it really was taken).
 - **Today view**: tick off doses (Take, Skip or Undo), see missed doses, get low-stock warnings and log
-  as-needed doses. Deleting a dose log, diary entry or check offers **Undo** for 15 minutes instead of an "are you
+  as-needed doses. Doses over an hour late move to a **Running late** list at the top (Take now, Took it earlier), and
+  a part of the day with every dose logged folds into one line. After an update, a **What's new** notice links to the
+  new features once. Deleting a dose log, diary entry or check offers **Undo** for 15 minutes instead of an "are you
   sure?" box. With no signal, doses and diary entries made on an open page are kept on the phone (with the time they
   were pressed) and sent when it reconnects; anything not sent within 3 days is dropped.
+- **Say it**: a box on Today for short typed or dictated phrases ("weight 84.2", "bp 132 over 84", "seizure 2 minutes
+  asleep", "took lamotrigine", "paracetamol 2 at 9"), showing what it worked out before saving through the usual form.
 - **Search**: one search across medicines, dose notes, Care diaries and settings, checks, blood tests, allergies,
   emergency contacts, appointments and their questions, readings and handover notes (only what the viewer may see).
 - **Health readings**: blood pressure, heart rate, blood glucose, ketones, weight, temperature, SpO₂,
@@ -32,6 +36,17 @@ A medication and health tracker built with PHP and MySQL. It works in mobile and
 - **Weekly review**: the last 7 days' doses (taken, skipped, not logged), diary entries against the week before and
   when in the day they happened, alerts, checks coming up and anything snoozed, with a card on Today on Sundays and
   Mondays, a Sunday evening notification and an optional email. Nothing from Mind.
+- **Combinations checked before saving**: adding or changing a medicine checks it, as you type, against your other
+  medicines, allergies and Care details (anti-inflammatories with blood thinners, heart failure or kidney disease;
+  enzyme-inducing epilepsy medicines or Mounjaro with the pill; lamotrigine with the combined pill; valproate and
+  topiramate in pregnancy; GLP-1s with insulin or sulfonylureas; thyroid medicine and bisphosphonates with calcium or
+  iron), and asks you to **Save anyway** once you've seen them. Prompts to ask a pharmacist, not a full checker.
+- **Dose change planner**: type a titration or taper ("up 25 mg every 2 weeks to 200 mg", "down 5 mg every week to
+  0"), check the dated steps and how each day splits into whole or half tablets across the dose times, and save it as
+  the medicine's schedule, with each step in its change history (a taper to 0 stops the medicine).
+- **Repeat prescription calendar**: when each repeat runs out and when to ask for it, and a plan to line them all
+  up on one order day (4, 8 or 12 weeks), with the one-off amount of each to ask for so they run out together;
+  marks several as ordered at once, and one notification covers every repeat due that day (and those due within a week).
 - **Dose change history**: changes to strength, amount or timing are recorded automatically, e.g.
   "Increased from 10mg to 20mg a day", with the date and reason. Each medicine has a timeline, and you can
   add earlier changes by hand.
@@ -43,7 +58,9 @@ A medication and health tracker built with PHP and MySQL. It works in mobile and
   mobility and supports, emergency and first aid, sharps and disposal, screening and vaccinations, and long-term
   conditions: epilepsy, GLP-1 weight-loss injections, adrenal insufficiency and steroids, heart failure, AF and blood
   thinners, stopping smoking and alcohol, kidneys, cancer treatment, bowel conditions and stomas, bones, sexual health,
-  and later life. Choose which appear
+  and later life; and more conditions and times of life: Parkinson's, transplants, inflammatory arthritis, HIV, sickle
+  cell, MS, stroke recovery, dementia, ME/CFS and long COVID, chronic pain, gout, endometriosis and PCOS, fertility
+  treatment, prostate, liver, bladder, lymphoedema, surgery, travel health, and caring for a child. Choose which appear
   under **Account → Health profile**, along with your date of birth and sex (for screening). Each category can have:
   - **Routines** ticked off on the Today page: one-tap presets (brushing, screen breaks, physio exercises with reps,
     stretching, foot checks, monthly mole checks, CPAP cleaning...) or your own, at set times on chosen days or every
@@ -88,6 +105,20 @@ A medication and health tracker built with PHP and MySQL. It works in mobile and
     temperature warning at 37.5°C; a **bowel diary** with flare and stoma output warnings; **bones** (bisphosphonate
     timing, 5-year review, denosumab on time); **sexual health** (testing, PrEP reviews, PEP); and **later life**
     (falls, medicines that make falls more likely, memory, ReSPECT and lasting power of attorney).
+  - **More conditions and times of life** (see docs/more-conditions.md), built the same way: **Parkinson's** with
+    time-critical medicines (late after 30 minutes, a second reminder even in quiet hours; any medicine can be marked
+    time-critical), an on/off and dyskinesia diary and dopamine-blocker warnings; **transplant** levels, same brand,
+    rejection and infection signs; **inflammatory arthritis** with once-weekly methotrexate checks, DMARD bloods and a
+    28-joint diary; **HIV** (adherence, viral load and CD4, U=U, interactions; private by default when sharing);
+    **sickle cell** pain diary and crisis plan; **MS** relapses and treatment monitoring; **stroke** prevention targets
+    and rehab goals; **dementia** "about me" sheet, behaviour and sleep diary, delirium signs; **ME/CFS and long COVID**
+    energy diary, crashes and heart rate limits; **chronic pain** diary by site, pain plans and opioid and gabapentinoid
+    reviews; **gout** urate against target and allopurinol steps; **endometriosis and PCOS** symptoms by cycle day;
+    **fertility treatment** cycle calendar, injection sites, scans and the two-week wait (private by default);
+    **prostate** PSA trend and IPSS; **liver** tests, fibroscan, alcohol and paracetamol limits; a **bladder diary**;
+    **lymphoedema** measurements, garments and cellulitis; **surgery** pre-op medicines, wound checks and recovery;
+    **travel health** checklists for each trip in Travel mode with malaria tablet dates; and **caring for a child**
+    with each child's NHS immunisations, growth, and paracetamol and ibuprofen doses counted.
   - **Private health care**: insurance, cash plans, dental plans or self-pay, with membership number, claims phone,
     cost, excess, renewal (as a Care check), what's covered and yearly limits used and left; treatment and claims; and
     what it all costs. **Fill in from a policy document** reads a PDF, Word document or pasted text on the server (it
@@ -597,7 +628,7 @@ Under **Sharing** (the people icon), you can give someone with an account on the
 of yours. For each part (medicines and doses, readings, appointments, Care, Mind, reports) you choose
 **no access**, **see**, or a level of change: for medicines, **log doses** (take, skip, collected
 prescriptions) or **change medicines**. You can keep chosen Care categories private (e.g. Periods and
-contraception), include or leave out the Mind journal, and set an end date or a length (a day, 3 days, a week, 2 weeks,
+contraception; HIV and fertility treatment are private unless you untick them), include or leave out the Mind journal, and set an end date or a length (a day, 3 days, a week, 2 weeks,
 a month: for a respite carer or a friend), after which access ends by itself; **Extend a week** adds more.
 Quick choices: "See everything except Mind", "Help with medicines", "Full help (not Mind)". While a share is
 active, Today has a **Handover** card for short "today I…" notes between the person and their carers.
@@ -703,7 +734,8 @@ and never duplicated:
 
 Each person can turn on notifications in each browser or device they use (**Account → Notifications**):
 dose reminders at dose time (if not logged), Care reminders and a daily "coming up", appointment reminders,
-the Mind check-in, and a weekly review on Sunday evening. **Hide details on the lock screen** shows just "Pillbox:
+the Mind check-in, and a weekly review on Sunday evening. Dose reminders have **Taken** and **Skip** buttons (where the
+browser supports them) that log the dose straight from the notification, using a token signed for that one dose. **Hide details on the lock screen** shows just "Pillbox:
 you have a reminder". **Quiet hours** (such as 22:00 to 07:00) stop notifications overnight except urgent alerts
 (a temperature during cancer treatment, a 2 kg weight gain in 3 days with heart failure): appointments, coming up and
 other notices wait until morning, and routine, check-in and (unless allowed) dose reminders are skipped. They use
