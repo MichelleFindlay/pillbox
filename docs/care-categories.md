@@ -75,13 +75,15 @@ Braces, supports, compression stockings, walking aids and insoles wear out, ofte
 
 NHS screening (cervical, breast, bowel and AAA), with when each is next due, worked out from your date of birth and your [body inventory](account.md#body-inventory) or the sex on your GP record. If an invitation might not arrive automatically because of your GP record, the page says so. Mark each one done when you've been screened.
 
+Lung cancer screening (for people aged 55 to 74 who smoke or used to smoke) and prostate screening for people with a BRCA2 gene change depend on risk, not on your body or GP record: tick them under **Screening for people at higher risk** in your [health profile](account.md#health-profile), or add them from the Screening page.
+
 - **Routines**: a monthly breast self-check reminder (Touch, Look, Check), based on [CoppaFeel](https://coppafeel.org)'s approach, and a monthly testicular self-check reminder, based on [Movember](https://movember.com)'s "It's in the Bag" guide. The breast one is separate from NHS breast screening, which starts at 50.
 
 ![NHS screening, with when each is next due](images/screening.png)
 
 ## Vaccinations
 
-- **Checks**: flu jab (every autumn), COVID-19 booster, tetanus, and travel vaccinations, with when each is next due
+- **Checks**: flu jab and COVID-19 booster (every autumn, due from 1 October), shingles, pneumococcal, RSV, tetanus, and travel vaccinations, with when each is next due
 
 ![Vaccinations: an overdue flu jab, and others to add](images/vaccinations.png)
 

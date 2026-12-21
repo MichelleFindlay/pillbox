@@ -64,7 +64,7 @@ const HRT_PRESETS = [
 ];
 
 // Recognising menopause treatments among someone's medicines (for the HRT list and the GP summary).
-const HRT_PATTERN = '/\b(hrt|menopaus\w*|oestro\w*|oestradiol|estradiol|estrogen\w*|estriol|progest\w*|utrogestan|mirena|levonorgestrel|testosterone|tibolone|evorel|oestrogel|sandrena|lenzetto|femoston|kliofem|elleste|vagifem|ovestin|fezolinetant|clonidine)\b/i';
+const HRT_PATTERN = '/\b(hrt|menopaus\w*|oestro\w*|oestradiol|estradiol|estrogen\w*|estriol|progest\w*|utrogestan|mirena|levonorgestrel|testosterone|tibolone|evorel|oestrogel|sandrena|lenzetto|femoston|kliofem|elleste|vagifem|ovestin|fezolinetant|veoza|elinzanetant|lynkuet|clonidine)\b/i';
 
 function menopause_profile(int $userId): array
 {

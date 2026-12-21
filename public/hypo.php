@@ -43,7 +43,7 @@ render_header('Hypo guide', 'care');
     </section>
     <div class="flash flash-error">
         <strong>If someone is unconscious, having a fit, or can't swallow safely:</strong> don't give anything by mouth. Put them in the recovery position and call 999.
-        Give a glucagon injection only if you've been trained to.
+        Give glucagon (an injection, a ready-to-use pen or a nasal powder) only if you've been trained to.
     </div>
     <p class="small">Driving? Stop safely, take the key out of the ignition and move to the passenger seat. Wait 45 minutes after your glucose is back to normal before driving again.</p>
     <details class="q-edit"><summary>Log this hypo</summary>

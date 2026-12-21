@@ -30,7 +30,7 @@ Things due now and then, each tracked the way that suits it:
 
 ## Screening and vaccinations
 
-NHS screening (cervical, breast, bowel, AAA) is worked out from your date of birth and your body inventory (or the sex on your GP record). If an invitation might not arrive automatically because of your GP record, the Screening page says so, so you can ask your practice.
+NHS screening (cervical, breast, bowel, AAA) is worked out from your date of birth and your body inventory (or the sex on your GP record). Lung screening and BRCA2 prostate screening go by risk instead: tick them in your health profile if they apply to you. If an invitation might not arrive automatically because of your GP record, the Screening page says so, so you can ask your practice.
 
 ## Prescriptions and payments
 

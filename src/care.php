@@ -115,14 +115,14 @@ const CARE_AREAS = [
     'allergies' => [
         'title' => 'Allergies', 'short' => 'Allergies', 'icon' => '&#x1F95C;', 'default' => false, 'appointment' => 'allergy',
         'intro' => 'Your allergies and reactions, checked against your medicines; what to do in anaphylaxis; adrenaline pens; eating out; and pollen counts for hay fever.',
-        'help'  => 'Call 999 for swelling of the throat or tongue, difficulty breathing, feeling faint or collapse: use an adrenaline auto-injector first if you have one.',
+        'help'  => 'Call 999 for swelling of the throat or tongue, difficulty breathing, feeling faint or collapse: use your adrenaline auto-injector or nasal spray first if you have one.',
         'presets' => [
             'antihistamine' => ['label' => 'Hay fever treatment', 'times' => ['08:00'], 'tip' => 'Steroid nasal sprays work best used every day, starting a couple of weeks before your pollen season.'],
         ],
         'checks' => [
-            'aai1'           => ['label' => 'Adrenaline auto-injector 1 expiry', 'track' => 'expiry', 'tip' => "Carry two. Sign up to the manufacturer's expiry alert service as well, if there is one."],
-            'aai2'           => ['label' => 'Adrenaline auto-injector 2 expiry', 'track' => 'expiry'],
-            'aai_trainer'    => ['label' => 'Practise with a trainer pen', 'interval' => 91, 'tip' => 'Every few months, and show the people around you how to use it too.'],
+            'aai1'           => ['label' => 'Adrenaline 1 expiry', 'track' => 'expiry', 'tip' => "Carry two (pens or nasal sprays). Sign up to the manufacturer's expiry alert service as well, if there is one."],
+            'aai2'           => ['label' => 'Adrenaline 2 expiry', 'track' => 'expiry'],
+            'aai_trainer'    => ['label' => 'Practise with a trainer', 'interval' => 91, 'tip' => 'Every few months, and show the people around you how to use it too.'],
             'antihistamines' => ['label' => 'Antihistamines in date', 'track' => 'expiry', 'tip' => 'Keep some with your adrenaline pens and at home.'],
             'allergy_review' => ['label' => 'Allergy clinic review', 'interval' => 365, 'tip' => 'If you are under an allergy clinic. Ask about testing or immunotherapy if you have not been referred.'],
             'allergy_plan'   => ['label' => 'Allergy action plan up to date', 'interval' => 365, 'tip' => 'A written plan from your doctor or allergy clinic. Share it with school, work or carers.'],
@@ -149,7 +149,7 @@ const CARE_AREAS = [
             'hba1c'     => ['label' => 'Diabetes review (HbA1c)', 'interval' => 365, 'results' => true, 'tip' => 'At least yearly; often more if your treatment is changing.'],
             'pens'      => ['label' => 'Insulin pens or cartridges', 'track' => 'stock', 'unit' => 'pens', 'low' => 3, 'tip' => 'Spares in the fridge (2 to 8°C, never frozen). Order more before you run low.'],
             'pen_open'  => ['label' => 'Insulin pen in use', 'track' => 'expiry', 'interval' => 28, 'tip' => 'At room temperature, usually for up to 4 weeks once opened: check your insulin\'s leaflet.'],
-            'glucagon'  => ['label' => 'Glucagon kit expiry', 'track' => 'expiry', 'tip' => 'Check the date, and that the people around you know where it is and how to use it.'],
+            'glucagon'  => ['label' => 'Glucagon kit expiry', 'track' => 'expiry', 'tip' => 'Injection kit, pen (Ogluo) or nasal powder (Baqsimi): check the date, and that the people around you know where it is and how to use it.'],
             'hypo_kit'  => ['label' => 'Hypo kit', 'track' => 'kit', 'items' => "Glucose tablets or gel\nA non-diet drink or juice\nA longer-acting snack", 'interval' => 30, 'tip' => 'Keep one in your bag and one in the car.'],
             'dm_hba1c'       => ['label' => 'HbA1c', 'interval' => 365, 'results' => true, 'tip' => 'Part of your annual care checks; often more often if treatment is changing.'],
             'dm_bp'          => ['label' => 'Blood pressure', 'interval' => 365, 'tip' => 'Annual care check.'],
@@ -417,7 +417,7 @@ const CARE_AREAS = [
     'emergency' => [
         'title' => 'Emergency and first aid', 'short' => 'First aid', 'icon' => '&#x26D1;&#xFE0F;', 'default' => true, 'appointment' => null,
         'intro' => 'Emergency medicines that must be in date, a first aid kit that is actually stocked, and home safety checks.',
-        'help'  => 'In an emergency call 999. After using an adrenaline auto-injector, always call 999 and say "anaphylaxis", even if you feel better.',
+        'help'  => 'In an emergency call 999. After using adrenaline (an auto-injector or nasal spray), always call 999 and say "anaphylaxis", even if you feel better.',
         'presets' => [],
         'checks' => [
             'adrenaline' => ['label' => 'Adrenaline auto-injector expiry', 'track' => 'expiry',
@@ -482,8 +482,17 @@ const CARE_AREAS = [
         'help'  => 'Your GP surgery or pharmacy can tell you which vaccines you are eligible for. For travel, ask 8 weeks before you go.',
         'presets' => [],
         'checks' => [
-            'flu'     => ['label' => 'Flu jab', 'rule' => 'autumn', 'tip' => 'Every autumn, if you are eligible (e.g. 65 or over, pregnant, or with some long-term conditions).'],
-            'covid'   => ['label' => 'COVID-19 booster', 'rule' => 'autumn', 'tip' => 'Offered each autumn to those most at risk, and in spring to some groups. Check if you are eligible.'],
+            'flu'     => ['label' => 'Flu jab', 'rule' => 'autumn', 'tip' => 'Every autumn from 1 October, if you are eligible (e.g. 65 or over, or with some long-term conditions). From 1 September if you are pregnant.'],
+            'covid'   => ['label' => 'COVID-19 booster', 'rule' => 'autumn',
+                'tip' => 'Each autumn (from 1 October) and spring, if you are 75 or over, live in a care home for older adults, or have a weakened immune system.'],
+            'shingles' => ['label' => 'Shingles vaccine',
+                'tip' => 'Two doses, 6 to 12 months apart. Offered when you turn 65, to everyone aged 70 to 79, and from 18 if you have a severely weakened immune system '
+                       . '(doses 8 weeks to 6 months apart). Set the date of your second dose.'],
+            'pneumococcal' => ['label' => 'Pneumococcal vaccine',
+                'tip' => 'A one-off jab at 65, or earlier with some long-term conditions. A few people need a booster every 5 years: your GP will tell you.'],
+            'rsv'     => ['label' => 'RSV vaccine',
+                'tip' => 'A one-off jab from 75 (no upper age limit), and in care homes for older adults. Also from 65 with a weakened immune system or serious '
+                       . 'long-term lung disease. Pregnant? See your pregnancy timeline.'],
             'tetanus' => ['label' => 'Tetanus', 'interval' => 3652, 'tip' => 'In the UK, 5 doses give lasting protection. A booster may be advised after some wounds, or for travel if your last was over 10 years ago.'],
             'travel'  => ['label' => 'Travel vaccination', 'tip' => 'e.g. hepatitis A booster or typhoid. Set the date it is due, and rename it.'],
         ],

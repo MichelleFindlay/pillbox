@@ -147,4 +147,30 @@ function ensure_schema(): void
     if (isset($columns['users']['auth_provider']) && !str_contains($columns['users']['auth_provider'], 'oidc')) {
         db()->exec("ALTER TABLE users MODIFY COLUMN auth_provider ENUM('local','entra','oidc') NOT NULL DEFAULT 'local'");
     }
+    refresh_check_tips();
+}
+
+/**
+ * Checks keep a copy of their preset's tip, so when health guidance changes, update the copies that
+ * still have the old wording (never one the person has edited). Runs once per set of changes.
+ */
+function refresh_check_tips(): void
+{
+    $marker = APP_ROOT . '/storage/tips-2026-12.done';
+    if (file_exists($marker)) {
+        return;
+    }
+    // [area, kind, old tip]: the new tip comes from the preset.
+    $changed = [
+        ['vaccinations', 'flu', 'Every autumn, if you are eligible (e.g. 65 or over, pregnant, or with some long-term conditions).'],
+        ['vaccinations', 'covid', 'Offered each autumn to those most at risk, and in spring to some groups. Check if you are eligible.'],
+        ['screening', 'cervical', 'Every 5 years from 25 to 64 for anyone with a cervix. If HPV was found last time, you will be invited sooner: follow your letter.'],
+    ];
+    foreach ($changed as [$area, $kind, $old]) {
+        $new = check_preset($area, $kind)['tip'] ?? null;
+        if ($new !== null) {
+            q('UPDATE health_checks SET tip = ? WHERE area = ? AND kind = ? AND tip = ?', [$new, $area, $kind, $old]);
+        }
+    }
+    @file_put_contents($marker, gmdate('c'));
 }

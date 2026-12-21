@@ -84,7 +84,7 @@ render_header('Report', 'report');
                 <td><?= h(ALLERGY_KINDS[$a['kind']] ?? '') ?></td><td><?= h(implode(', ', array_map(fn ($r) => mb_strtolower(ALLERGY_REACTIONS[$r] ?? $r), $a['reactions']))) ?></td>
                 <td><?= h(ALLERGY_SEVERITY[$a['severity']] ?? '') ?></td><td><?= h(ALLERGY_CONFIRMED[$a['confirmed']] ?? '') ?></td></tr><?php endforeach; ?>
         </tbody></table></div>
-        <?= $allergyProfile['aai'] ? '<p>Carries adrenaline auto-injectors' . ($allergyProfile['aai_brand'] ? ' (' . h($allergyProfile['aai_brand']) . ')' : '') . '.</p>' : '' ?>
+        <?= $allergyProfile['aai'] ? '<p>Carries adrenaline' . ($allergyProfile['aai_brand'] ? ' (' . h($allergyProfile['aai_brand']) . ')' : '') . '.</p>' : '' ?>
         <?php endif; ?>
     </section>
     <?php endif; ?>

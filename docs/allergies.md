@@ -6,10 +6,10 @@ Switch on **Allergies** in your health profile. It's for allergies, intolerances
 
 Anaphylaxis is a severe allergic reaction. The signs include swelling of the throat or tongue, difficulty breathing, wheezing, a tight throat or hoarse voice, feeling faint, dizzy or confused, clammy skin, or collapsing. What to do:
 
-1. Use an adrenaline auto-injector if there is one, into the outer thigh.
+1. Use adrenaline if there is some: an auto-injector into the outer thigh, or a nasal spray into one nostril.
 2. Call 999 and say "anaphylaxis", even if you start to feel better.
 3. Lie down and raise your legs (sit up if breathing is hard; lie on your left side if pregnant). Don't stand up suddenly.
-4. If there's no improvement after 5 minutes, use the second auto-injector.
+4. If there's no improvement after 5 minutes, use the second auto-injector or spray.
 
 If you've recorded anaphylaxis or adrenaline pens, these steps are at the top of the page with a **Call 999** button. Otherwise they're one tap away.
 
@@ -35,7 +35,7 @@ Your allergies are listed at the top of the Meds page and of the doctor's [repor
 
 ## Adrenaline auto-injectors
 
-Tick **I've been prescribed adrenaline auto-injectors**, and note which brand and where you keep them. Pillbox can track both pens' expiry dates and remind you to practise with a trainer pen. Carry two at all times.
+Tick **I've been prescribed adrenaline (auto-injectors or nasal spray)**, and note which brand and where you keep them. Pillbox can track both expiry dates and remind you to practise with a trainer. Carry two at all times. A needle-free adrenaline nasal spray (EURneffy) is licensed in the UK: ask your prescriber whether it would suit you.
 
 ## Allergy card
 

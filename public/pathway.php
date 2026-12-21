@@ -422,6 +422,7 @@ function include_pathway_info(?array $gest, DateTimeImmutable $today): void
         <?php endforeach; ?>
     </ul>
     <p class="muted small">In England, Scotland and Wales, abortion is legal up to 24 weeks, but each service sets its own limits, so contact one early.
+        In England and Wales, since April 2026, you can't be prosecuted for ending your own pregnancy.
         The law in Northern Ireland is different: check with a provider. The provider will confirm what's possible for you.</p>
     <h3>Providers and support</h3>
     <p class="small"><a href="https://www.bpas.org" target="_blank" rel="noopener">BPAS</a> ·

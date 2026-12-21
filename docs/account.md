@@ -10,6 +10,7 @@ Your name, email, username, time zone, **pronouns** (shown on reports) and, opti
 
 - **Date of birth**: for screening and age-based guidance
 - **Sex on your GP record** (optional): NHS screening invitations are sent by this
+- **Screening for people at higher risk** (optional): lung cancer screening if you're 55 to 74 and smoke or used to smoke, and prostate screening if you have a BRCA2 gene change and a family history of cancer
 - **Body inventory**: see below
 - **Care categories** to switch on, and whether to show **Mind**
 
