@@ -44,7 +44,9 @@ function software_licenses(): array
  * tasks refresh it on every run (GitHub allows 60 requests an hour without a token; with
  * app.github_token, unchanged answers sent back for the ETag don't count). A failed check keeps
  * the last release that was found.
- * @return array{version: ?string, tag: ?string, zip: ?string, url: ?string, name: ?string, published_at: ?string, checked_at: int, error: ?string}|null
+ * 'zip' and 'signature' are the API addresses of the signed release files (pillbox-<version>.zip and .zip.sig, see
+ * bin/release.sh), or null when the release has none.
+ * @return array{version: ?string, tag: ?string, zip: ?string, signature: ?string, url: ?string, name: ?string, published_at: ?string, checked_at: int, error: ?string}|null
  *         null when checking is switched off
  */
 function latest_version(bool $refresh = false): ?array
@@ -55,7 +57,7 @@ function latest_version(bool $refresh = false): ?array
     }
     $cache = storage_path('version_check.json');
     $cached = is_file($cache) ? json_decode((string) file_get_contents($cache), true) : null;
-    $cached = is_array($cached) && array_key_exists('zip', $cached) ? $cached : null;
+    $cached = is_array($cached) && array_key_exists('signature', $cached) ? $cached : null;
     if (!$refresh && $cached && $cached['checked_at'] > time() - ($cached['error'] ? 3600 : 43200)) {
         return $cached;
     }
@@ -85,12 +87,17 @@ function latest_version(bool $refresh = false): ?array
         @file_put_contents($cache, json_encode($result), LOCK_EX);
         return $result;
     }
-    $result = ['version' => null, 'tag' => null, 'zip' => null, 'url' => null, 'name' => null, 'published_at' => null, 'checked_at' => time(), 'error' => null, 'etag' => $etag];
+    $result = ['version' => null, 'tag' => null, 'zip' => null, 'signature' => null, 'url' => null, 'name' => null, 'published_at' => null, 'checked_at' => time(), 'error' => null, 'etag' => $etag];
     $tag = is_array($release) ? preg_replace('/^v(?=\d)/i', '', trim((string) ($release['tag_name'] ?? ''))) : '';
     if ($status === 200 && preg_match('/^\d+(\.\d+){0,3}([-+][\w.]+)?$/', $tag)) {
         $result['version'] = $tag;
         $result['tag'] = (string) $release['tag_name'];
-        $result['zip'] = (string) ($release['zipball_url'] ?? '');
+        foreach ((array) ($release['assets'] ?? []) as $asset) {
+            $file = is_array($asset) ? (string) ($asset['name'] ?? '') : '';
+            if ($file === "pillbox-$tag.zip" || $file === "pillbox-$tag.zip.sig") {
+                $result[str_ends_with($file, '.sig') ? 'signature' : 'zip'] = (string) ($asset['url'] ?? '') ?: null;
+            }
+        }
         $result['url'] = (string) ($release['html_url'] ?? '');
         $result['name'] = (string) ($release['name'] ?? '') ?: null;
         $result['published_at'] = (string) ($release['published_at'] ?? '') ?: null;

@@ -1,0 +1,89 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: PHP ${{ matrix.php }}, ${{ matrix.db }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest and newest of what Pillbox supports (PHP 8.1+, MySQL 8.0+ or MariaDB 10.5+).
+          - { php: '8.1', db: 'mysql:8.0' }
+          - { php: '8.3', db: 'mariadb:10.5' }
+          - { php: '8.5', db: 'mysql:8.4' }
+    services:
+      db:
+        image: ${{ matrix.db }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      PILLBOX_TEST_DB_HOST: 127.0.0.1
+      PILLBOX_TEST_DB_PORT: '3306'
+      PILLBOX_TEST_DB_USER: root
+      PILLBOX_TEST_DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, curl, mbstring, openssl, sodium, zip, xmlreader, zlib
+          coverage: none
+          ini-values: error_reporting=-1, display_errors=On
+
+      - name: Syntax check
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Smoke test
+        run: php tests/smoke.php
+
+      - name: Sharing regression test
+        run: |
+          php -r '$p = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $p->exec("CREATE DATABASE pillbox_ci CHARACTER SET utf8mb4");'
+          cat > config/config.php <<'PHP'
+          <?php
+          return array_replace_recursive(require __DIR__ . '/config.example.php', [
+              'app' => ['update_check' => false],
+              'db' => ['host' => '127.0.0.1', 'port' => 3306, 'name' => 'pillbox_ci', 'user' => 'root', 'password' => 'root'],
+          ]);
+          PHP
+          php tests/sharing_medicines_test.php
+
+  release-signing:
+    name: Release signing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium
+          coverage: none
+
+      - name: Check the release script
+        run: shellcheck bin/release.sh
+
+      - name: Sign with bin/release.sh (OpenSSL), check with the updater's code (sodium)
+        env:
+          PILLBOX_RELEASE_KEY: ${{ runner.temp }}/throwaway-key.pem
+        run: |
+          bin/release.sh keygen --no-passphrase
+          git archive --format=zip --prefix=pillbox-test/ -o "$RUNNER_TEMP/pillbox-test.zip" HEAD
+          bin/release.sh sign "$RUNNER_TEMP/pillbox-test.zip"
+          pub="$(bin/release.sh pubkey)"
+          PILLBOX_RELEASE_PUBLIC_KEY="$pub" bin/release.sh verify "$RUNNER_TEMP/pillbox-test.zip"
+          php tests/release_signing_test.php "$RUNNER_TEMP/pillbox-test.zip" "$RUNNER_TEMP/pillbox-test.zip.sig" "$pub"

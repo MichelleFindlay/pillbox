@@ -352,15 +352,16 @@ render_header('Admin', 'admin');
     </p>
     <?php if ($latest !== null): ?><p class="muted small">Last checked <?= h(local_time(gmdate('Y-m-d H:i:s', $latest['checked_at']), 'j M Y, H:i')) ?>, and again each time the scheduled tasks run.
         <?php if ($latest['version'] !== null && $latest['error']): ?><span class="warn">That check failed (<?= h($latest['error']) ?>), so this is the last release found.</span><?php endif; ?></p><?php endif; ?>
-    <?php $problems = updater_problems(); if (update_available($latest)): ?>
-        <?php if (!$problems): ?>
+    <?php $problems = updater_problems(); if (update_available($latest)): $signed = !empty($latest['zip']) && !empty($latest['signature']); ?>
+        <?php if (!$problems && $signed): ?>
         <form method="post" class="inline-actions" data-confirm="Install Pillbox <?= h($latest['version']) ?> now? The current files are backed up first.">
             <?= csrf_field() ?><input type="hidden" name="action" value="update_install">
             <button class="btn btn-primary" type="submit">Install version <?= h($latest['version']) ?> now</button>
         </form>
-        <p class="muted small">Downloads the release from GitHub, saves a backup of the current files, then replaces them. Your config/config.php
+        <p class="muted small">Downloads the release from GitHub, checks it was signed with Pillbox's release key, saves a backup of the current files, then replaces them. Your config/config.php
             and storage/ folder are never touched, and the database updates itself on the next page load. It takes a few seconds.</p>
         <?php else: ?>
+        <?php if (!$problems): ?><p class="small warn">This release has no signed download, so Pillbox won't install it by itself.</p><?php endif; ?>
         <p class="small">To update: download the new version<?= $latest['url'] ? ' from its <a href="' . h($latest['url']) . '" target="_blank" rel="noopener">release page</a>' : '' ?> and upload the files over your current ones,
             keeping your <code>config/config.php</code>. The database updates itself on the next page load.</p>
         <?php endif; ?>
