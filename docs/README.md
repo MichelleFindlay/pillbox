@@ -12,7 +12,7 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 - [Appointments](appointments.md): appointments, questions to ask, and your calendar
 - [Care](care.md): routines, checks and renewals, screening and the Care categories
 - [Mind](mind.md): mood check-ins, the safety plan, Help now and more
-- [History and reports](reports.md): what you took, and summaries to print for your GP
+- [History and reports](reports.md): what you took, the weekly review, and summaries to print for your GP
 - **Search** (in the menu): one search across medicines, dose notes, Care diaries and settings, checks, blood tests, allergies, contacts, appointments, questions, readings and handover notes
 
 ## Care categories
@@ -34,7 +34,7 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 
 ## You and your account
 
-- [Your account and health profile](account.md): profile, pronouns, body inventory, notifications and email
+- [Your account and health profile](account.md): profile, pronouns, body inventory, notifications, quiet hours and email
 - [Sharing with a carer or partner](sharing.md)
 - [Privacy and security](privacy.md): private pages and medicines, PINs, disguised icon, your data
 - [Display and accessibility](accessibility.md): text size, spacing, easy-read font, reminders that help

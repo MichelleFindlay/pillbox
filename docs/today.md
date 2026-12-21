@@ -52,6 +52,10 @@ You may see notices for:
 
 If you use Epilepsy, Weight-loss injections, Heart, Cancer treatment, Adrenal insufficiency, Stopping smoking and alcohol, Bowel or Later life, **Quick log** lets you log the usual entry straight from Today, without opening the category. **Same again** logs another entry like your last one.
 
+## Your week
+
+On Sundays and Mondays, a card sums up the week in one line ("2 doses not logged, 5 diary entries, 1 check coming up") with a link to the [weekly review](reports.md#weekly-review).
+
 ## Handover
 
 If you share your Pillbox, a **Handover** card holds short notes between you and the people helping you, such as "gave the evening doses, changed the dressing". See [Sharing](sharing.md#handover-notes).

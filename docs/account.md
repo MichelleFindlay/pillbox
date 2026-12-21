@@ -38,7 +38,9 @@ Change it any time.
 ## Notifications and email
 
 - **Notifications on this device**: dose reminders, Care reminders and "coming up", and appointments. **Send a test** checks they arrive, and **Devices with notifications on** lists each one with **Remove**. **Hide details on the lock screen** makes them all say "You have a reminder". The Mind check-in reminder is set in Mind, and only ever says "Pillbox check-in".
-- **Email**: a daily summary at a time you choose, and appointment reminders (if your Pillbox sends email). **Send me a test email** checks it works. Nothing from Mind is ever emailed.
+- **Weekly review**: a notification on Sunday evening with your week in one line (see [History and reports](reports.md#weekly-review)).
+- **Quiet hours**: no notifications between two times you choose, such as 22:00 to 07:00. Urgent alerts still come through: a temperature during cancer treatment, or a weight gain of 2 kg in 3 days with heart failure. Appointments, things coming up and other notices wait until quiet hours end. Care routine reminders and the Mind check-in are skipped. Dose reminders are skipped too, unless you tick **Still remind me about doses**; if any of your doses fall in quiet hours, the settings list them.
+- **Email**: a daily summary at a time you choose, a weekly review on Sunday evenings, and appointment reminders (if your Pillbox sends email). **Send me a test email** checks it works. Nothing from Mind is ever emailed.
 
 ## Display, privacy and appearance
 

@@ -53,6 +53,7 @@ const SHARE_PAGES = [
     'condition_summary.php'  => ['care', 'view', 'view'],
     'contacts.php'           => ['care', 'view', 'edit'],
     'planner.php'            => ['care', 'view', 'view'],
+    'weekly.php'             => null, // each part checks its own section
     'search.php'             => null, // searches only the sections shared (checked per section inside)
     'condition_export.php'   => ['care', 'view', 'edit'],
     'thyroid_summary.php'    => ['care', 'view', 'view'],

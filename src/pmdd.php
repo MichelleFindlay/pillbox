@@ -306,7 +306,7 @@ function send_pmdd_headsups(DateTimeImmutable $now): int
         set_current_user($user);
         $tz = user_tz($user);
         $local = $now->setTimezone($tz);
-        if ((int) $local->format('G') < 9) {
+        if ((int) $local->format('G') < 9 || quiet_hours_now($user, $now)) {
             continue;
         }
         $pos = cycle_position((int) $user['id'], $local);

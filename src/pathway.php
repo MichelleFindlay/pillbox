@@ -213,8 +213,8 @@ function send_private_reminders(DateTimeImmutable $now): array
         }
         $record = $kind ? private_record($uid, $kind) : null;
         $user = q('SELECT * FROM users WHERE id = ? AND is_active = 1', [$uid])->fetch();
-        if (!$record || !$user) {
-            continue;
+        if (!$record || !$user || quiet_hours_now($user, $now)) {
+            continue; // quiet hours: it waits for the morning
         }
         $data = $record['data'];
         $due = false;

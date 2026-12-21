@@ -38,6 +38,9 @@ if (($argv[1] ?? '') === '--seed') {
     smoke_seed((string) ($argv[2] ?? ''));
     exit(0);
 }
+if (($argv[1] ?? '') === '--unit') {
+    exit(smoke_unit((string) ($argv[2] ?? '')));
+}
 
 const SMOKE_USER = 'smoke';
 const SMOKE_PASSWORD = 'smoke-test-password-1';
@@ -324,6 +327,25 @@ check(str_contains(http('GET', '/search.php?q=Buccolam', null, $jar)['body'], 'B
 expect_page(http('GET', '/planner.php', null, $jar), 'the year planner');
 expect_page(http('GET', '/sharing.php', null, $jar), 'Sharing, with the quick lengths');
 
+// Quiet hours and the weekly review.
+$page = http('GET', '/account.php', null, $jar);
+expect_redirect(http('POST', '/account.php', ['csrf' => csrf($page), 'action' => 'push_prefs', 'push_doses' => '1', 'push_care' => '1', 'push_appointments' => '1',
+    'weekly_push' => '1', 'quiet' => '1', 'quiet_from' => '22:30', 'quiet_to' => '06:45'], $jar), 'account.php', 'quiet hours save');
+$page = http('GET', '/account.php', null, $jar);
+check(str_contains($page['body'], 'value="22:30"') && str_contains($page['body'], 'value="06:45"'), 'quiet hours are shown as saved');
+expect_redirect(http('POST', '/account.php', ['csrf' => csrf($page), 'action' => 'push_prefs', 'push_doses' => '1', 'quiet' => '1', 'quiet_from' => '07:00', 'quiet_to' => '07:00'], $jar),
+    'account.php', 'quiet hours with the same two times');
+check(str_contains(http('GET', '/account.php', null, $jar)['body'], 'need two different times'), 'the same two times turn quiet hours off, and say so');
+expect_redirect(http('POST', '/account.php', ['csrf' => csrf($page), 'action' => 'email_prefs', 'weekly_email' => '1'], $jar), 'account.php', 'weekly review email setting saves');
+$weekly = http('GET', '/weekly.php', null, $jar);
+expect_page($weekly, 'the weekly review');
+check(str_contains($weekly['body'], 'Your week') && str_contains($weekly['body'], 'Doses'), 'the weekly review shows doses', snippet($weekly['body']));
+expect_page(http('GET', '/weekly.php?to=' . date('Y-m-d', time() - 14 * 86400), null, $jar), 'an earlier week');
+expect_page(http('GET', '/weekly.php?to=nonsense', null, $jar), 'the weekly review with a bad date');
+$out = [];
+exec(escapeshellarg(PHP_BINARY) . ' -d error_reporting=-1 -d display_errors=1 ' . escapeshellarg("$tmp/tests/smoke.php") . ' --unit ' . SMOKE_USER . ' 2>&1', $out, $code);
+check($code === 0 && !preg_match(SMOKE_PHP_ERROR, implode("\n", $out)), 'quiet hours and weekly review checks', implode("\n", $out));
+
 $page = http('GET', '/index.php', null, $jar);
 expect_page($page, 'Today');
 expect_redirect(http('POST', '/logout.php', ['csrf' => csrf($page)], $jar), 'login.php', 'signing out');
@@ -579,6 +601,75 @@ function remove_tree(string $dir): void
         $info->isDir() && !$info->isLink() ? rmdir($path) : unlink($path);
     }
     rmdir($dir);
+}
+
+/** --unit: inside the temporary copy, check quiet hours and the weekly review directly. Prints what failed; returns the exit code. */
+function smoke_unit(string $username): int
+{
+    define('PILLBOX_NO_SESSION', true);
+    require __DIR__ . '/../src/bootstrap.php';
+    $user = q('SELECT * FROM users WHERE username = ?', [$username])->fetch();
+    if (!$user) {
+        fwrite(STDERR, "No user $username\n");
+        return 1;
+    }
+    set_current_user($user);
+    $bad = [];
+    $at = fn (string $local) => new DateTimeImmutable($local, user_tz($user));
+    $night = ['quiet_from' => '22:00:00', 'quiet_to' => '07:00:00'] + $user;
+    $day = ['quiet_from' => '13:00:00', 'quiet_to' => '15:00:00'] + $user;
+    foreach ([[$night, '2026-01-05 23:30', true], [$night, '2026-01-05 03:00', true], [$night, '2026-01-05 07:00', false], [$night, '2026-01-05 21:59', false],
+              [$night, '2026-01-05 22:00', true], [$day, '2026-01-05 14:00', true], [$day, '2026-01-05 16:00', false],
+              [['quiet_from' => null, 'quiet_to' => null] + $user, '2026-01-05 03:00', false], [['quiet_from' => '07:00:00', 'quiet_to' => '07:00:00'] + $user, '2026-01-05 07:00', false]] as [$u, $time, $want]) {
+        if (quiet_hours_now($u, $at($time)->setTimezone(new DateTimeZone('UTC'))) !== $want) {
+            $bad[] = 'quiet_hours_now ' . ($u['quiet_from'] ?? 'none') . '-' . ($u['quiet_to'] ?? 'none') . " at $time should be " . ($want ? 'quiet' : 'not quiet');
+        }
+    }
+    if (quiet_hours_text($night) !== '22:00 to 07:00') {
+        $bad[] = 'quiet_hours_text: ' . var_export(quiet_hours_text($night), true);
+    }
+    quiet_hours_doses(['quiet_from' => '00:00:00', 'quiet_to' => '23:59:00', 'quiet_doses' => 0] + $user);
+    $today = local_today();
+    $review = weekly_review($user, $today);
+    foreach (['doses', 'diary', 'coming', 'snoozed', 'appointments'] as $key) {
+        if (!is_array($review[$key] ?? null)) {
+            $bad[] = "weekly_review has no $key";
+        }
+    }
+    if (!$review['doses']) {
+        $bad[] = 'weekly_review: the demo medicines should have doses this week';
+    }
+    if (weekly_summary_line($review) === '') {
+        $bad[] = 'weekly_summary_line is empty';
+    }
+    weekly_review_lines($review, $today);
+    ob_start();
+    weekly_review_card($user, $today->modify('next sunday'));
+    $card = ob_get_clean();
+    if (!str_contains($card, 'weekly.php')) {
+        $bad[] = 'weekly_review_card shows nothing on a Sunday';
+    }
+    ob_start();
+    weekly_review_card($user, $today->modify('next wednesday'));
+    if (ob_get_clean() !== '') {
+        $bad[] = 'weekly_review_card shows on a Wednesday';
+    }
+    // Sunday evening: one notification and email run, and only once.
+    q('UPDATE users SET weekly_push = 1, last_weekly_on = NULL, quiet_from = NULL, quiet_to = NULL WHERE id = ?', [$user['id']]);
+    $sunday = $at($today->modify('next sunday')->format('Y-m-d') . ' 19:00')->setTimezone(new DateTimeZone('UTC'));
+    send_weekly_reviews($sunday);
+    $first = q('SELECT last_weekly_on FROM users WHERE id = ?', [$user['id']])->fetchColumn();
+    if ($first !== $today->modify('next sunday')->format('Y-m-d')) {
+        $bad[] = 'send_weekly_reviews did not run on Sunday evening (last_weekly_on ' . var_export($first, true) . ')';
+    }
+    q('UPDATE users SET last_weekly_on = NULL, quiet_from = ?, quiet_to = ? WHERE id = ?', ['18:00:00', '23:00:00', $user['id']]);
+    send_weekly_reviews($sunday);
+    if (q('SELECT last_weekly_on FROM users WHERE id = ?', [$user['id']])->fetchColumn() !== null) {
+        $bad[] = 'send_weekly_reviews ran during quiet hours';
+    }
+    q('UPDATE users SET quiet_from = NULL, quiet_to = NULL WHERE id = ?', [$user['id']]);
+    echo $bad ? implode("\n", $bad) . "\n" : "ok\n";
+    return $bad ? 1 : 0;
 }
 
 /** --seed: inside the temporary copy, give the account the demo data and every Care category. Prints what was made, as JSON. */

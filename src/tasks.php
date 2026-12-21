@@ -17,7 +17,7 @@ function run_scheduled_tasks(): array
     }
     $log = [];
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-    foreach (['sync_connections', 'sync_weather', 'send_push_notifications', 'send_digests', 'send_appointment_reminders', 'check_for_updates', 'tidy_up'] as $task) {
+    foreach (['sync_connections', 'sync_weather', 'send_push_notifications', 'send_weekly_reviews', 'send_digests', 'send_appointment_reminders', 'check_for_updates', 'tidy_up'] as $task) {
         try {
             $log = [...$log, ...$task($now)];
         } catch (Throwable $e) {

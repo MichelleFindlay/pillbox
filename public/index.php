@@ -136,6 +136,7 @@ render_header('Today', 'today');
 // this person's areas and medicines (diabetes, steroids, kidneys...) until they say they are better.
 todays_risks_card($user, $today);
 handover_card($user); // notes between the person and the people helping them
+weekly_review_card($user, $today); // Sundays and Mondays
 if (share_can('care', 'view')) {
     sick_mode_card($user);
 }

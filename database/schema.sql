@@ -60,6 +60,12 @@ CREATE TABLE IF NOT EXISTS users (
     push_care        TINYINT(1)    NOT NULL DEFAULT 1,  -- ... Care reminders and "coming up"
     push_appointments TINYINT(1)   NOT NULL DEFAULT 1,  -- ... appointment reminders
     push_private     TINYINT(1)    NOT NULL DEFAULT 0,  -- ... just "You have a reminder" on the lock screen
+    quiet_from       TIME          NULL,     -- quiet hours (local time): no notifications except urgent alerts; NULL = none
+    quiet_to         TIME          NULL,
+    quiet_doses      TINYINT(1)    NOT NULL DEFAULT 0,  -- ... but let dose reminders through
+    weekly_push      TINYINT(1)    NOT NULL DEFAULT 1,  -- the weekly review: a notification on Sunday evening
+    weekly_email     TINYINT(1)    NOT NULL DEFAULT 0,  -- ... and by email
+    last_weekly_on   DATE          NULL,
     onboarded_at     DATETIME      NULL,     -- finished (or skipped) the first-login setup
     created_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     last_login_at    DATETIME      NULL,

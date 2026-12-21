@@ -16,7 +16,11 @@ A medication and health tracker built with PHP and MySQL. It works in mobile and
   days or weeks, only on some days of a repeating cycle (e.g. sequential HRT) or of each calendar month, and a
   **minimum time between doses** refuses a dose logged too soon (with "log anyway" if it really was taken).
 - **Today view**: tick off doses (Take, Skip or Undo), see missed doses, get low-stock warnings and log
-  as-needed doses.
+  as-needed doses. Deleting a dose log, diary entry or check offers **Undo** for 15 minutes instead of an "are you
+  sure?" box. With no signal, doses and diary entries made on an open page are kept on the phone (with the time they
+  were pressed) and sent when it reconnects; anything not sent within 3 days is dropped.
+- **Search**: one search across medicines, dose notes, Care diaries and settings, checks, blood tests, allergies,
+  emergency contacts, appointments and their questions, readings and handover notes (only what the viewer may see).
 - **Health readings**: blood pressure, heart rate, blood glucose, ketones, weight, temperature, SpO₂,
   breathing rate, peak flow, INR, cholesterol, pain, mood, sleep, fluid intake, steps, and symptoms or side
   effects. Each user picks the ones their doctor wants, and can **add their own** custom measurements.
@@ -25,6 +29,9 @@ A medication and health tracker built with PHP and MySQL. It works in mobile and
   using Shortcuts or the Health Auto Export app.
 - **History and adherence**: each day's doses, plus the percentage of doses taken for each medicine, and each
   day's Care routines, Mind habits and self-care checklist, which can be ticked off afterwards (up to a year back).
+- **Weekly review**: the last 7 days' doses (taken, skipped, not logged), diary entries against the week before and
+  when in the day they happened, alerts, checks coming up and anything snoozed, with a card on Today on Sundays and
+  Mondays, a Sunday evening notification and an optional email. Nothing from Mind.
 - **Dose change history**: changes to strength, amount or timing are recorded automatically, e.g.
   "Increased from 10mg to 20mg a day", with the date and reason. Each medicine has a timeline, and you can
   add earlier changes by hand.
@@ -148,6 +155,10 @@ A medication and health tracker built with PHP and MySQL. It works in mobile and
   so your phone's calendar reminds you.
 - **Care summary**: a printable page (Care → **Summary**) for any period and one or all categories: how often each
   routine task was done, every check, screening and vaccination with last done and next due, sleep and cycle figures.
+- **Year planner**: every check, screening date, certificate renewal, review, appointment and medicine expiry for the
+  next 12 months on one printable page, month by month, with repeating checks shown each time they come round.
+- **Emergency contacts**: named once (emergency contact, attorney, carer, in calling order) and reused on the seizure,
+  steroid and allergy cards and in later life planning.
 - **Mind** (its own tab; switch it off under Account → Health profile):
   - **Check-ins**: mood (1 to 5), energy, motivation, anxiety (0 to 10), words that fit, triggers and a note, with
     30 and 90-day charts and patterns such as "mood is lower after under 6 hours of sleep". No streaks.
@@ -586,8 +597,10 @@ Under **Sharing** (the people icon), you can give someone with an account on the
 of yours. For each part (medicines and doses, readings, appointments, Care, Mind, reports) you choose
 **no access**, **see**, or a level of change: for medicines, **log doses** (take, skip, collected
 prescriptions) or **change medicines**. You can keep chosen Care categories private (e.g. Periods and
-contraception), include or leave out the Mind journal, and set an end date. Quick choices: "See everything
-except Mind", "Help with medicines", "Full help (not Mind)".
+contraception), include or leave out the Mind journal, and set an end date or a length (a day, 3 days, a week, 2 weeks,
+a month: for a respite carer or a friend), after which access ends by itself; **Extend a week** adds more.
+Quick choices: "See everything except Mind", "Help with medicines", "Full help (not Mind)". While a share is
+active, Today has a **Handover** card for short "today I…" notes between the person and their carers.
 
 Each part's permission applies wherever its information appears, not just on its own page: someone without
 Readings doesn't see readings in Care, on Today or in the report, and someone without Medicines doesn't see
@@ -690,7 +703,10 @@ and never duplicated:
 
 Each person can turn on notifications in each browser or device they use (**Account → Notifications**):
 dose reminders at dose time (if not logged), Care reminders and a daily "coming up", appointment reminders,
-and the Mind check-in. **Hide details on the lock screen** shows just "Pillbox: you have a reminder". They use
+the Mind check-in, and a weekly review on Sunday evening. **Hide details on the lock screen** shows just "Pillbox:
+you have a reminder". **Quiet hours** (such as 22:00 to 07:00) stop notifications overnight except urgent alerts
+(a temperature during cancer treatment, a 2 kg weight gain in 3 days with heart failure): appointments, coming up and
+other notices wait until morning, and routine, check-in and (unless allowed) dose reminders are skipped. They use
 the standard Web Push protocol (VAPID keys are created automatically in `storage/`; messages are encrypted
 for the device), so no third-party service or account is needed. They're sent by the scheduled tasks, so run
 those every 5 minutes. On iPhone and iPad, notifications work once Pillbox has been added to the Home Screen

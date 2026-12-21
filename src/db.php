@@ -136,6 +136,10 @@ function ensure_schema(): void
         ['health_checks', 'snoozed_until', 'ALTER TABLE health_checks ADD COLUMN snoozed_until DATE NULL AFTER hidden'],
         ['dose_logs', 'strength', 'ALTER TABLE dose_logs ADD COLUMN strength VARCHAR(60) NULL AFTER site'],
         ['users', 'nation', 'ALTER TABLE users ADD COLUMN nation VARCHAR(3) NULL AFTER care_prompt_hidden'],
+        ['users', 'quiet_from', 'ALTER TABLE users ADD COLUMN quiet_from TIME NULL AFTER push_private, ADD COLUMN quiet_to TIME NULL AFTER quiet_from,
+                                 ADD COLUMN quiet_doses TINYINT(1) NOT NULL DEFAULT 0 AFTER quiet_to'],
+        ['users', 'weekly_push', 'ALTER TABLE users ADD COLUMN weekly_push TINYINT(1) NOT NULL DEFAULT 1 AFTER quiet_doses,
+                                  ADD COLUMN weekly_email TINYINT(1) NOT NULL DEFAULT 0 AFTER weekly_push, ADD COLUMN last_weekly_on DATE NULL AFTER weekly_email'],
     ];
     foreach ($upgrades as [$table, $column, $alter]) {
         if (isset($columns[$table]) && !isset($columns[$table][$column])) {

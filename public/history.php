@@ -83,6 +83,7 @@ render_header('History', 'history');
 ?>
 <div class="page-head">
     <h1>History <?= help_link('reports', 'history', 'history') ?></h1>
+    <a class="btn btn-small" href="<?= h(url('weekly.php')) ?>">Weekly review</a>
 </div>
 
 <form method="get" class="card filters">

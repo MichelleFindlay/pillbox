@@ -90,17 +90,23 @@ if (is_post()) {
             break;
 
         case 'push_prefs':
-            q('UPDATE users SET push_doses = ?, push_care = ?, push_appointments = ?, push_private = ? WHERE id = ?',
-                [post('push_doses') === '1' ? 1 : 0, post('push_care') === '1' ? 1 : 0, post('push_appointments') === '1' ? 1 : 0, post('push_private') === '1' ? 1 : 0, $uid]);
-            flash('success', 'Notification settings saved.');
+            $time = fn (string $v) => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v) ? $v : null;
+            [$qFrom, $qTo] = post('quiet') === '1' ? [$time(post('quiet_from')), $time(post('quiet_to'))] : [null, null];
+            if ($qFrom === null || $qTo === null || $qFrom === $qTo) {
+                [$qFrom, $qTo] = [null, null];
+            }
+            q('UPDATE users SET push_doses = ?, push_care = ?, push_appointments = ?, push_private = ?, quiet_from = ?, quiet_to = ?, quiet_doses = ?, weekly_push = ? WHERE id = ?',
+                [post('push_doses') === '1' ? 1 : 0, post('push_care') === '1' ? 1 : 0, post('push_appointments') === '1' ? 1 : 0, post('push_private') === '1' ? 1 : 0,
+                 $qFrom, $qTo, post('quiet_doses') === '1' ? 1 : 0, post('weekly_push') === '1' ? 1 : 0, $uid]);
+            flash(post('quiet') === '1' && $qFrom === null ? 'warning' : 'success', post('quiet') === '1' && $qFrom === null ? 'Notification settings saved, but quiet hours need two different times, so they are off.' : 'Notification settings saved.');
             redirect('account.php#notifications');
         case 'push_remove':
             q('DELETE FROM push_subscriptions WHERE id = ? AND user_id = ?', [(int) post('id'), $uid]);
             flash('success', 'That device will no longer get notifications.');
             redirect('account.php#notifications');
         case 'email_prefs':
-            q('UPDATE users SET email_digest = ?, email_digest_hour = ?, email_appointments = ? WHERE id = ?',
-                [post('email_digest') === '1' ? 1 : 0, min(23, max(0, (int) post('email_digest_hour'))), post('email_appointments') === '1' ? 1 : 0, $uid]);
+            q('UPDATE users SET email_digest = ?, email_digest_hour = ?, email_appointments = ?, weekly_email = ? WHERE id = ?',
+                [post('email_digest') === '1' ? 1 : 0, min(23, max(0, (int) post('email_digest_hour'))), post('email_appointments') === '1' ? 1 : 0, post('weekly_email') === '1' ? 1 : 0, $uid]);
             flash('success', 'Email settings saved.');
             redirect('account.php#email');
         case 'test_email':
@@ -900,6 +906,20 @@ render_header('Account', 'account');
         <label class="check"><input type="checkbox" name="push_care" value="1"<?= checked((bool) $user['push_care']) ?>> <span>Care reminders <span class="muted small">(tasks marked "Remind me", and a daily note of what's coming up)</span></span></label>
         <label class="check"><input type="checkbox" name="push_appointments" value="1"<?= checked((bool) $user['push_appointments']) ?>> <span>Appointment reminders</span></label>
         <label class="check"><input type="checkbox" name="push_private" value="1"<?= checked((bool) $user['push_private']) ?>> <span>Hide details on the lock screen <span class="muted small">(just "Pillbox: you have a reminder")</span></span></label>
+        <label class="check"><input type="checkbox" name="weekly_push" value="1"<?= checked((bool) $user['weekly_push']) ?>> <span>Weekly review <span class="muted small">(Sunday evening: doses, diaries, checks coming up, anything snoozed)</span></span></label>
+        <fieldset class="stack" id="quiet-hours">
+            <legend>Quiet hours</legend>
+            <label class="check"><input type="checkbox" name="quiet" value="1"<?= checked(quiet_hours_text($user) !== null) ?>> <span>No notifications overnight</span></label>
+            <span class="inline-actions">
+                <label class="narrow">From <input type="time" name="quiet_from" value="<?= h(substr($user['quiet_from'] ?? '22:00', 0, 5)) ?>"></label>
+                <label class="narrow">to <input type="time" name="quiet_to" value="<?= h(substr($user['quiet_to'] ?? '07:00', 0, 5)) ?>"></label>
+            </span>
+            <label class="check"><input type="checkbox" name="quiet_doses" value="1"<?= checked((bool) $user['quiet_doses']) ?>> <span>Still remind me about doses</span></label>
+            <p class="muted small">Urgent alerts always come through: a temperature during cancer treatment, or a fast weight gain with heart failure. Appointments, things coming up and other notices wait until the morning; Care routine reminders and the check-in are skipped.</p>
+            <?php if ($quietDoses = quiet_hours_doses($user)): ?>
+            <p class="warn small">These doses fall in your quiet hours, so you won't get a reminder for them: <?= h(implode(', ', $quietDoses)) ?>. Tick "Still remind me about doses" if you want one.</p>
+            <?php endif; ?>
+        </fieldset>
         <span class="inline-actions"><button class="btn" type="submit">Save</button></span>
     </form>
     <p class="muted small">The Mind check-in reminder (set in Mind) only ever says "Pillbox check-in". Reminders arrive when the scheduled tasks run, so ask your administrator to run them every 5 minutes.</p>
@@ -921,6 +941,8 @@ render_header('Account', 'account');
             <select name="email_digest_hour"><?php for ($hr = 5; $hr <= 22; $hr++): ?><option value="<?= $hr ?>"<?= selected((int) $user['email_digest_hour'] === $hr) ?>><?= sprintf('%02d:00', $hr) ?></option><?php endfor; ?></select></label>
         <label class="check"><input type="checkbox" name="email_appointments" value="1"<?= checked((bool) $user['email_appointments']) ?>>
             <span>Appointment reminders <span class="muted small">(at each appointment's reminder time, or the day before; with your questions to ask)</span></span></label>
+        <label class="check"><input type="checkbox" name="weekly_email" value="1"<?= checked((bool) $user['weekly_email']) ?>>
+            <span>Weekly review <span class="muted small">(Sunday evening: doses, diary patterns, checks coming up, anything snoozed; nothing from Mind)</span></span></label>
         <span class="inline-actions"><button class="btn btn-primary" type="submit">Save</button></span>
     </form>
     <?php if (mail_enabled() && $user['email']): ?>

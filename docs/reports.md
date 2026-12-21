@@ -10,6 +10,17 @@ It also shows your **Care routines**, Mind habits and **self-care** checklist fo
 
 ![Care routines and self-care in History, with how often each was done](images/history-care.png)
 
+## Weekly review
+
+**Weekly review** (on the History page, and on Today on Sundays and Mondays) sums up the last 7 days:
+
+- **Doses**: taken, skipped and not logged for each medicine, and as-needed doses
+- **Diaries**: how many entries in each Care diary (seizures, drinks, symptoms…), compared with the week before, and when in the day most of them happened
+- **Needs attention**, **Coming up** and anything you've **snoozed**
+- Appointments in the next 7 days
+
+**Week before** goes back a week at a time. A notification on Sunday evening links to it, and you can have it by email too (Account → Notifications and Email). Nothing from Mind is included. Someone you share with sees only the parts they can already see.
+
 ## Reports and summaries
 
 Each prints as one page (or save it as a PDF from the print dialog):
