@@ -16,9 +16,9 @@ declare(strict_types=1);
 const DIABETES_TYPES = ['1' => 'Type 1', '2' => 'Type 2', 'lada' => 'LADA', 'mody' => 'MODY', 'gestational' => 'Gestational', 'prediabetes' => 'Prediabetes (at risk)', 'other' => 'Other'];
 const INSULIN_KINDS = ['basal' => 'Basal (long-acting)', 'bolus' => 'Bolus (mealtime)', 'correction' => 'Correction'];
 // Medicines that can cause hypos, and SGLT2 inhibitors (often paused when unwell, if the team has said so).
-const HYPO_RISK_PATTERN = '/\b(insulin\w*|novorapid|humalog|fiasp|lyumjev|apidra|lantus|levemir|tresiba|toujeo|abasaglar|semglee|humulin|insulatard|gliclazide|glimepiride|glibenclamide|glipizide|tolbutamide|repaglinide|nateglinide)\b/i';
+const HYPO_RISK_PATTERN = '/\b(insulin\w*|novorapid|humalog|fiasp|lyumjev|apidra|lantus|levemir|tresiba|toujeo|abasaglar|semglee|humulin|insulatard|awiqli|gliclazide|glimepiride|glibenclamide|glipizide|tolbutamide|repaglinide|nateglinide)\b/i';
 const SGLT2_PATTERN = '/\b(\w*gliflozin|forxiga|jardiance|invokana|steglatro)\b/i';
-const DIABETES_MED_PATTERN = '/\b(insulin\w*|metformin|gliclazide|glimepiride|\w*gliflozin|\w*gliptin|\w*glutide|tirzepatide|mounjaro|ozempic|trulicity|victoza|pioglitazone|lantus|levemir|tresiba|novorapid|humalog|fiasp)\b/i';
+const DIABETES_MED_PATTERN = '/\b(insulin\w*|metformin|gliclazide|glimepiride|\w*gliflozin|\w*gliptin|\w*glutide|tirzepatide|mounjaro|ozempic|trulicity|victoza|pioglitazone|lantus|levemir|tresiba|awiqli|novorapid|humalog|fiasp)\b/i';
 
 // The annual care checks (NICE), plus diabetic eye screening (a separate invitation).
 const DIABETES_ANNUAL = ['dm_hba1c' => 'HbA1c', 'dm_bp' => 'Blood pressure', 'dm_cholesterol' => 'Cholesterol', 'dm_kidney' => 'Kidney function (blood test)',

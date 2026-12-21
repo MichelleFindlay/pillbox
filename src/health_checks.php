@@ -10,10 +10,13 @@ declare(strict_types=1);
  */
 
 // NHS England screening programmes. 'to' is the last age invited; 'sexes' the profile sexes it's set up for
-// (with 'Other', the user ticks the ones that apply); 'who' explains who it's for.
+// (with 'Other', the user ticks the ones that apply); 'who' explains who it's for. 'optin' programmes depend
+// on risk (smoking, genes) rather than sex or anatomy: they apply only when ticked in the health profile.
+// 'never' replaces the "contact your GP" note for someone who has never been screened.
 const SCREENING_PROGRAMMES = [
     'cervical' => ['label' => 'Cervical screening', 'sexes' => ['female'], 'who' => 'if you have a cervix', 'from' => 25, 'to' => 64, 'interval' => 1826,
-        'tip' => 'Every 5 years from 25 to 64 for anyone with a cervix. If HPV was found last time, you will be invited sooner: follow your letter.'],
+        'tip' => 'Every 5 years from 25 to 64 for anyone with a cervix. If HPV was found last time, you will be invited sooner: follow your letter. '
+               . 'If you are overdue, you may be offered a free home test kit through the NHS App.'],
     'breast'   => ['label' => 'Breast screening', 'sexes' => ['female'], 'who' => 'if you have breasts or breast tissue', 'from' => 50, 'to' => 70, 'interval' => 1095,
         'tip' => 'A mammogram every 3 years from 50 up to your 71st birthday. Your first invitation comes some time between 50 and 53.',
         'after' => 'After 71 you are no longer invited, but you can ask your local breast screening service for an appointment every 3 years.'],
@@ -23,6 +26,17 @@ const SCREENING_PROGRAMMES = [
     'aaa'      => ['label' => 'AAA screening', 'sexes' => ['male'], 'who' => 'if you were assigned male at birth', 'from' => 65, 'to' => 65, 'interval' => null,
         'tip' => 'A one-off ultrasound scan for an abdominal aortic aneurysm, offered to men in the year they turn 65.',
         'after' => 'If you are over 65 and have never been screened, you can ask your local AAA screening service.'],
+    'lung'     => ['label' => 'Lung cancer screening', 'sexes' => [], 'optin' => true, 'who' => 'if you are 55 to 74 and smoke or used to smoke', 'from' => 55, 'to' => 74, 'interval' => 730,
+        'tip' => 'A lung health check for anyone aged 55 to 74 who smokes or used to smoke, being rolled out across England by 2030. '
+               . 'If you are at higher risk you are offered a low-dose CT scan, usually repeated every 2 years.',
+        'never' => "Invitations are going out area by area across England until 2030. Add when you had your lung health check or scan to see when you're next due.",
+        'after' => 'After 74 you are no longer invited.'],
+    'prostate_brca2' => ['label' => 'Prostate screening (BRCA2)', 'sexes' => [], 'optin' => true, 'who' => 'if you have a prostate, a BRCA2 gene change and a family history of cancer',
+        'from' => 45, 'to' => 61, 'interval' => 730,
+        'tip' => 'A PSA blood test every 2 years from 45 to 61, if you have a prostate, a BRCA2 gene change and a family history of breast, ovarian, '
+               . 'pancreatic or prostate cancer. The NHS is still setting it up: ask your GP.',
+        'never' => "The NHS programme is still being set up: ask your GP or genetics service about PSA testing. Add when you last had one to see when you're next due.",
+        'after' => 'After 61 you are no longer part of this programme: talk to your GP about PSA testing.'],
 ];
 
 const SEXES = ['female' => 'Female', 'male' => 'Male', 'other' => 'Other'];
@@ -40,12 +54,16 @@ const FILL_LEVELS = [0 => 'Empty', 25 => 'A quarter full', 50 => 'Half full', 75
 /** Does this screening programme apply to the user, from their profile? */
 function screening_applies(array $user, string $kind): bool
 {
+    $ticked = in_array($kind, explode(',', (string) $user['screening_programmes']), true);
+    if (!empty(SCREENING_PROGRAMMES[$kind]['optin'])) {
+        return $ticked;
+    }
     // The body inventory, when filled in, decides (anatomy, not gender).
     if (body_inventory($user) !== null) {
         return inventory_screening($user, $kind);
     }
     if ($user['sex'] === 'other') {
-        return in_array($kind, explode(',', (string) $user['screening_programmes']), true);
+        return $ticked;
     }
     return in_array($user['sex'], SCREENING_PROGRAMMES[$kind]['sexes'] ?? [], true);
 }
@@ -89,6 +107,10 @@ function apply_screening_profile(array $user): void
 {
     foreach (q("SELECT * FROM health_checks WHERE user_id = ? AND area = 'screening'", [$user['id']]) as $c) {
         $applies = screening_applies($user, $c['kind']);
+        // Opt-in programmes can also be added by hand from the Screening page, so they're only ever shown here, never hidden.
+        if (!$applies && !empty(SCREENING_PROGRAMMES[$c['kind']]['optin'])) {
+            continue;
+        }
         if ($applies === (bool) $c['hidden'] && ($applies || !$c['last_done'])) {
             q('UPDATE health_checks SET hidden = ? WHERE id = ?', [$applies ? 0 : 1, $c['id']]);
         }
@@ -99,7 +121,7 @@ function apply_screening_profile(array $user): void
 /** Make sure the screening programmes for the user's sex are listed (once; removed ones stay hidden). */
 function sync_screening(array $user): void
 {
-    if (!$user['sex'] && body_inventory($user) === null) {
+    if (!$user['sex'] && body_inventory($user) === null && !$user['screening_programmes']) {
         return;
     }
     $have = q("SELECT kind FROM health_checks WHERE user_id = ? AND area = 'screening'", [$user['id']])->fetchAll(PDO::FETCH_COLUMN);
@@ -165,13 +187,15 @@ function check_next_due(array $check, array $user, DateTimeImmutable $today): ar
     }
 
     if ($check['rule'] === 'autumn') {
-        // The season runs from 1 September; the jab is due from then until spring.
-        $seasonStart = $date(((int) $today->format('n') >= 9 ? $today->format('Y') : (int) $today->format('Y') - 1) . '-09-01');
-        if ($last && $last >= $seasonStart) {
+        // Adult flu and COVID jabs start on 1 October (JCVI); the jab is due from then until spring. One had
+        // from 1 September (pregnant people, children) still counts for the season.
+        $year = (int) $today->format('n') >= 9 ? (int) $today->format('Y') : (int) $today->format('Y') - 1;
+        $seasonStart = $date($year . '-10-01');
+        if ($last && $last >= $date($year . '-09-01')) {
             return [$seasonStart->modify('+1 year'), ''];
         }
         if ((int) $today->format('n') >= 4 && (int) $today->format('n') < 9) {
-            return [$date($today->format('Y') . '-09-01'), '']; // out of season: next autumn
+            return [$date($today->format('Y') . '-10-01'), '']; // out of season: next autumn
         }
         return [$seasonStart, ''];
     }
@@ -193,7 +217,7 @@ function check_next_due(array $check, array $user, DateTimeImmutable $today): ar
         if (!$last && $start < $today->modify('-3 months')) {
             return $today >= $end
                 ? [null, $p['after'] ?? 'You are past the age for routine invitations.']
-                : [null, "Add when you were last screened to see when you're next due. If you've never been screened, contact your GP surgery."];
+                : [null, $p['never'] ?? "Add when you were last screened to see when you're next due. If you've never been screened, contact your GP surgery."];
         }
         $next = $last ? $last->modify('+' . $p['interval'] . ' days') : $start;
         if ($next >= $end) {

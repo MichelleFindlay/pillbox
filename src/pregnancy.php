@@ -23,7 +23,7 @@ const PREGNANCY_TIMELINE = [
     'week16'       => ['from' => 16, 'to' => 16, 'label' => '16-week check', 'kind' => 'appointment',
         'tip' => 'Your screening results, blood pressure and urine.'],
     'whooping'     => ['from' => 16, 'to' => 32, 'label' => 'Whooping cough vaccine', 'kind' => 'vaccine',
-        'tip' => 'Offered from 16 weeks, ideally around 20 weeks, to protect your baby in their first weeks.'],
+        'tip' => 'Offered from 16 weeks, ideally around your 20-week scan and before 32 weeks, to protect your baby in their first weeks.'],
     'anomaly_scan' => ['from' => 18, 'to' => 21, 'label' => 'Anomaly scan (20-week scan)', 'kind' => 'scan', 'result' => true,
         'tip' => "A detailed check of your baby's development."],
     'matb1'        => ['from' => 20, 'to' => 26, 'label' => 'MATB1 certificate', 'kind' => 'admin',

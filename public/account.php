@@ -56,7 +56,9 @@ if (is_post()) {
                 $errors[] = 'Enter a valid date of birth, or leave it empty.';
             }
             $sex = isset(SEXES[post('sex')]) ? post('sex') : null;
-            $programmes = $sex === 'other' ? implode(',', array_intersect(array_keys(SCREENING_PROGRAMMES), (array) ($_POST['screening'] ?? []))) : null;
+            // With 'Other', every ticked programme; otherwise only the opt-in ones (lung, BRCA2 prostate), which go by risk, not sex.
+            $offered = array_keys(array_filter(SCREENING_PROGRAMMES, fn ($p) => $sex === 'other' || !empty($p['optin'])));
+            $programmes = implode(',', array_intersect($offered, (array) ($_POST['screening'] ?? []))) ?: null;
             $areas = array_values(array_intersect(array_keys(care_categories()), (array) ($_POST['care_areas'] ?? [])));
             // Body inventory: organ => state (and surgery date), or NULL when not used.
             $inventory = null;
@@ -74,7 +76,7 @@ if (is_post()) {
             if (!$errors) {
                 q('UPDATE users SET date_of_birth = ?, sex = ?, screening_programmes = ?, care_areas = ?, mind_enabled = ?, body_inventory = ? WHERE id = ?',
                     [$dob?->format('Y-m-d'), $sex, $programmes, implode(',', $areas), post('mind_enabled') === '1' ? 1 : 0, $inventoryJson, $uid]);
-                if (($sex || $inventory !== null) && ($sex !== $user['sex'] || $programmes !== $user['screening_programmes'] || $inventoryJson !== $user['body_inventory'])) {
+                if (($sex || $inventory !== null || $programmes || $user['screening_programmes']) && ($sex !== $user['sex'] || $programmes !== $user['screening_programmes'] || $inventoryJson !== $user['body_inventory'])) {
                     apply_screening_profile(['sex' => $sex, 'screening_programmes' => $programmes, 'body_inventory' => $inventoryJson] + $user);
                 }
                 flash('success', 'Health profile saved.' . (!$areas ? ' All Care categories are switched off, so the Care tab is empty.' : ''));
@@ -458,11 +460,20 @@ render_header('Account', 'account');
             <div class="screening-choice" data-show-when="sex-other">
                 <p class="muted small">Tick the screening you need:</p>
                 <div class="checks">
-                    <?php $chosen = explode(',', (string) $user['screening_programmes']); foreach (SCREENING_PROGRAMMES as $key => $p): ?>
+                    <?php $chosen = explode(',', (string) $user['screening_programmes']); foreach (array_filter(SCREENING_PROGRAMMES, fn ($p) => empty($p['optin'])) as $key => $p): ?>
                     <label class="check"><input type="checkbox" name="screening[]" value="<?= h($key) ?>"<?= checked(in_array($key, $chosen, true)) ?>>
                         <span><?= h($p['label']) ?> <span class="muted small">(<?= h($p['who']) ?>)</span></span></label>
                     <?php endforeach; ?>
                 </div>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>Screening for people at higher risk <span class="muted small">(optional)</span></legend>
+            <div class="checks">
+                <?php foreach (array_filter(SCREENING_PROGRAMMES, fn ($p) => !empty($p['optin'])) as $key => $p): ?>
+                <label class="check"><input type="checkbox" name="screening[]" value="<?= h($key) ?>"<?= checked(in_array($key, $chosen, true)) ?>>
+                    <span><?= h($p['label']) ?> <span class="muted small">(<?= h($p['who']) ?>)</span></span></label>
+                <?php endforeach; ?>
             </div>
         </fieldset>
         <?php $inv = body_inventory($user); ?>

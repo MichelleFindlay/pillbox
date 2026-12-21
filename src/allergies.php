@@ -136,7 +136,7 @@ function allergy_medical_id(array $allergies, array $profile): string
     }
     $text = 'ALLERGIES: ' . implode('; ', array_map(fn ($a) => $a['allergen'] . ($a['severity'] ? ' (' . mb_strtolower(ALLERGY_SEVERITY[$a['severity']]) . ')' : ''), $current)) . '.';
     if ($profile['aai']) {
-        $text .= ' Carries adrenaline auto-injectors' . ($profile['aai_brand'] ? ' (' . $profile['aai_brand'] . ')' : '') . ($profile['aai_where'] ? ', ' . $profile['aai_where'] : '') . '.';
+        $text .= ' Carries adrenaline' . ($profile['aai_brand'] ? ' (' . $profile['aai_brand'] . ')' : '') . ($profile['aai_where'] ? ', ' . $profile['aai_where'] : '') . '.';
     }
     $others = array_filter($allergies, fn ($a) => $a['status'] === 'current' && $a['kind'] !== 'allergy' && $a['category'] === 'medicine');
     if ($others) {
@@ -270,10 +270,10 @@ function allergies_sections(array $user, DateTimeImmutable $today): void
     <p class="small"><strong>Signs:</strong> swelling of the throat or tongue, difficulty breathing or breathing very fast, wheezing, a tight throat or hoarse voice,
         feeling faint, dizzy or confused, cold clammy skin, or collapsing. There may be a rash or hives too, but not always.</p>
     <ol class="small">
-        <li><strong>Use an adrenaline auto-injector</strong> if there is one: into the outer thigh, through clothes if needed.</li>
+        <li><strong>Use adrenaline</strong> if there is some: an auto-injector into the outer thigh (through clothes if needed), or a nasal spray into one nostril.</li>
         <li><strong>Call 999</strong>, ask for an ambulance and say it's <strong>anaphylaxis</strong> ("ana-fil-ax-is"), even if you start to feel better.</li>
         <li><strong>Lie down and raise your legs.</strong> If breathing is hard, sit up instead. If pregnant, lie on your left side. Don't stand up suddenly.</li>
-        <li><strong>If there's no improvement after 5 minutes</strong>, use the second auto-injector.</li>
+        <li><strong>If there's no improvement after 5 minutes</strong>, use the second auto-injector or spray.</li>
     </ol>
     <p class="inline-actions"><a class="btn btn-danger" href="tel:999">Call 999</a>
         <?php if ($current): ?><a class="btn" href="<?= h(url('allergy_card.php')) ?>">Allergy card</a><?php endif; ?></p>
@@ -328,23 +328,23 @@ function allergies_sections(array $user, DateTimeImmutable $today): void
 
 <?php if ($risk || $profile['aai']): ?>
 <section class="card" id="al-aai">
-    <h2>Adrenaline auto-injectors <?= help_link('allergies', 'adrenaline-auto-injectors', 'adrenaline pens') ?></h2>
+    <h2>Adrenaline pens and sprays <?= help_link('allergies', 'adrenaline-auto-injectors', 'adrenaline pens') ?></h2>
     <ul class="small">
         <li><strong>Carry two at all times</strong> (the MHRA's advice), and make sure people around you know where they are and how to use them.</li>
-        <li>Brands work differently: learn yours, and practise with a trainer pen (a free one from the manufacturer's website).</li>
+        <li>Brands work differently: learn yours, and practise with a trainer (a free one from the manufacturer's website). A needle-free nasal spray (EURneffy) is also available: ask your prescriber if it would suit you.</li>
         <li>Check the expiry dates, and sign up to the manufacturer's expiry alert service if there is one. Keep them at room temperature, out of direct sun.</li>
         <li>After using one, always call 999, and get it replaced.</li>
     </ul>
     <?php if ($canEdit): ?>
     <form method="post" class="stack"><?= csrf_field() ?><input type="hidden" name="action" value="al_aai">
-        <label class="check"><input type="checkbox" name="aai" value="1"<?= checked((bool) $profile['aai']) ?>> I've been prescribed adrenaline auto-injectors</label>
+        <label class="check"><input type="checkbox" name="aai" value="1"<?= checked((bool) $profile['aai']) ?>> I've been prescribed adrenaline (auto-injectors or nasal spray)</label>
         <div class="grid-2">
             <label>Which <input name="aai_brand" list="aai-brands" maxlength="40" value="<?= h((string) $profile['aai_brand']) ?>"></label>
             <label>Where you keep them <input name="aai_where" maxlength="120" placeholder="e.g. in my bag, and a spare at work" value="<?= h((string) $profile['aai_where']) ?>"></label>
         </div>
-        <datalist id="aai-brands"><option>EpiPen</option><option>Jext</option><option>Emerade</option><option>Anapen</option></datalist>
+        <datalist id="aai-brands"><option>EpiPen</option><option>Jext</option><option>Emerade</option><option>Anapen</option><option>EURneffy nasal spray</option></datalist>
         <?php if (!q("SELECT 1 FROM health_checks WHERE user_id = ? AND area = 'allergies' AND kind = 'aai1'", [$uid])->fetch()): ?>
-        <label class="check"><input type="checkbox" name="track" value="1" checked> Track both pens' expiry dates, and trainer pen practice</label>
+        <label class="check"><input type="checkbox" name="track" value="1" checked> Track both expiry dates, and practice with a trainer</label>
         <?php endif; ?>
         <span class="inline-actions"><button class="btn btn-primary" type="submit">Save</button></span>
     </form>

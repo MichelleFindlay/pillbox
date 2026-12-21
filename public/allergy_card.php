@@ -48,15 +48,15 @@ render_header($food ? 'Food allergy card' : 'Allergy card', 'care');
     <p>No allergies recorded. <a href="<?= h(url('care.php?area=allergies#al-list')) ?>">Add them</a>.</p>
     <?php endif; ?>
     <?php if ($profile['aai']): ?>
-    <section><h2>Adrenaline auto-injectors</h2><p>I carry<?= $profile['aai_brand'] ? ' ' . h($profile['aai_brand']) : ' adrenaline auto-injectors' ?><?= $profile['aai_where'] ? ': ' . h($profile['aai_where']) : '' ?>.</p></section>
+    <section><h2>Adrenaline</h2><p>I carry<?= $profile['aai_brand'] ? ' ' . h($profile['aai_brand']) : ' adrenaline' ?><?= $profile['aai_where'] ? ': ' . h($profile['aai_where']) : '' ?>.</p></section>
     <?php endif; ?>
     <?php if ($serious || $profile['aai']): ?>
     <section><h2>If I have a severe reaction</h2>
         <ol>
-            <li>Use my adrenaline auto-injector, into the outer thigh.</li>
+            <li>Use my adrenaline: an auto-injector into the outer thigh, or a nasal spray into one nostril.</li>
             <li>Call 999 and say "anaphylaxis".</li>
             <li>Lie me down with my legs raised (or sitting up if I'm struggling to breathe). Don't let me stand up.</li>
-            <li>If I'm no better after 5 minutes, use the second auto-injector.</li>
+            <li>If I'm no better after 5 minutes, use the second one.</li>
         </ol></section>
     <?php endif; ?>
 </article>
