@@ -376,7 +376,7 @@ function finish(): never
     foreach ($failures as [$what, $detail]) {
         echo "\nFAIL: $what\n" . ($detail !== '' ? '  ' . str_replace("\n", "\n  ", trim($detail)) . "\n" : '');
         if (getenv('GITHUB_ACTIONS')) {
-            echo '::error title=' . strtr(mb_substr($what, 0, 100), [',' => ' ', ':' => ' ', "\n" => ' ']) . '::' . strtr(mb_substr($detail, 0, 500), ["\n" => '%0A', '%' => '%25']) . "\n";
+            echo '::error title=' . strtr(mb_substr($what, 0, 100), [',' => ' ', ':' => ' ', "\n" => ' ']) . '::' . strtr(mb_substr($detail !== '' ? $detail : $what, 0, 500), ["\n" => '%0A', '%' => '%25']) . "\n";
         }
     }
     exit($failures ? 1 : 0);

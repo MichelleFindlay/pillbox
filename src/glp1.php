@@ -188,7 +188,7 @@ function glp_sections(array $user, DateTimeImmutable $today): void
     $injections = glp_injections($uid, $meds);
     $effects = care_events($uid, 'glp1', 'side_effect');
     [$dose, $since] = glp_current_dose($injections);
-    $steps = GLP_STEPS[$medicine] ?? null;
+    $steps = $medicine !== null ? (GLP_STEPS[$medicine] ?? null) : null;
     $weeksOn = $since ? intdiv(days_since(local_time($since, 'Y-m-d'), $today), 7) : null;
     $next = $steps && $dose !== null ? current(array_filter($steps, fn ($s) => $s > $dose + 0.001)) : false;
     $lastInjection = $injections[0] ?? null;

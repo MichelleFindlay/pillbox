@@ -483,7 +483,7 @@ function csv_records(string $csv): array
         if (trim($line) === '') {
             continue;
         }
-        $cells = str_getcsv($line);
+        $cells = str_getcsv($line, ",", "\"", "\\");
         if ($header === null) {
             $header = array_map(fn ($h) => mb_strtolower(trim((string) $h)), $cells);
             continue;

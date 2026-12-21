@@ -85,7 +85,7 @@ if (is_post()) {
     if ($areaKey === 'bloods' && str_starts_with(post('action'), 'lab_')) {
         labs_handle_post($user, $today);
     }
-    if (isset(CONDITION_MODULES[$areaKey]) && str_starts_with(post('action'), CONDITION_MODULES[$areaKey] . '_')) {
+    if ($areaKey !== null && isset(CONDITION_MODULES[$areaKey]) && str_starts_with(post('action'), CONDITION_MODULES[$areaKey] . '_')) {
         condition_handle_post($user, $areaKey, $today); // epilepsy, GLP-1, adrenal, heart, quitting, kidneys, cancer, bowel, bones, sexual health, later life
     }
     switch (post('action')) {
