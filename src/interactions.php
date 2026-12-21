@@ -76,7 +76,7 @@ function medicine_interactions(array $user, array $meds): array
         $out[] = ['bad', 'Rilpivirine must not be taken with ' . med_names($ppi) . ': it stops it being absorbed. Talk to your HIV clinic.'];
     }
     // Opioids with gabapentinoids or benzodiazepines: slowed breathing (MHRA).
-    if (($op = meds_matching($meds, OPIOID_PATTERN)) && ($sed = array_merge(meds_matching($meds, GABAPENTINOID_PATTERN), meds_matching($meds, BENZO_PATTERN)))) {
+    if (($op = meds_matching($meds, OPIOID_ANY_PATTERN)) && ($sed = array_merge(meds_matching($meds, GABAPENTINOID_PATTERN), meds_matching($meds, BENZO_PATTERN)))) {
         $out[] = ['warn', med_names($op) . ' with ' . med_names($sed) . ' can slow your breathing and make you very drowsy. Make sure your prescriber knows you take both, and avoid alcohol.'];
     }
     // Dopamine blockers with Parkinson's medicines.

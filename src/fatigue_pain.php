@@ -11,7 +11,7 @@ declare(strict_types=1);
  *   allopurinol steps, flare treatment and anti-inflammatory warnings (NICE NG219).
  */
 
-const OPIOID_PATTERN = '/\b(codeine|co-?codamol|zapain|solpadol|tylex|kapake|dihydrocodeine|co-?dydramol|tramadol|zydol|tramacet|morphine|zomorph|oramorph|mst|oxycodone|oxycontin|oxynorm|longtec|shortec|tapentadol|palexia|buprenorphine|butrans|transtec|hapoctasin|fentanyl|matrifen|durogesic|meptazinol|pethidine|methadone|hydromorphone)\b/i';
+const OPIOID_ANY_PATTERN = '/\b(codeine|co-?codamol|zapain|solpadol|tylex|kapake|dihydrocodeine|co-?dydramol|tramadol|zydol|tramacet|morphine|zomorph|oramorph|mst|oxycodone|oxycontin|oxynorm|longtec|shortec|tapentadol|palexia|buprenorphine|butrans|transtec|hapoctasin|fentanyl|matrifen|durogesic|meptazinol|pethidine|methadone|hydromorphone|solpadeine|migraleve|syndol|nurofen plus)\b/i';
 const GABAPENTINOID_PATTERN = '/\b(gabapentin|neurontin|pregabalin|lyrica|alzain|axalid)\b/i';
 const BENZO_PATTERN = '/\b(diazepam|lorazepam|temazepam|nitrazepam|clonazepam|chlordiazepoxide|oxazepam|alprazolam|zopiclone|zolpidem)\b/i';
 const ALLOPURINOL_PATTERN = '/\b(allopurinol|zyloric|uricto|febuxostat|adenuric)\b/i';
@@ -121,7 +121,7 @@ function pain_sections(array $user, DateTimeImmutable $today): void
     $profile = care_profile($uid, 'pain');
     $meds = user_medications($uid, false);
     $active = array_filter($meds, fn ($m) => $m['is_active']);
-    $opioids = meds_matching($active, OPIOID_PATTERN);
+    $opioids = meds_matching($active, OPIOID_ANY_PATTERN);
     $gaba = meds_matching($active, GABAPENTINOID_PATTERN);
     $benzo = meds_matching($active, BENZO_PATTERN);
     $events = care_events($uid, 'pain', 'pain', null, 300);

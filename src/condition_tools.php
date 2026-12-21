@@ -178,7 +178,7 @@ function condition_auto_check_rules(): array
         'stroke'      => ['stroke_review' => fn () => true, 'stroke_bp' => fn () => true],
         'dementia'    => ['dem_review' => fn () => true],
         'fatigue'     => ['mecfs_review' => fn () => true],
-        'pain'        => ['pain_review' => fn ($p, $m) => (bool) (meds_matching($m, OPIOID_PATTERN) || meds_matching($m, GABAPENTINOID_PATTERN))],
+        'pain'        => ['pain_review' => fn ($p, $m) => (bool) (meds_matching($m, OPIOID_ANY_PATTERN) || meds_matching($m, GABAPENTINOID_PATTERN))],
         'gout'        => ['urate' => fn ($p, $m) => (bool) meds_matching($m, ALLOPURINOL_PATTERN), 'gout_review' => fn () => true],
         'endo_pcos'   => ['pcos_bp' => fn ($p) => $has($p, 'conditions', 'pcos'), 'pcos_hba1c' => fn ($p) => $has($p, 'conditions', 'pcos')],
         'prostate'    => ['psa' => fn ($p) => !empty($p['conditions']), 'bone_density' => fn ($p, $m) => (bool) meds_matching($m, PROSTATE_CANCER_MED_PATTERN)],
