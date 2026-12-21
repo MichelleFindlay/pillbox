@@ -175,7 +175,7 @@ crawl($start, $jar);
 step('Forms');
 $page = http('GET', '/account.php', null, $jar);
 expect_redirect(http('POST', '/account.php', ['csrf' => csrf($page), 'action' => 'health_profile', 'date_of_birth' => '1960-06-15', 'sex' => 'male',
-    'screening' => ['lung'], 'care_areas' => $seed['areas'], 'mind_enabled' => '1'], $jar), 'account.php', 'the health profile saves');
+    'screening' => ['lung'], 'care_areas' => $seed['areas'], 'mind_enabled' => '1', 'handover_enabled' => '1'], $jar), 'account.php', 'the health profile saves');
 $screening = http('GET', '/care.php?area=screening', null, $jar);
 expect_page($screening, 'the Screening page');
 check(str_contains($screening['body'], 'Lung cancer screening'), 'an opt-in screening programme appears once ticked');
@@ -372,6 +372,15 @@ check(str_contains($page['body'], 'Gave the 2pm tablets'), 'the handover note is
 if (preg_match('/name="action" value="delete"><input type="hidden" name="id" value="(\d+)">/', $page['body'], $m)) {
     expect_redirect(http('POST', '/handover.php', ['csrf' => csrf($page), 'action' => 'delete', 'id' => $m[1]], $jar), 'index.php', 'a handover note can be deleted');
 }
+// Switched off in the health profile: no card on Today, and no new notes; then back on.
+$handoverProfile = fn (string $on) => ['csrf' => csrf(http('GET', '/account.php', null, $jar)), 'action' => 'health_profile', 'date_of_birth' => '1960-06-15', 'sex' => 'male',
+    'screening' => ['lung'], 'care_areas' => $seed['areas'], 'mind_enabled' => '1', 'handover_enabled' => $on];
+expect_redirect(http('POST', '/account.php', $handoverProfile('0'), $jar), 'account.php', 'handover notes can be switched off');
+$page = http('GET', '/index.php', null, $jar);
+check(!str_contains($page['body'], 'id="handover"'), 'with handover notes off, Today has no Handover card');
+http('POST', '/handover.php', ['csrf' => csrf($page), 'action' => 'add', 'body' => 'Should not be saved'], $jar);
+check(str_contains(html_entity_decode(http('GET', '/index.php', null, $jar)['body']), 'Handover notes are switched off'), 'and no note can be added');
+expect_redirect(http('POST', '/account.php', $handoverProfile('1'), $jar), 'account.php', 'handover notes can be switched back on');
 $page = http('GET', '/contacts.php', null, $jar);
 expect_page($page, 'Emergency contacts');
 expect_redirect(http('POST', '/contacts.php', ['csrf' => csrf($page), 'action' => 'save', 'name' => 'Rosa Whitcombe', 'relationship' => 'daughter', 'phone' => '07700 900123', 'roles' => ['ice', 'attorney']], $jar),
@@ -437,11 +446,13 @@ if ($lamoId) {
     check(str_contains($taper['body'], 'Stop'), 'a taper to 0 ends with Stop', snippet($taper['body']));
 }
 
-// What's new: once it's been opened, Today stops showing it (the crawl may already have opened it; the direct checks cover showing it).
-expect_page(http('GET', '/whats_new.php', null, $jar), "the what's new page");
+// What's new: once it's been shown, Today stops showing it (the crawl may already have shown it); every version is on the change log.
+$log = http('GET', '/whats_new.php', null, $jar);
+expect_page($log, 'the change log');
+check(str_contains($log['body'], '<h1>Change log</h1>') && str_contains($log['body'], '<h2>Version '), 'the change log lists the versions');
 $today = http('GET', '/index.php', null, $jar);
 check(!str_contains($today['body'], 'data-auto-open'), "what's new stops opening by itself once it's been seen");
-check(str_contains($today['body'], 'id="whats-new"') && str_contains($today['body'], 'aria-label="Close"'), "the footer has the What's new lightbox with its close button");
+check(!str_contains($today['body'], 'id="whats-new"'), 'no change log popup once it has been shown');
 check(str_contains($today['body'], 'Scheduled doses'), 'Today still lists the scheduled doses');
 
 // Restarting a stopped medicine brings back its dose times.

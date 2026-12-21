@@ -1,6 +1,6 @@
 <?php
 /*
- * What's new in each version (src/whats_new.php). Opening it, or Dismiss on Today's notice, marks it seen.
+ * The change log: what's new in each version (src/whats_new.php), linked from the popup shown once after an update.
  */
 require __DIR__ . '/../src/bootstrap.php';
 
@@ -14,12 +14,12 @@ if (is_post()) {
 if (!isset($user['_acting'])) {
     whats_new_seen((int) $real['id']);
 }
-render_header("What's new", 'today');
+render_header('Change log');
 ?>
 <div class="page-head">
-    <h1>What's new</h1>
-    <a class="btn" href="<?= h(url('index.php')) ?>">&larr; Today</a>
+    <h1>Change log</h1>
 </div>
+<p class="muted">What's new in each version of Pillbox, newest first.</p>
 <?php foreach (WHATS_NEW as $version => $groups): ?>
 <section class="card whats-new-version" id="v<?= h(str_replace('.', '-', $version)) ?>">
     <h2>Version <?= h($version) ?><?= $version === pillbox_version() ? ' <span class="muted small">(this version)</span>' : '' ?></h2>

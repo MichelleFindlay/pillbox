@@ -74,8 +74,8 @@ if (is_post()) {
             }
             $inventoryJson = $inventory === null ? null : json_encode($inventory);
             if (!$errors) {
-                q('UPDATE users SET date_of_birth = ?, sex = ?, screening_programmes = ?, care_areas = ?, mind_enabled = ?, body_inventory = ?, nation = ? WHERE id = ?',
-                    [$dob?->format('Y-m-d'), $sex, $programmes, implode(',', $areas), post('mind_enabled') === '1' ? 1 : 0, $inventoryJson, isset(UK_NATIONS[post('nation')]) ? post('nation') : null, $uid]);
+                q('UPDATE users SET date_of_birth = ?, sex = ?, screening_programmes = ?, care_areas = ?, mind_enabled = ?, handover_enabled = ?, body_inventory = ?, nation = ? WHERE id = ?',
+                    [$dob?->format('Y-m-d'), $sex, $programmes, implode(',', $areas), post('mind_enabled') === '1' ? 1 : 0, post('handover_enabled') === '1' ? 1 : 0, $inventoryJson, isset(UK_NATIONS[post('nation')]) ? post('nation') : null, $uid]);
                 // Categories switched off keep everything in them: say so, so nobody worries their diary has gone.
                 $kept = array_intersect(array_diff(user_care_areas($user), $areas), care_areas_with_data($uid));
                 if ($kept) {
@@ -516,6 +516,11 @@ render_header('Account', 'account');
             <legend>Mind</legend>
             <label class="check"><input type="checkbox" name="mind_enabled" value="1"<?= checked((bool) $user['mind_enabled']) ?>>
                 <span>Show the Mind tab <span class="muted small">(mood check-ins, coping toolkit, safety plan, journal; and the Help button with crisis contacts)</span></span></label>
+        </fieldset>
+        <fieldset>
+            <legend>Handover notes</legend>
+            <label class="check"><input type="checkbox" name="handover_enabled" value="1"<?= checked((bool) ($user['handover_enabled'] ?? 1)) ?>>
+                <span>Show Handover notes on Today while you share Pillbox <span class="muted small">(short "today I…" notes between you and the people helping you; turning it off hides them for everyone, and keeps the notes)</span></span></label>
         </fieldset>
         <button class="btn btn-primary" type="submit">Save health profile</button>
     </form>

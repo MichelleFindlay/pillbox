@@ -3,7 +3,7 @@
 // (styles, scripts, icons) are cached - pages with health data never are.
 'use strict';
 
-const CACHE = 'pillbox-static-v7';
+const CACHE = 'pillbox-static-v8';
 const PRECACHE = [
   'offline.html',
   'assets/style.css',

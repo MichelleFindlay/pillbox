@@ -44,6 +44,6 @@ Pillbox keeps a record of your medicines, health readings, appointments and care
 
 - [Administration](admin.md): users, sign-ups, site settings, connected services, scheduled tasks, updates, terms and privacy
 
-After an update, **What's new** pops up over Today once, with links to each new feature. Close it with the × in the top right (or Escape). To see it again, choose **What's new** at the bottom of any page.
+After an update, the **Change log** pops up over Today once, with links to each new feature. Close it with the × in the top right (or Escape); **Earlier versions** in it lists every version.
 
 Questions? See [Frequently asked questions](faq.md).

@@ -73,10 +73,10 @@ phones as an app.
 | **Say it** | Short typed or dictated phrases ("weight 84.2", "bp 132 over 84", "took lamotrigine", "paracetamol 2 at 9"), showing what it worked out before saving. |
 | **Quick log and sick-day mode** | Log the usual diary entry in one tap, and one card with every sick-day rule that applies to you. |
 | **Coming up** | Checks, renewals, screening and supplies overdue, expiring, low or due within 30 days. |
-| **What's new** | After an update, a popup over Today lists the new features once; close it with the × in the top right. Open it again from **What's new** in the footer. |
+| **Change log** | After an update, a popup over Today lists the new features, once; close it with the × in the top right. |
 | **Undo** | Deleting a dose log, diary entry or check offers Undo for 15 minutes instead of an "are you sure?" box. |
 | **Offline** | With no signal, doses and diary entries on an open page are kept on the phone (with the time pressed) and sent when it reconnects; anything not sent in 3 days is dropped. |
-| **Handover** | While a share is active, short "today I…" notes between you and your carers. |
+| **Handover** | While a share is active, short "today I…" notes between you and your carers (optional: Account → Health profile). |
 
 ## Readings, history and reports
 
@@ -285,7 +285,8 @@ Under **Sharing** (the people icon), you can give someone with an account on the
 | How long | No end, an end date, or a length (a day, 3 days, a week, 2 weeks, a month), after which access ends by itself; **Extend a week** adds more |
 
 Quick choices: "See everything except Mind", "Help with medicines", "Full help (not Mind)". While a share is active,
-Today has a **Handover** card for short "today I…" notes between the person and their carers.
+Today has a **Handover** card for short "today I…" notes between the person and their carers, unless the person switches
+it off under Account → Health profile.
 
 | Rule | |
 |---|---|

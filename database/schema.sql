@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS users (
     weekly_push      TINYINT(1)    NOT NULL DEFAULT 1,  -- the weekly review: a notification on Sunday evening
     weekly_email     TINYINT(1)    NOT NULL DEFAULT 0,  -- ... and by email
     last_weekly_on   DATE          NULL,
+    handover_enabled TINYINT(1)    NOT NULL DEFAULT 1,  -- the Handover card on Today while sharing
     seen_version     VARCHAR(20)   NULL,     -- the version whose "What's new" they last saw
     onboarded_at     DATETIME      NULL,     -- finished (or skipped) the first-login setup
     created_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,

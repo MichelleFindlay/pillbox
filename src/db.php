@@ -142,6 +142,7 @@ function ensure_schema(): void
         ['medications', 'time_critical', 'ALTER TABLE medications ADD COLUMN time_critical TINYINT(1) NOT NULL DEFAULT 0 AFTER controlled'],
         ['users', 'weekly_push', 'ALTER TABLE users ADD COLUMN weekly_push TINYINT(1) NOT NULL DEFAULT 1 AFTER quiet_doses,
                                   ADD COLUMN weekly_email TINYINT(1) NOT NULL DEFAULT 0 AFTER weekly_push, ADD COLUMN last_weekly_on DATE NULL AFTER weekly_email'],
+        ['users', 'handover_enabled', 'ALTER TABLE users ADD COLUMN handover_enabled TINYINT(1) NOT NULL DEFAULT 1'],
     ];
     foreach ($upgrades as [$table, $column, $alter]) {
         if (isset($columns[$table]) && !isset($columns[$table][$column])) {

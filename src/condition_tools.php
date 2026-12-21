@@ -532,9 +532,18 @@ function care_areas_archived(array $user): array
 
 /* ------------------------------------------------------------------ Handover notes */
 
+/** Whether the person (the owner, when someone is helping) has Handover notes switched on (Account → Health profile). */
+function handover_enabled(array $user): bool
+{
+    return (bool) ($user['handover_enabled'] ?? 1);
+}
+
 /** The handover card on Today: notes from the last 3 days, and "Add a note". Only when someone else is involved. */
 function handover_card(array $user): void
 {
+    if (!handover_enabled($user)) {
+        return;
+    }
     $uid = (int) $user['id'];
     $acting = isset($user['_acting']);
     $notes = q('SELECT * FROM handover_notes WHERE user_id = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 10', [$uid, gmdate('Y-m-d H:i:s', time() - 3 * 86400)])->fetchAll();

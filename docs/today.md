@@ -74,7 +74,7 @@ On Sundays and Mondays, a card sums up the week in one line ("2 doses not logged
 
 ## Handover
 
-If you share your Pillbox, a **Handover** card holds short notes between you and the people helping you, such as "gave the evening doses, changed the dressing". See [Sharing](sharing.md#handover-notes).
+If you share your Pillbox, a **Handover** card holds short notes between you and the people helping you, such as "gave the evening doses, changed the dressing". See [Sharing](sharing.md#handover-notes). It can be switched off under Account → Health profile.
 
 ## Putting things back
 

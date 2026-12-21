@@ -6,6 +6,13 @@
 
 // Newest first. Each version: heading => [[title, one line, link], ...].
 const WHATS_NEW = [
+    '1.3.7' => [
+        'Changes' => [
+            ['Handover notes are optional', 'Turn the Handover card off under Account → Health profile; your notes are kept.', 'account.php#health-profile'],
+            ['The change log shows once', 'After an update it pops up over Today once, and is remembered as seen.', 'whats_new.php'],
+            ['Updates install again', 'Fixes "couldn\'t be downloaded (HTTP 200)" when installing an update from the Admin page.', 'docs.php?p=admin#updates-and-backups'],
+        ],
+    ],
     '1.3.6' => [
         'Today' => [
             ['Running late', 'Doses more than an hour late move to the top, with Take now and Took it earlier.', 'index.php'],
@@ -62,34 +69,23 @@ function whats_new_notice(array $user): void
     }
 }
 
-/** The newest version's news (the one running, or the latest before it). */
-function whats_new_current(): array
-{
-    $current = pillbox_version();
-    foreach (WHATS_NEW as $version => $groups) {
-        if (version_compare($version, $current, '<=')) {
-            return [$version => $groups];
-        }
-    }
-    return [];
-}
-
 /**
- * The What's new lightbox, from the footer on every page. It opens by itself on Today after an update (and is drawn
- * open, so it still shows without JavaScript); the footer link opens it otherwise. Closing it marks it seen.
+ * The change log lightbox: it opens by itself on Today after an update, once (drawn open, so it still shows without
+ * JavaScript), and links to every version (whats_new.php).
  */
 function whats_new_dialog(array $user): void
 {
-    $auto = !empty($GLOBALS['whats_new_auto']);
-    $news = $auto ? whats_new_unseen($user) : whats_new_current();
+    $news = empty($GLOBALS['whats_new_auto']) ? [] : whats_new_unseen($user);
     if (!$news) {
         return;
     }
+    // Seen once it has been shown: following a link in it, or leaving without closing it, doesn't bring it back.
+    whats_new_seen((int) real_user()['id']);
     ?>
-<dialog class="lightbox no-print" id="whats-new" aria-labelledby="whats-new-title"<?= $auto ? ' open data-auto-open' : '' ?>>
+<dialog class="lightbox no-print" id="whats-new" aria-labelledby="whats-new-title" open data-auto-open>
     <form method="post" action="<?= h(url('whats_new.php')) ?>" class="lightbox-close-form" data-whats-new-close><?= csrf_field() ?><input type="hidden" name="action" value="dismiss">
         <button class="lightbox-close" type="submit" aria-label="Close">&times;</button></form>
-    <h2 id="whats-new-title">What's new in <?= h((string) array_key_first($news)) ?></h2>
+    <h2 id="whats-new-title">Change log: version <?= h((string) array_key_first($news)) ?></h2>
     <?php foreach ($news as $version => $groups): ?>
     <?php if (count($news) > 1): ?><h3>Version <?= h($version) ?></h3><?php endif; ?>
     <?php foreach ($groups as $heading => $items): ?>
