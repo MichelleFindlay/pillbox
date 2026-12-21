@@ -226,9 +226,17 @@ function finish(): never
     $log = (string) @file_get_contents($errorLog) . "\n" . (string) @file_get_contents("$tmp/server.log");
     $problems = array_values(array_unique(array_filter(preg_split('/\R/', $log), fn ($l) => preg_match(SMOKE_PHP_ERROR, $l))));
     check(!$problems, 'no PHP errors, warnings or notices', implode("\n", array_slice($problems, 0, 20)));
-    echo "\n$requests requests, " . count($failures) . ' failure' . (count($failures) === 1 ? '' : 's') . ".\n";
+    global $crawled;
+    $summary = "$requests requests, " . ($crawled['html'] ?? 0) . ' HTML pages from ' . ($crawled['pages'] ?? 0) . ' scripts, ' . count($failures) . ' failure' . (count($failures) === 1 ? '' : 's');
+    echo "\n$summary.\n";
+    if (getenv('GITHUB_ACTIONS')) {
+        echo '::' . ($failures ? 'error' : 'notice') . ' title=Smoke test (PHP ' . PHP_VERSION . ')::' . $summary . "\n";
+    }
     foreach ($failures as [$what, $detail]) {
         echo "\nFAIL: $what\n" . ($detail !== '' ? '  ' . str_replace("\n", "\n  ", trim($detail)) . "\n" : '');
+        if (getenv('GITHUB_ACTIONS')) {
+            echo '::error title=' . strtr(mb_substr($what, 0, 100), [',' => ' ', ':' => ' ', "\n" => ' ']) . '::' . strtr(mb_substr($detail, 0, 500), ["\n" => '%0A', '%' => '%25']) . "\n";
+        }
     }
     exit($failures ? 1 : 0);
 }
@@ -321,6 +329,7 @@ function crawl(array $start, string $jar): void
     $seen = [];
     $perPage = [];
     $opened = 0;
+    $html = 0;
     while ($queue && $requests < SMOKE_MAX_REQUESTS) {
         [$path, $from] = array_shift($queue);
         if (isset($seen[$path])) {
@@ -353,6 +362,7 @@ function crawl(array $start, string $jar): void
         if (!str_starts_with($r['type'], 'text/html')) {
             continue;
         }
+        $html++;
         preg_match_all('/\b(?:href|action)="([^"]*)"/i', $r['body'], $m);
         foreach ($m[1] as $href) {
             if (($next = local_path(html_entity_decode($href, ENT_QUOTES | ENT_HTML5), $path)) !== null && !isset($seen[$next])) {
@@ -360,7 +370,12 @@ function crawl(array $start, string $jar): void
             }
         }
     }
-    check($requests < SMOKE_MAX_REQUESTS, "$opened pages and files opened", 'Stopped at the request limit (' . SMOKE_MAX_REQUESTS . ')');
+    global $crawled;
+    $crawled = ['opened' => $opened, 'pages' => count(array_filter(array_keys($perPage), fn ($p) => str_ends_with($p, '.php'))), 'html' => $html];
+    check($requests < SMOKE_MAX_REQUESTS, "$opened pages and files opened, $html of them HTML pages", 'Stopped at the request limit (' . SMOKE_MAX_REQUESTS . ')');
+    // A crawl that silently finds nothing would pass too easily. Some starting addresses are downloads or redirects, not
+    // pages, but most are pages, and their links lead to many more.
+    check($html >= count($start) / 2, 'the crawl reached the pages it started from', "Only $html HTML pages for " . count($start) . ' starting addresses');
 }
 
 /** A link as a path on this site ("/care.php?area=eyes"), or null for anything elsewhere or not to open. */
