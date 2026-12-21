@@ -2,14 +2,40 @@
 declare(strict_types=1);
 
 /*
- * Built-in updater (Admin page): download the latest GitHub release, check it, back up
- * the current files to storage/backups/, then copy the new files over the old ones.
+ * Built-in updater (Admin page): download the latest GitHub release, check its signature, back
+ * up the current files to storage/backups/, then copy the new files over the old ones.
  * config/config.php, storage/ and .git are never touched. The database updates itself on
  * the next page load (ensure_schema). Backups can be restored the same way.
+ *
+ * Releases are signed: bin/release.sh builds pillbox-<version>.zip from the release's tag and
+ * signs it with the maintainer's Ed25519 key, and both files are attached to the GitHub release.
+ * The updater only installs that zip, and only when its signature matches RELEASE_PUBLIC_KEY
+ * (or app.release_public_key in config.php, for a fork with its own key). So someone who could
+ * change a release on GitHub, or the download on its way, still can't get their code installed.
  */
 
 const UPDATE_KEEP = ['config/config.php', 'storage', '.git'];   // never overwritten or backed up
 const UPDATE_MAX_BYTES = 60 * 1024 * 1024;
+// The Ed25519 public key that release zips are signed with (base64), from "bin/release.sh keygen".
+const RELEASE_PUBLIC_KEY = 'q9tDHabi+El/4ZSEcNgfK8HQBwAC2oUJ6qRO86ZeABw=';
+
+/** The public key releases must be signed with (32 bytes), or '' if none is set. */
+function release_public_key(): string
+{
+    $key = base64_decode(trim((string) (config('app.release_public_key', '') ?: RELEASE_PUBLIC_KEY)), true);
+    return is_string($key) && strlen($key) === 32 ? $key : '';
+}
+
+/** Is $signature (base64, as in a .sig file) a valid signature of the file at $path by $publicKey? */
+function release_signature_valid(string $path, string $signature, string $publicKey): bool
+{
+    $sig = base64_decode(trim($signature), true);
+    if (!function_exists('sodium_crypto_sign_verify_detached') || !is_string($sig) || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES
+        || strlen($publicKey) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES || !is_file($path)) {
+        return false;
+    }
+    return sodium_crypto_sign_verify_detached($sig, (string) file_get_contents($path), $publicKey);
+}
 
 /** What stops the updater working here, if anything. @return string[] problems */
 function updater_problems(): array
@@ -20,6 +46,12 @@ function updater_problems(): array
     }
     if (!function_exists('curl_init')) {
         $problems[] = "PHP's curl extension isn't installed, so releases can't be downloaded.";
+    }
+    if (!function_exists('sodium_crypto_sign_verify_detached')) {
+        $problems[] = "PHP's sodium extension isn't installed, so a release's signature can't be checked.";
+    }
+    if (release_public_key() === '') {
+        $problems[] = "No release signing key is set (RELEASE_PUBLIC_KEY in src/updater.php, or app.release_public_key in config.php), so a release's signature can't be checked.";
     }
     if (is_dir(APP_ROOT . '/.git')) {
         $problems[] = 'This copy is a git checkout: update it with "git pull" instead.';
@@ -58,16 +90,28 @@ function updater_install(array $latest): string
     if ($problems = updater_problems()) {
         throw new RuntimeException($problems[0]);
     }
-    if (!update_available($latest) || !$latest['zip']) {
+    if (!update_available($latest)) {
         throw new RuntimeException('There is no newer release to install.');
     }
-    // Only ever this Pillbox's own repository's release zip from GitHub's API, whatever the release data says.
+    if (empty($latest['zip']) || empty($latest['signature'])) {
+        throw new RuntimeException("Version {$latest['version']} has no signed download, so it can't be installed from here. Nothing was changed.");
+    }
+    // Only ever this Pillbox's own repository's release files, from GitHub's API, whatever the release data says.
     $repo = trim((string) config('app.github_repo', 'MichelleFindlay/pillbox'), '/');
-    if (!preg_match('#^https://api\.github\.com/repos/' . preg_quote($repo, '#') . '/zipball/[A-Za-z0-9._\-]+$#i', (string) $latest['zip'])) {
-        throw new RuntimeException("The release's download address isn't the expected GitHub one, so nothing was changed.");
+    foreach ([$latest['zip'], $latest['signature']] as $url) {
+        if (!preg_match('#^https://api\.github\.com/repos/' . preg_quote($repo, '#') . '/releases/assets/\d+$#i', (string) $url)) {
+            throw new RuntimeException("The release's download address isn't the expected GitHub one, so nothing was changed.");
+        }
     }
     $zipFile = updater_dir('updates') . '/pillbox-' . preg_replace('/[^0-9A-Za-z.\-]/', '', $latest['version']) . '.zip';
+    updater_download($latest['signature'], $zipFile . '.sig', 1024);
+    $signature = (string) file_get_contents($zipFile . '.sig');
+    @unlink($zipFile . '.sig');
     updater_download($latest['zip'], $zipFile);
+    if (!release_signature_valid($zipFile, $signature, release_public_key())) {
+        @unlink($zipFile);
+        throw new RuntimeException("The download's signature doesn't match this Pillbox's release key, so it wasn't installed. Nothing was changed.");
+    }
 
     $zip = new ZipArchive();
     if ($zip->open($zipFile) !== true) {
@@ -113,28 +157,29 @@ function updater_install(array $latest): string
     return "Updated to {$latest['version']}. A backup of the previous version was saved as " . basename($backup) . '.';
 }
 
-function updater_download(string $url, string $file): void
+/** Download a release asset from GitHub's API to $file (at most $maxBytes). */
+function updater_download(string $url, string $file, int $maxBytes = UPDATE_MAX_BYTES): void
 {
     $out = fopen($file, 'wb');
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_FILE => $out, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5, CURLOPT_TIMEOUT => 120, CURLOPT_CONNECTTIMEOUT => 10,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
-        CURLOPT_HTTPHEADER => array_filter(['User-Agent: Pillbox/' . pillbox_version(), 'Accept: application/vnd.github+json',
+        CURLOPT_HTTPHEADER => array_filter(['User-Agent: Pillbox/' . pillbox_version(), 'Accept: application/octet-stream',
             (string) config('app.github_token', '') !== '' ? 'Authorization: Bearer ' . config('app.github_token') : null]),
         CURLOPT_NOPROGRESS => false,
-        CURLOPT_PROGRESSFUNCTION => fn ($ch, $total, $done) => $done > UPDATE_MAX_BYTES ? 1 : 0,
+        CURLOPT_PROGRESSFUNCTION => fn ($ch, $total, $done) => $done > $maxBytes ? 1 : 0,
     ]);
     $ok = curl_exec($ch);
     $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $finalHost = strtolower((string) parse_url((string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL), PHP_URL_HOST));
     fclose($out);
-    // GitHub sends the zip from its own download host: anywhere else, don't trust it.
-    if ($ok && !in_array($finalHost, ['api.github.com', 'codeload.github.com', 'github.com'], true)) {
+    // GitHub sends release files from its own download hosts: anywhere else, don't trust it (the signature is checked as well).
+    if ($ok && !in_array($finalHost, ['api.github.com', 'github.com'], true) && !str_ends_with($finalHost, '.githubusercontent.com')) {
         @unlink($file);
         throw new RuntimeException('The release download came from an unexpected address, so nothing was changed.');
     }
-    if (!$ok || $status !== 200 || filesize($file) < 1000) {
+    if (!$ok || $status !== 200 || filesize($file) < ($maxBytes < 1000 ? 64 : 1000)) {
         @unlink($file);
         throw new RuntimeException("The release couldn't be downloaded from GitHub (HTTP $status). Try again later.");
     }

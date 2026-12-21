@@ -3,3 +3,4 @@
 /storage/*
 !/storage/.gitkeep
 !/storage/.htaccess
+/dist/

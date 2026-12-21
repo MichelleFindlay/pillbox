@@ -545,8 +545,8 @@ its `VERSION` with the newest published release on GitHub, at most twice a day, 
 ahead of it). Drafts and pre-releases are ignored. The Admin page's **Version** section has **Check now**, the
 **Changelog** (every release's notes) and the **Licenses** of Pillbox and the code it includes.
 
-- **To release a new version:** raise the number in `VERSION` (e.g. `1.0.0` → `1.1.0`), merge it into `main`,
-  then publish a GitHub release tagged with the same number (`v1.1.0` or `1.1.0`).
+- **To release a new version:** see [Releasing](#releasing). Every release is signed, and installs only update
+  themselves from a signed one.
 - **Private repository:** create a fine-grained GitHub token with read-only **Contents** access to the
   repository and put it in `github_token`. Without it, GitHub hides the repository and the check reports
   that it couldn't look.
@@ -595,6 +595,53 @@ php tests/sharing_medicines_test.php
 
 It checks the Migraine page for three viewers: the owner, someone with Medicines shared, and someone without. Only the first two see medicine names, and private medicines are never shown to anyone but the owner.
 
+## Tests
+
+GitHub Actions runs these on every push and pull request (`.github/workflows/tests.yml`), on the oldest and newest
+PHP and MySQL/MariaDB that Pillbox supports.
+
+- **Smoke test** (`tests/smoke.php`): installs a fresh Pillbox and uses it end to end. It copies Pillbox to a
+  temporary folder with its own settings and storage, creates an empty database, and runs PHP's built-in web
+  server. Then it does first-time setup through the setup page, loads the demo data with every Care category on,
+  opens every page and follows every link, saves the health profile, adds a Care check,
+  signs out and back in, checks that no signed-in page opens for someone who isn't signed in, and runs the
+  scheduled tasks. Any server error, broken link, error page, or PHP error, warning, notice or deprecation fails
+  it. Your own `config/config.php`, `storage/` and database are never used. It needs a MySQL or MariaDB account
+  that can create and drop databases (it only drops the one it made):
+
+  ```
+  PILLBOX_TEST_DB_USER=root PILLBOX_TEST_DB_PASSWORD=secret php tests/smoke.php
+  ```
+
+  `PILLBOX_TEST_DB_HOST` and `PILLBOX_TEST_DB_PORT` default to `127.0.0.1` and `3306`. Add `--keep` to leave the
+  folder and database afterwards for a look.
+- **Release signing** (`tests/release_signing_test.php`, no database): the updater accepts good signatures and
+  refuses everything else, and a signature made by `bin/release.sh` verifies in PHP.
+- **Sharing** (`tests/sharing_medicines_test.php`): see above.
+- Every PHP file is syntax-checked (`php -l`), and `bin/release.sh` with ShellCheck.
+
+## Releasing
+
+Releases are signed with an Ed25519 key that only the maintainer holds. `bin/release.sh` builds
+`pillbox-<version>.zip` from the release's git tag, signs it, and attaches the zip and its `.sig` to the GitHub
+release. The built-in updater installs only that zip, and only if its signature matches the public key in
+`src/updater.php` (`RELEASE_PUBLIC_KEY`), so a changed release or download is refused. It needs bash, git and
+OpenSSL 3; publishing also needs curl and python3.
+
+1. Once: `bin/release.sh keygen` makes the private key at `~/.config/pillbox/release-signing-key.pem` (or
+   `$PILLBOX_RELEASE_KEY`), protected by a passphrase, and prints the public key for `RELEASE_PUBLIC_KEY`. **Back
+   the private key up** (e.g. in a password manager) and never commit it: without it, installs can't take
+   updates from the updater until they're updated by hand to a version with a new public key.
+2. Raise the number in `VERSION`, merge into `main`, then tag and push: `git tag v1.3.5 && git push origin v1.3.5`.
+3. `bin/release.sh build 1.3.5` builds and signs `dist/pillbox-1.3.5.zip` (and `.zip.sig`), and checks the
+   signature against the key in the code at that tag.
+4. `GITHUB_TOKEN=... bin/release.sh publish 1.3.5 notes.md` creates the release with those notes and attaches
+   both files. The token needs **Contents: read and write** on the repository. Or create the release on GitHub
+   and attach both files by hand.
+
+`bin/release.sh verify pillbox-1.3.5.zip` checks a download against the key in the code. A fork with its own
+releases sets `github_repo` and its own public key in `app.release_public_key` in `config/config.php`.
+
 ## Demo mode
 
 Set `'demo' => ['enabled' => true]` in `config/config.php` to add **Try the demo** to the sign-in page.
@@ -640,9 +687,9 @@ Microsoft); to allow another, such as a self-hosted UnifiedPush server, list its
 ## Updating
 
 Admins can update from the Admin page: **Install version X now** downloads the release from GitHub, checks
-it, saves a backup of the current files in `storage/backups/`, then replaces them. `config/config.php` and
+its signature (see [Releasing](#releasing)), saves a backup of the current files in `storage/backups/`, then replaces them. `config/config.php` and
 `storage/` are never touched, and the database updates itself on the next page load. Any backup can be put
-back with **Restore**. It needs PHP's zip and curl extensions and write access to the Pillbox folder; copies
+back with **Restore**. It needs PHP's zip, curl and sodium extensions and write access to the Pillbox folder; copies
 that are git checkouts should use `git pull`. Uploading the files by hand works too.
 
 ## Tidy addresses
@@ -684,11 +731,11 @@ moving to another Pillbox. Sign-in details, sharing, passkeys and sync links are
 public/      web root: pages, assets (CSS, JS, logo, icons), service worker
 src/         application code (auth, single sign-on, two-factor, scheduling, metrics, charts, layout, Care
              categories, Mind, sharing, mail, push, tasks, updater, demo)
-bin/         cron.php: the scheduled tasks, for the command line
+bin/         cron.php: the scheduled tasks, for the command line; release.sh: build and sign releases
 config/      config.example.php (template) -> copy to config.php (your settings); settings.php (Site settings)
 database/    schema.sql
 docs/        the user documentation, also shown in the app (Docs in the footer)
-tests/       regression tests (run against a test database)
+tests/       smoke test, release signing and regression tests (see Tests)
 vendor/      bundled third-party code (qrcode-generator, MIT)
 storage/     keys, sessions, backups, encrypted photos and caches (must be writable; back it up)
 ```
