@@ -104,7 +104,9 @@ function updater_install(array $latest): string
         }
     }
     $zipFile = updater_dir('updates') . '/pillbox-' . preg_replace('/[^0-9A-Za-z.\-]/', '', $latest['version']) . '.zip';
-    updater_download($latest['signature'], $zipFile . '.sig', 1024);
+    // A signature is 88 characters; releases pad it with newlines to over 1000 bytes, because 1.3.5 and 1.3.6 refused
+    // anything smaller (trim() takes the padding off again).
+    updater_download($latest['signature'], $zipFile . '.sig', 4096, 64);
     $signature = (string) file_get_contents($zipFile . '.sig');
     @unlink($zipFile . '.sig');
     updater_download($latest['zip'], $zipFile);
@@ -158,7 +160,8 @@ function updater_install(array $latest): string
 }
 
 /** Download a release asset from GitHub's API to $file (at most $maxBytes). */
-function updater_download(string $url, string $file, int $maxBytes = UPDATE_MAX_BYTES): void
+/** Download $url to $file: refused if it's over $maxBytes or under $minBytes (an error page rather than the file). */
+function updater_download(string $url, string $file, int $maxBytes = UPDATE_MAX_BYTES, int $minBytes = 1000): void
 {
     $out = fopen($file, 'wb');
     $ch = curl_init($url);
@@ -179,7 +182,7 @@ function updater_download(string $url, string $file, int $maxBytes = UPDATE_MAX_
         @unlink($file);
         throw new RuntimeException('The release download came from an unexpected address, so nothing was changed.');
     }
-    if (!$ok || $status !== 200 || filesize($file) < ($maxBytes < 1000 ? 64 : 1000)) {
+    if (!$ok || $status !== 200 || filesize($file) < $minBytes) {
         @unlink($file);
         throw new RuntimeException("The release couldn't be downloaded from GitHub (HTTP $status). Try again later.");
     }

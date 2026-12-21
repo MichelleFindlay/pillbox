@@ -14,7 +14,7 @@ const BACKUP_MAX_UPLOAD = 50 * 1024 * 1024; // 50 MB: generous for one account's
 
 // Settings (columns of users) that are backed up and restored.
 const BACKUP_SETTINGS = ['timezone', 'enabled_metrics', 'theme', 'color_mode', 'care_areas', 'date_of_birth', 'sex', 'screening_programmes',
-    'mind_enabled', 'mind_lock_plan', 'mind_reminder', 'mind_selfcare', 'meds_show_changes', 'pmdd_mode', 'pmdd_headsup', 'text_size', 'wide_spacing', 'easy_font', 'reduce_motion', 'hide_streaks', 'dose_followup', 'pronouns', 'gender_identity', 'body_inventory', 'privacy_blur', 'disguise', 'email_digest', 'email_digest_hour', 'email_appointments', 'nation', 'quiet_from', 'quiet_to', 'quiet_doses', 'weekly_push', 'weekly_email'];
+    'mind_enabled', 'mind_lock_plan', 'mind_reminder', 'mind_selfcare', 'meds_show_changes', 'pmdd_mode', 'pmdd_headsup', 'text_size', 'wide_spacing', 'easy_font', 'reduce_motion', 'hide_streaks', 'dose_followup', 'pronouns', 'gender_identity', 'body_inventory', 'privacy_blur', 'disguise', 'email_digest', 'email_digest_hour', 'email_appointments', 'nation', 'quiet_from', 'quiet_to', 'quiet_doses', 'weekly_push', 'weekly_email', 'handover_enabled'];
 
 /*
  * Tables in restore order (parents before children). 'owner': how rows belong to the user

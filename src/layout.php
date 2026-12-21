@@ -203,7 +203,6 @@ function render_footer(): void
     <p><?= h(config('app.name')) ?> helps you keep a record. It is not medical advice &mdash; always follow your prescriber's instructions.</p>
     <p class="footer-meta">
         <a href="<?= h(url('docs.php')) ?>">Docs</a>
-        <?php if ($user): ?><a href="<?= h(url('whats_new.php')) ?>" data-whats-new-open>What's new</a><?php endif; ?>
         <a href="<?= h(url('terms.php')) ?>">Terms</a>
         <a href="<?= h(url('privacy.php')) ?>">Privacy</a>
         <span>Version <?= h(pillbox_version()) ?></span>

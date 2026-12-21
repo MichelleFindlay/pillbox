@@ -21,6 +21,7 @@ Your name, email, username, time zone, **pronouns** (shown on reports) and, opti
 - **Screening for people at higher risk** (optional): lung cancer screening if you're 55 to 74 and smoke or used to smoke, and prostate screening if you have a BRCA2 gene change and a family history of cancer
 - **Body inventory**: see below
 - **Care categories** to switch on, in sections such as *Everyday health* or *Heart, blood and hormones* that open and fold (a section with something switched on starts open), and whether to show **Mind**. Switching one off keeps everything in it (see [Care](care.md)).
+- **Handover notes**: whether Today shows the Handover card while you share your Pillbox (on unless you untick it). Turning it off hides it for everyone you share with too, and keeps the notes.
 
 **Measurements to track** (further down the Account page) chooses which readings appear in Readings, and **Your own measurements** adds new ones with your own name and unit.
 

@@ -13,6 +13,10 @@ $me = real_user();
 $back = safe_return(post('return'), 'index.php#handover');
 switch (post('action')) {
     case 'add':
+        if (!handover_enabled($user)) {
+            flash('error', 'Handover notes are switched off (Account → Health profile).');
+            redirect($back);
+        }
         $body = trim(mb_substr(post('body'), 0, 1000));
         if ($body === '') {
             flash('error', 'Write the note first.');

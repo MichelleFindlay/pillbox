@@ -14,6 +14,6 @@ Some things are never shared, whatever you choose: **private medicines**, and th
 
 ## Handover notes
 
-On Today, **Handover** holds short "today I…" notes ("gave the 2pm dose, she ate well, GP rang back"), so whoever is caring next knows what has already been done. Notes show for 3 days, with who wrote them. Anyone you share with can add one; you can remove any note, and they can remove their own. The card appears once you share your Pillbox.
+On Today, **Handover** holds short "today I…" notes ("gave the 2pm dose, she ate well, GP rang back"), so whoever is caring next knows what has already been done. Notes show for 3 days, with who wrote them. Anyone you share with can add one; you can remove any note, and they can remove their own. The card appears once you share your Pillbox. Don't want it? Untick **Handover notes** under Account → Health profile: the card goes for everyone, and the notes are kept.
 
 Every change they make is listed under **Recent activity**, and you can stop sharing at any time.

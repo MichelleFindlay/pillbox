@@ -865,8 +865,7 @@
     });
 })();
 
-// What's new: a lightbox, opened by itself on Today after an update (drawn open, so it shows without JavaScript too)
-// or from the footer link. Closing it (the X, Escape or a click outside) marks it seen without leaving the page.
+// The change log: a lightbox opened by itself on Today, once after an update (drawn open, so it shows without JavaScript too). Closing it (the X, Escape or a click outside) marks it seen without leaving the page.
 (function () {
     var dialog = document.getElementById('whats-new');
     if (!dialog || typeof dialog.showModal !== 'function') {
@@ -894,11 +893,5 @@
         if (e.target === dialog) { // the backdrop
             dialog.close();
         }
-    });
-    document.querySelectorAll('[data-whats-new-open]').forEach(function (link) {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            dialog.showModal();
-        });
     });
 })();
